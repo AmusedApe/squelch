@@ -27,7 +27,7 @@ jobs:
       - name: Read every show's feed
         run: python tools/update.py
       - name: Show what Crosstalk found
-        run: python tools/topics.py tools/cache/corpus.json | head -80
+        run: python tools/topics.py tools/cache/corpus.json site/data/shows.json | head -80
       - name: Keep the run's working data on the run-data branch
         run: |
           mkdir -p /tmp/run-data && cp site/data/feed-data.json site/data/report.json tools/cache/corpus.json /tmp/run-data/

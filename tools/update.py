@@ -454,7 +454,9 @@ def main():
         for e in s["episodes"]:
             e.pop("_notes", None); e.pop("_windows", None)
     data = {"generated": NOW.isoformat(), "site": site, "shows": out_shows,
-            "topics": crosstalk.build_topics(corpus, now_iso=NOW.isoformat(), window_days=TOPIC_WINDOW_DAYS),
+            "topics": crosstalk.build_topics(corpus, now_iso=NOW.isoformat(), window_days=TOPIC_WINDOW_DAYS,
+                                             ignore=cfg.get("crosstalk", {}).get("ignore", []),
+                                             same=cfg.get("crosstalk", {}).get("same", [])),
             "now_playing": None if a.no_stream else now_playing(site), "sample": bool(a.sample)}
     os.makedirs(os.path.join(a.out, "data"), exist_ok=True)
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))

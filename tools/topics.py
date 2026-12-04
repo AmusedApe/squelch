@@ -68,7 +68,16 @@ john adam dave mike michael larry darren jimmy gene nick scott mark paul james r
 matt eric tina mimi brennan andrew jerry andy joe jack bill bob tom tim dan sam ben
 america american americans english united states
 """.split())
-STOP = COMMON | BOILER
+# places, nationalities and catch-all words: where things happen, not what was discussed
+VAGUE = set("""
+chinese british japanese russian german french mexican canadian european african asian indian israeli iranian
+china britain japan russia germany france mexico canada europe africa asia india england london paris
+york oxford florida texas california carolina georgia ohio idaho boise washington chicago boston dallas vegas
+north south east west coast middle city county state states country countries national international federal
+report reports hearing hearings government governments president congress senate house court police company
+companies market markets turkey betrayal happy merry general major doctor mister
+""".split())
+STOP = COMMON | BOILER | VAGUE
 CONNECT = {"of", "the", "and", "de", "for", "on", "in", "vs", "v"}
 TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9'’\-]*[A-Za-z0-9]|[A-Za-z]")
 
@@ -158,7 +167,15 @@ def snippet(text, surface, width=170):
     return cut.rsplit(" ", 1)[0].strip() + "…"
 
 
-def build_topics(corpus, now_iso=None, window_days=14, debug=False):
+def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), same=()):
+    """ignore: labels never to show. same: lists of labels that are one topic, e.g. ["GTA", "Grand Theft Auto"]."""
+    canon = lambda label: " ".join(key(w) for w in TOKEN.findall(label))
+    ignored = {canon(x) for x in ignore}
+    alias = {}
+    for group in same:
+        for other in group[1:]:
+            alias[canon(other)] = canon(group[0])
+    names = {canon(g[0]): g[0] for g in same if g}
     import datetime as dt
     now = dt.datetime.fromisoformat(now_iso) if now_iso else dt.datetime.now(dt.timezone.utc)
     cutoff = now - dt.timedelta(days=window_days)
@@ -229,14 +246,25 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False):
                     offer(k, dict(base, t=0, end=None, timed=False, src="notes", quote=snippet(sent, surf)), 1)
 
     n_shows = max(1, len({s["id"] for s in corpus["shows"] if s.get("episodes")}))
-    topics = []
+    merged = collections.defaultdict(dict)       # fold aliases together, keeping each show's best take
     for k, by_show in takes.items():
-        if len(by_show) < 2:
+        tgt = alias.get(k, k)
+        if tgt != k:
+            kinds.setdefault(tgt, kinds[k]); said_in[tgt] |= said_in[k]
+        for sid, tk in by_show.items():
+            cur = merged[tgt].get(sid)
+            if cur is None or tk["_rank"] > cur["_rank"]:
+                merged[tgt][sid] = tk
+    topics = []
+    for k, by_show in merged.items():
+        if len(by_show) < 2 or k in ignored or (k in VAGUE):
             continue
         kind = kinds[k]
         timed = [t for t in by_show.values() if t["timed"]]
         if not timed:
             continue                                               # at least one take must start at the right moment
+        if all(w in VAGUE or w in STOP for w in k.split()):
+            continue                                               # "North Carolina", "Happy Thanksgiving"
         if kind != "phrase" and len(said_in[k]) > max(3, 0.5 * n_shows):
             continue                                               # said nearly everywhere: not a topic
         if kind == "word" and len(timed) < 2:
@@ -244,7 +272,8 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False):
         weight = {"chapter": 1.0, "spoken": 0.9, "notes": 0.4}
         score = sum(weight[t["src"]] for t in by_show.values()) * {"phrase": 1.6, "name": 1.1, "word": 0.7}[kind]
         segs = sorted(by_show.values(), key=lambda t: (not t["timed"], -{"chapter": 3, "spoken": 2, "notes": 1}[t["src"]], t["date"]))
-        label = surfaces[k].most_common(1)[0][0]
+        label = names.get(k) or (surfaces[k].most_common(1)[0][0] if surfaces[k] else k)
+        label = re.sub(r"['\u2019]s$", "", label)
         if label.islower():
             label = label.capitalize()
         topics.append({"key": k, "label": label, "kind": kind, "count": len(by_show), "timed": len(timed),
@@ -286,7 +315,9 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False):
 
 if __name__ == "__main__":
     corpus = json.load(open(sys.argv[1], encoding="utf-8"))
-    picked, ranked = build_topics(corpus, now_iso=corpus.get("generated"), debug=True)
+    extra = json.load(open(sys.argv[2], encoding="utf-8")).get("crosstalk", {}) if len(sys.argv) > 2 else {}
+    picked, ranked = build_topics(corpus, now_iso=corpus.get("generated"), debug=True,
+                                  ignore=extra.get("ignore", []), same=extra.get("same", []))
     for t in ranked:
         mark = "*" if t in picked else " "
         print("%s %5.2f %-7s %-34s %s" % (mark, t["score"], t["kind"], t["label"][:34],
