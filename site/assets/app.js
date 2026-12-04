@@ -893,6 +893,12 @@
       if (open) track("feed-open");
     });
     $("feedurl").addEventListener("focus", function () { this.select(); });
+    var shut = function () { $("feedbox").hidden = true; $("feedbtn").setAttribute("aria-expanded", "false"); };
+    $("feedclose").addEventListener("click", shut);
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") shut(); });
+    document.addEventListener("click", function (ev) {
+      if (!$("feedbox").hidden && !$("feedbox").contains(ev.target) && !$("feedbtn").contains(ev.target)) shut();
+    });
     $("feedcopy").addEventListener("click", function () {
       var b = this, done = function (ok) { b.textContent = ok ? "copied" : "select and copy it"; if (!ok) $("feedurl").select(); setTimeout(function () { b.textContent = "copy address"; }, 2000); };
       track("feed-copy");

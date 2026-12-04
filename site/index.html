@@ -29,7 +29,15 @@
       <a href="#shows"><span>04</span>shows</a>
       <a href="https://voidzero.stream/" id="navstream"><span>05</span>voidzero stream</a>
       <a href="#support"><span>06</span>support</a>
+      <button class="feedicon" type="button" id="feedbtn" aria-expanded="false" aria-controls="feedbox" aria-label="Follow Crosstalk as a feed" title="Follow Crosstalk as a feed">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.6"/><path d="M3 10.5v3.4a7.1 7.1 0 0 1 7.1 7.1h3.4C13.5 15.2 8.8 10.5 3 10.5z"/><path d="M3 3.5v3.4c7.8 0 14.1 6.3 14.1 14.1h3.4C20.5 11.3 12.7 3.5 3 3.5z"/></svg>
+      </button>
     </nav>
+    <div class="feedbox" id="feedbox" hidden>
+      <button class="pclose" type="button" id="feedclose" aria-label="Close">✕</button>
+      <p><b>Get new Crosstalk topics without visiting.</b> A feed reader app (Feedly, Inoreader, NetNewsWire and the like) checks this address for you and shows each new topic as it appears. Copy the address and paste it into the app's “add feed” box.</p>
+      <div class="feedrow"><input id="feedurl" type="text" readonly value="https://squelch.guide/crosstalk.xml" aria-label="Feed address"><button class="btn sm y" type="button" id="feedcopy">copy address</button></div>
+    </div>
     <span class="note" id="samplenote" hidden>sample data · run the updater for real shows</span>
   </div>
 </header>
@@ -62,11 +70,7 @@
   <div class="wrap">
     <div class="head">
       <div><span class="num">01 / crosstalk</span><h2>Same story.<br>Different shows.</h2></div>
-      <p>The people, places and stories more than one show got into lately. Pick one and hear each show's take, starting where it comes up. <button class="feedlink" type="button" id="feedbtn" aria-expanded="false" aria-controls="feedbox">Follow new topics as a feed ›</button></p>
-    </div>
-    <div class="feedbox" id="feedbox" hidden>
-      <p><b>Get new topics without visiting.</b> A feed reader app (Feedly, Inoreader, NetNewsWire and the like) checks this address for you and shows each new Crosstalk topic as it appears. Copy the address and paste it into the app's “add feed” box.</p>
-      <div class="feedrow"><input id="feedurl" type="text" readonly value="https://squelch.guide/crosstalk.xml" aria-label="Feed address"><button class="btn sm y" type="button" id="feedcopy">copy address</button></div>
+      <p>The people, places and stories more than one show got into lately. Pick one and hear each show's take, starting where it comes up.</p>
     </div>
     <form class="search" id="searchform" role="search">
       <label class="lab" for="q">or search everything that was said</label>

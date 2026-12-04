@@ -333,7 +333,14 @@ body.lb-open .player{display:none}
 .cuts :focus-visible{outline-color:var(--k)}
 @media (max-width:820px){.cuts{padding:48px 0}.cutshead{grid-template-columns:minmax(0,1fr)}.cuts ul{grid-template-columns:minmax(0,1fr)}.cuts li b{font-size:17px}}
 button.feedlink{background:none;border:0;padding:0;font:inherit;color:var(--y);text-decoration:underline;cursor:pointer;min-height:44px}
-.feedbox{border:1px solid var(--y);background:var(--k2);padding:18px;margin-bottom:24px;max-width:760px}
+.feedicon{width:44px;height:44px;display:inline-grid;place-items:center;background:none;border:0;padding:0;cursor:pointer;vertical-align:middle}
+.feedicon svg{fill:var(--g)}
+.feedicon:hover svg,.feedicon[aria-expanded="true"] svg{fill:var(--y)}
+.top .wrap{position:relative}
+.feedbox{position:absolute;top:100%;left:24px;z-index:6;width:min(440px,calc(100vw - 32px));border:1px solid var(--y);background:var(--k);padding:18px 62px 18px 18px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.feedbox .pclose{position:absolute;right:8px;top:8px}
+@media (max-width:820px){.feedbox{left:16px}}
 .feedbox p{font-size:15px;margin-bottom:12px}
 .feedrow{display:flex;flex-wrap:wrap;gap:8px}
 .feedrow input{flex:1 1 240px;min-height:44px;background:var(--k);border:1px solid var(--line);color:var(--w);font-family:var(--mono);font-size:13px;padding:0 12px}
+@media (max-width:820px){.feedicon{position:absolute;right:12px;top:18px}}
