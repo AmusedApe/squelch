@@ -367,6 +367,7 @@
       perShow[r[0]] = (perShow[r[0]] || 0) + 1;
       if (perShow[r[0]] <= 4) hits.push(r);
     });
+    hits.sort(function (x, y) { return (x[4] === 2) - (y[4] === 2); });      // exact moments first, notes last
     current = -1;
     Array.prototype.forEach.call(document.querySelectorAll("#tlist button"), function (b) { b.setAttribute("aria-pressed", "false"); });
     var shows = Object.keys(perShow).length;
@@ -375,8 +376,10 @@
         var s = D.shows[r[0]], ep = s.episodes[r[1]] || {}, txt = r[3], at = txt.toLowerCase().indexOf(words[0]);
         var cut = txt.length > 190 ? (at > 80 ? "…" : "") + txt.slice(Math.max(0, at - 80), Math.max(0, at - 80) + 190) + "…" : txt;
         return '<div class="seg"><button class="playbtn" type="button" data-k="' + k + '" aria-label="Play from here">' + PLAY + '</button><div><b>' + esc(s.name) + '</b><q>' + esc(cut) + '</q><small>' +
-          (r[4] ? "segment from " : "said at ") + clock(r[2]) + ' · ' + esc(ep.title || "") + '</small></div></div>';
-      }).join("") : '<p class="lab">nothing found. search covers chapter titles for every show, and the spoken words for shows that publish a transcript.</p>');
+          (r[4] === 2 ? "in the show notes · plays from the start" : (r[4] ? "segment from " : "said at ") + clock(r[2])) + ' · ' + esc(ep.title || "") + '</small></div></div>';
+      }).join("") : '<p class="lab">nothing found.</p>') +
+      '<p class="lab hint">' + D.shows.filter(function (x) { return x.has && x.has.transcript; }).length + ' of ' + D.shows.length +
+      ' shows publish a transcript, so every word they said is searched. the rest are searched by episode title, segments and show notes.</p>';
     Array.prototype.forEach.call(document.querySelectorAll("#segs .playbtn"), function (b) {
       b.addEventListener("click", function () {
         var r = hits[+b.getAttribute("data-k")], s = D.shows[r[0]], ep = s.episodes[r[1]];

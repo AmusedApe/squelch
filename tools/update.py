@@ -365,6 +365,9 @@ def build_search(corpus, shows):
         for ei, ep in enumerate(cs["episodes"]):
             if not ep.get("audio"):
                 continue
+            notes = (ep.get("title", "") + ". " + ep.get("notes", "")).strip()[:3000]
+            if len(notes) > 3:
+                rows.append([si, ei, 0, notes, 2])            # every show is searchable by its title and notes
             for c in ep.get("chapters", []):
                 rows.append([si, ei, c["t"], c["title"], 1])
             for w in ep.get("windows", []):
