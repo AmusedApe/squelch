@@ -291,8 +291,11 @@
     // otherwise the Voidzero stream page, where most of these shows go out.
     var own = liveNow.item && liveNow.item.stream && !/voidzero/i.test(liveNow.item.stream);
     var lto = safeUrl(liveNow.show.live_page) || (own ? safeUrl(liveNow.show.website) : "") || safeUrl(SITE.stream_page) || safeUrl(liveNow.show.website);
-    rows += '<li class="now"><time>now</time><span>' + esc(liveNow.show.name) +
-      (lto ? ' <a class="linkbtn" href="' + esc(lto) + '" target="_blank" rel="noopener">listen live ›</a>' : "") + '</span></li>';
+    // Only a show whose own feed says it is live gets "listen live". A usual time slot is a promise, not a fact,
+    // and the stream plays repeats between live shows, so those say "scheduled" instead.
+    var sure = liveNow.kind === "feedlive";
+    rows += '<li class="now' + (sure ? "" : " maybe") + '"><time>now</time><span>' + esc(liveNow.show.name) +
+      (lto ? ' <a class="linkbtn" href="' + esc(lto) + '" target="_blank" rel="noopener">' + (sure ? "listen live ›" : "tune in ›") + '</a>' : "") + '</span></li>';
   }
   rows += upcoming.map(function (e) {
     var d = new Date(e.start);
@@ -317,7 +320,7 @@
         var note = e.kind === "live" ? e.label : (e.slotLabel || "");        // a feed's own title is usually the show name again
         html += '<div class="slot' + (on ? " on" : "") + '"><time datetime="' + new Date(e.start).toISOString() + '">' + hhmm(new Date(e.start)) + '</time>' +
           '<a href="#show-' + esc(e.show.id) + '">' + esc(e.show.name) + (note ? '<small>' + esc(note) + '</small>' : "") + '</a>' +
-          (on ? '<span class="tag now">' + "now" + '</span>' : "") + '</div>';
+          (on ? '<span class="tag now' + (e.kind === "feedlive" ? "" : " maybe") + '">' + (e.kind === "feedlive" ? "live now" : "scheduled now") + '</span>' : "") + '</div>';
       });
       html += '</div></div>';
     }
