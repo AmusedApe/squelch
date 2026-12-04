@@ -9,6 +9,7 @@ Reads site/data/shows.json, fetches every show's podcast feed and writes:
 
 Uses only Python's standard library. Run:  python3 tools/update.py
 """
+import time
 import argparse, collections, datetime as dt, email.utils, html, json, os, re, sys
 import urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
@@ -37,8 +38,14 @@ def fetch(url, timeout=25):
         with open(url, "rb") as f:
             return f.read()
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+    for attempt in (1, 2):                       # one retry, so a brief hiccup doesn't drop a show
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except Exception:
+            if attempt == 2:
+                raise
+            time.sleep(3)
 
 
 def fetch_json(url):
@@ -442,9 +449,13 @@ def main():
             line["error"] = "no feed address found"
         out_shows.append(rec)
         report.append(line)
-        print(("ok   " if line["ok"] else "FAIL ") + show["name"] + ("  [" + line.get("error", line.get("check", "")) + "]"
+        print(("ok   " if line["ok"] else "HIDE ") + show["name"] + ("  [" + line.get("error", line.get("check", "")) + "]"
               if line.get("error") or line.get("check") else ""))
 
+    # A show only appears on the site once its feed has been read; the rest wait in the report.
+    for line, rec in zip(report, out_shows):
+        line["on_site"] = bool(rec["episodes"])
+    out_shows = [rec for rec in out_shows if rec["episodes"]]
     corpus = build_corpus(out_shows)
     cache = os.path.join(ROOT, "tools", "cache")
     os.makedirs(cache, exist_ok=True)
@@ -469,7 +480,7 @@ def main():
     with open(os.path.join(a.out, "squelch.ics"), "w", encoding="utf-8", newline="") as f:
         f.write(build_ics(out_shows, site))
     good = sum(1 for r in report if r["ok"])
-    print("\n%d of %d shows read. %d topics. Report: site/data/report.json" % (good, len(report), len(data["topics"])))
+    print("\n%d of %d shows read and shown; the rest are left off the site. %d topics. Report: site/data/report.json" % (good, len(report), len(data["topics"])))
     if good == 0:
         sys.exit("No feeds could be read; leaving exit code 1 so a scheduled run does not publish an empty site.")
 

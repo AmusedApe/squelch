@@ -54,7 +54,8 @@ several minutes, and GitHub pauses them if the repository has no activity for
 
 Open `site/data/report.json` (or read the log of the run in the Actions tab).
 
-- `"ok": false` means a show's feed could not be found or read.
+- `"ok": false` means a show's feed could not be found or read. That show is left
+  off the site entirely until its feed works, so visitors never see an empty listing.
 - `"check": "matched by name..."` means the updater guessed the show from its
   name. Compare `matched_title` with the show you meant. If it's wrong, paste the
   correct feed address into that show's `"feed"` in `shows.json`.
