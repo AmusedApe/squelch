@@ -60,7 +60,8 @@ def name_hints(title, notes):
             seen.add(w.lower()); out.append(w)
         if len(out) >= 40:
             break
-    return ", ".join(out)
+    # A plain sentence, not a list of Capitalised Terms: the recogniser copies the style it is shown.
+    return ("In this episode the hosts talk about " + ", ".join(out) + ".") if out else ""
 
 
 def jobs_from_feeds(cfg, done, only=None):

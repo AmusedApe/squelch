@@ -75,7 +75,7 @@ china britain japan russia germany france mexico canada europe africa asia india
 york oxford florida texas california carolina georgia ohio idaho boise washington chicago boston dallas vegas
 north south east west coast middle city county state states country countries national international federal
 report reports hearing hearings government governments president congress senate house court police company
-companies market markets turkey betrayal lawmaker lawmakers official officials happy merry general major doctor mister
+companies market markets illegal appreciate jesus christ turkey betrayal lawmaker lawmakers official officials happy merry general major doctor mister
 """.split())
 STOP = COMMON | BOILER | VAGUE
 CONNECT = {"of", "the", "and", "de", "for", "on", "in", "vs", "v"}
@@ -101,6 +101,8 @@ def candidates(text, title=False):
     longer = [w for w, _ in toks if len(w) > 3]
     if title and len(longer) >= 3 and sum(w[0].isupper() for w in longer) / len(longer) > 0.6:
         shouty = True                                   # Title Case Heading: capitals tell us nothing
+    if not title and len(longer) >= 10 and sum(w[0].isupper() for w in longer) / len(longer) > 0.5:
+        return {}                                       # A Stretch Of Speech Typed Like This: no telling names from words
     if shouty:
         words = [w for w, _ in toks]
         for w in words:
