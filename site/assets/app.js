@@ -41,6 +41,13 @@
     return name.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join("").toUpperCase();
   }
 
+  // ---------- followed shows: kept in this browser only ----------
+  var follow = {}, mineOnly = false;
+  try { follow = JSON.parse(localStorage.getItem("squelch.follow") || "{}") || {}; } catch (e) { follow = {}; }
+  function saveFollow() { try { localStorage.setItem("squelch.follow", JSON.stringify(follow)); } catch (e) {} }
+  function anyFollowed() { return Object.keys(follow).some(function (k) { return follow[k]; }); }
+  function shown(s) { return !mineOnly || follow[s.id]; }
+
   // ---------- time zones ----------
   // Offset (ms) of a time zone from UTC at a given instant.
   function tzOffset(ms, tz) {
@@ -113,6 +120,16 @@
     });
     var p = aud.play();
     if (p && p.catch) p.catch(function () { $("psub").textContent = "press play to start · " + (meta.sub || ""); });
+    if ("mediaSession" in navigator && window.MediaMetadata) {          // lock-screen and headphone controls
+      try {
+        var art = safeUrl(meta.image);
+        navigator.mediaSession.metadata = new MediaMetadata({ title: meta.sub || meta.title, artist: meta.title, album: "Squelch",
+          artwork: /^https?:/.test(art) ? [{ src: art, sizes: "512x512" }] : [] });
+        navigator.mediaSession.setActionHandler("nexttrack", tour ? function () { tour.next(); } : null);
+        navigator.mediaSession.setActionHandler("seekbackward", function () { aud.currentTime = Math.max(0, aud.currentTime - 15); });
+        navigator.mediaSession.setActionHandler("seekforward", function () { aud.currentTime += 30; });
+      } catch (e) {}
+    }
   }
   $("pclose").addEventListener("click", function () {
     aud.pause(); aud.removeAttribute("src"); aud.load();
@@ -147,16 +164,16 @@
   if ($("livebtn")) $("livebtn").addEventListener("click", function () { setTour(null); play({ audio: liveNow.item.stream, title: liveNow.show.name, sub: "live" }); });
 
   // ---------- schedule ----------
-  (function () {
+  function renderSchedule() {
     var html = "", start = new Date(); start.setHours(0, 0, 0, 0);
     for (var i = 0; i < 7; i++) {
       var d0 = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i).getTime();
       var d1 = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i + 1).getTime();
-      var rows = events.filter(function (e) { return (e.start >= d0 && e.start < d1) || (i === 0 && e.start < d0 && e.end > now); });
+      var rows = events.filter(function (e) { return shown(e.show) && ((e.start >= d0 && e.start < d1) || (i === 0 && e.start < d0 && e.end > now)); });
       var day = new Date(d0);
       html += '<div class="day' + (i === 0 ? " today" : "") + '"><h3>' + DAYS[day.getDay()] + '<small>' + (i === 0 ? "today · " : "") +
         day.toLocaleDateString([], { month: "short", day: "numeric" }) + '</small></h3><div>';
-      if (!rows.length) html += '<div class="empty">nothing listed</div>';
+      if (!rows.length) html += '<div class="empty">' + (mineOnly ? "none of your shows" : "nothing listed") + '</div>';
       rows.forEach(function (e) {
         var on = e.start <= now && now < e.end;
         html += '<div class="slot"><time datetime="' + new Date(e.start).toISOString() + '">' + hhmm(new Date(e.start)) + '</time>' +
@@ -166,6 +183,9 @@
       html += '</div></div>';
     }
     $("sched").innerHTML = html;
+  }
+  renderSchedule();
+  (function () {
     try {
       $("tz").textContent = "times shown for " + Intl.DateTimeFormat().resolvedOptions().timeZone.replace(/_/g, " ").toLowerCase();
     } catch (e) {}
@@ -186,9 +206,9 @@
   var turn = 0, cur = -1, HOP = 150, SKIP = /^(intro|outro|open|close|credits|donations?|end of show|pre-?show|start)\b/i;
   function spin() {
     if (!pool.length) { $("dshow").textContent = "No episodes yet"; $("dep").textContent = "Run the updater to load the shows."; return; }
-    var n; do { n = Math.floor(Math.random() * pool.length); } while (pool.length > 1 && n === cur);
-    cur = n;
-    var s = pool[n];
+    var mine = pool.filter(shown), use = mine.length ? mine : pool;
+    var s; do { s = use[Math.floor(Math.random() * use.length)]; } while (use.length > 1 && pool.indexOf(s) === cur);
+    var n = cur = pool.indexOf(s);
     var eps = s.episodes.filter(function (e) { return safeUrl(e.audio); });
     var withCh = eps.filter(function (e) { return (e.chapters || []).length > 1; });
     var ep = (withCh.length ? withCh : eps)[Math.floor(Math.random() * (withCh.length || Math.min(eps.length, 2)))];
@@ -220,7 +240,7 @@
     if (safeUrl(s.support)) L.push('<a href="' + esc(safeUrl(s.support)) + '">support this show</a>');
     L.push('<a href="#show-' + esc(s.id) + '">more</a>');
     $("dlinks").innerHTML = L.join("");
-    play({ audio: ep.audio, t: from, title: s.name, sub: ep.title });
+    play({ audio: ep.audio, t: from, title: s.name, sub: ep.title, image: ep.image || s.image });
   }
   $("knob").addEventListener("click", spin);
   $("spin").addEventListener("click", spin);
@@ -240,25 +260,37 @@
         if (pos + 1 >= timed.length) { setTour(null); $("psub").textContent = "that was every take on " + tp.label; return; }
         playTake(tp, tp.segments.indexOf(nxt), true);
       } });
-      play({ audio: g.audio, t: g.t, title: sh.name, sub: tp.label + " · take " + (pos + 1) + " of " + timed.length });
+      play({ audio: g.audio, t: g.t, title: sh.name, sub: tp.label + " · take " + (pos + 1) + " of " + timed.length, image: sh.image });
     } else {
       setTour(null);
-      play({ audio: g.audio, t: g.t, title: sh.name, sub: tp.label + " · " + g.episode });
+      play({ audio: g.audio, t: g.t, title: sh.name, sub: tp.label + " · " + g.episode, image: sh.image });
     }
     Array.prototype.forEach.call(document.querySelectorAll("#segs .seg"), function (el, j) { el.classList.toggle("on", j === k); });
   }
-  function showTopic(i) {
-    var tp = topics[i], nTimed = tp.segments.filter(function (x) { return x.timed; }).length;
-    Array.prototype.forEach.call(document.querySelectorAll("#tlist button"), function (b, j) { b.setAttribute("aria-pressed", j === i ? "true" : "false"); });
+  var current = -1;
+  function shareUrl(tp) {
+    var base = (safeUrl(SITE.url) || "").replace(/\/$/, "");
+    return base ? base + "/t/" + tp.slug + "/" : location.href.split("#")[0] + "#topic-" + tp.slug;
+  }
+  function takeRow(g, k, small) {
+    var s = byId[g.show] || { name: g.show };
     var WHERE = { chapter: "from ", spoken: "comes up at ", notes: "in the show notes · plays from the start" };
-    $("segs").innerHTML = '<a class="lab backtop" href="#tlist">‹ all topics</a><span class="lab">' + tp.count + ' shows on</span><h3>' + esc(tp.label) + '</h3>' +
-      (nTimed > 1 ? '<button class="btn y" type="button" id="playall">► play all takes</button><p class="lab hint">about two minutes each, back to back. press “stay here” to hear one out.</p>' : "") +
-      tp.segments.map(function (g, k) {
-        var s = byId[g.show] || { name: g.show };
-        return '<div class="seg"><button class="playbtn" type="button" data-k="' + k + '" aria-label="Play the ' + esc(s.name) + ' take">' + PLAY + '</button>' +
-          '<div><b>' + esc(s.name) + '</b>' + (g.quote ? '<q>' + esc(g.quote) + '</q>' : "") +
-          '<small>' + esc(WHERE[g.src] + (g.timed ? clock(g.t) : "")) + ' · ' + esc(g.episode) + '</small></div></div>';
-      }).join("");
+    return '<div class="seg' + (small ? " small" : "") + '"><button class="playbtn" type="button" data-k="' + k + '" aria-label="Play the ' + esc(s.name) + ' take">' + PLAY + '</button>' +
+      '<div><b><a href="#show-' + esc(g.show) + '">' + esc(s.name) + '</a></b>' + (g.quote ? '<q>' + esc(g.quote) + '</q>' : "") +
+      '<small>' + esc(WHERE[g.src] + (g.timed ? clock(g.t) : "")) + ' · ' + esc(g.episode) + '</small></div></div>';
+  }
+  function showTopic(i, quiet) {
+    var tp = topics[i];
+    current = i;
+    var timed = [], rest = [];
+    tp.segments.forEach(function (g, k) { (g.timed ? timed : rest).push(takeRow(g, k, !g.timed)); });
+    Array.prototype.forEach.call(document.querySelectorAll("#tlist button"), function (b, j) { b.setAttribute("aria-pressed", j === i ? "true" : "false"); });
+    $("segs").innerHTML = '<a class="lab backtop" href="#tlist">‹ all topics</a><span class="lab">' + timed.length + (timed.length === 1 ? " take" : " takes") + ' on</span><h3>' + esc(tp.label) + '</h3>' +
+      '<div class="acts tools">' + (timed.length > 1 ? '<button class="btn y" type="button" id="playall">► play all takes</button>' : "") +
+      '<button class="btn" type="button" id="copylink">copy link</button></div>' +
+      '<p class="lab hint" id="hint">' + (timed.length > 1 ? "about two minutes each, back to back. press “stay here” to hear one out." : "") + '</p>' +
+      timed.join("") +
+      (rest.length ? '<h4 class="lab also">also mentioned by · no exact moment, plays from the start</h4>' + rest.join("") : "");
     Array.prototype.forEach.call(document.querySelectorAll("#segs .playbtn"), function (b) {
       b.addEventListener("click", function () { playTake(tp, +b.getAttribute("data-k"), false); });
     });
@@ -267,6 +299,11 @@
       setLocked(false);
       playTake(tp, tp.segments.indexOf(tp.segments.filter(function (x) { return x.timed; })[0]), true);
     });
+    $("copylink").addEventListener("click", function () {
+      var url = shareUrl(tp), done = function (ok) { $("hint").textContent = ok ? "link copied: " + url : "copy this link: " + url; };
+      try { navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+    });
+    if (!quiet) { try { history.replaceState(null, "", "#topic-" + tp.slug); } catch (e) {} }
   }
   if (topics.length) {
     $("tlist").innerHTML = topics.map(function (tp, i) {
@@ -280,7 +317,7 @@
         box.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
       }
     }); });
-    showTopic(0);
+    showTopic(0, true);
     $("chips").innerHTML = topics.slice(0, 6).map(function (tp, i) {
       return '<a class="chip" href="#crosstalk" data-i="' + i + '">' + esc(tp.label) + '<span>' + tp.count + '</span></a>';
     }).join("");
@@ -292,32 +329,213 @@
     $("segs").innerHTML = '<span class="lab">how this works</span><h3>Waiting for overlap</h3><p class="lab">a topic appears here when two or more shows talk about the same person, place or thing.</p>';
   }
 
+  // ---------- only on one show ----------
+  var lone = D.outliers || [];
+  if (lone.length) {
+    $("onlywrap").hidden = false;
+    $("only").innerHTML = lone.map(function (o, k) {
+      var s = byId[o.show] || { name: o.show };
+      return '<li><button class="playbtn sm" type="button" data-k="' + k + '" aria-label="Play this ' + esc(s.name) + ' segment">' + PLAY + '</button><div><b>' + esc(o.quote) + '</b><small>' + esc(s.name) + ' · from ' + clock(o.t) + '</small></div></li>';
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll("#only .playbtn"), function (b) {
+      b.addEventListener("click", function () {
+        var o = lone[+b.getAttribute("data-k")], s = byId[o.show] || { name: o.show };
+        setTour(null); play({ audio: o.audio, t: o.t, title: s.name, sub: o.quote, image: s.image });
+      });
+    });
+  }
+
+  // ---------- earlier weeks ----------
+  var weeks = (D.archive || []).slice(0, -1).reverse();
+  if (weeks.length) {
+    $("pastwrap").hidden = false;
+    $("past").innerHTML = weeks.slice(0, 8).map(function (w) {
+      return '<div class="week"><span class="lab">week of ' + esc(new Date(w.from + "T12:00:00Z").toLocaleDateString([], { month: "short", day: "numeric" })) + '</span><p>' +
+        w.topics.slice(0, 10).map(function (t) { return esc(t.label) + ' <small>' + t.count + '</small>'; }).join(" · ") + '</p></div>';
+    }).join("");
+  }
+
+  // ---------- search everything said ----------
+  var index = null, loading = false;
+  function runSearch(q) {
+    var words = q.toLowerCase().split(/\s+/).filter(function (w) { return w.length > 1; });
+    if (!words.length) return;
+    var hits = [], perShow = {};
+    index.rows.forEach(function (r) {
+      var low = r[3].toLowerCase();
+      if (!words.every(function (w) { return low.indexOf(w) >= 0; })) return;
+      perShow[r[0]] = (perShow[r[0]] || 0) + 1;
+      if (perShow[r[0]] <= 4) hits.push(r);
+    });
+    hits.sort(function (x, y) { return (x[4] === 2) - (y[4] === 2); });      // exact moments first, notes last
+    current = -1;
+    Array.prototype.forEach.call(document.querySelectorAll("#tlist button"), function (b) { b.setAttribute("aria-pressed", "false"); });
+    var shows = Object.keys(perShow).length;
+    $("segs").innerHTML = '<a class="lab backtop" href="#tlist">‹ all topics</a><span class="lab">search · ' + shows + (shows === 1 ? " show" : " shows") + '</span><h3>“' + esc(q) + '”</h3>' +
+      (hits.length ? hits.slice(0, 40).map(function (r, k) {
+        var s = D.shows[r[0]], ep = s.episodes[r[1]] || {}, txt = r[3], at = txt.toLowerCase().indexOf(words[0]);
+        var cut = txt.length > 190 ? (at > 80 ? "…" : "") + txt.slice(Math.max(0, at - 80), Math.max(0, at - 80) + 190) + "…" : txt;
+        return '<div class="seg"><button class="playbtn" type="button" data-k="' + k + '" aria-label="Play from here">' + PLAY + '</button><div><b>' + esc(s.name) + '</b><q>' + esc(cut) + '</q><small>' +
+          (r[4] === 2 ? "in the show notes · plays from the start" : (r[4] ? "segment from " : "said at ") + clock(r[2])) + ' · ' + esc(ep.title || "") + '</small></div></div>';
+      }).join("") : '<p class="lab">nothing found.</p>') +
+      '<p class="lab hint">' + D.shows.filter(function (x) { return x.has && x.has.transcript; }).length + ' of ' + D.shows.length +
+      ' shows publish a transcript, so every word they said is searched. the rest are searched by episode title, segments and show notes.</p>';
+    Array.prototype.forEach.call(document.querySelectorAll("#segs .playbtn"), function (b) {
+      b.addEventListener("click", function () {
+        var r = hits[+b.getAttribute("data-k")], s = D.shows[r[0]], ep = s.episodes[r[1]];
+        if (!ep) return;
+        setTour(null); play({ audio: ep.audio, t: Math.max(0, r[2] - 3), title: s.name, sub: ep.title, image: ep.image || s.image });
+      });
+    });
+    var box = $("segs"), top = box.getBoundingClientRect().top;
+    if (top > window.innerHeight * 0.5 || top < 0) box.scrollIntoView({ block: "start" });
+  }
+  $("searchform").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var q = $("q").value.trim();
+    if (!q) return;
+    if (index) return runSearch(q);
+    if (loading) return;
+    loading = true;
+    $("segs").innerHTML = '<span class="lab">search</span><h3>Loading what was said…</h3>';
+    var got = function (j) { index = j; loading = false; runSearch(q); };
+    if (window.SQUELCH_SEARCH) return got(window.SQUELCH_SEARCH);
+    fetch("data/search.json").then(function (r) { return r.json(); }).then(got).catch(function () {
+      loading = false;
+      $("segs").innerHTML = '<span class="lab">search</span><h3>Search isn\'t available here</h3><p class="lab">it works on the live site. this copy can\'t load the search file.</p>';
+    });
+  });
+
   // ---------- show cards ----------
-  $("cards").innerHTML = D.shows.map(function (s, i) {
-    var ep = (s.episodes || [])[0], img = safeUrl(s.image);
-    var slots = events.filter(function (e) { return e.show === s && e.kind === "live"; }).map(function (e) {
+  function slotsOf(s) {
+    return events.filter(function (e) { return e.show === s && e.kind === "live"; }).map(function (e) {
       var d = new Date(e.start); return DAYS[d.getDay()] + " " + hhmm(d);
     });
+  }
+  function linksOf(s) {
     var L = [];
     if (safeUrl(s.website)) L.push('<a href="' + esc(safeUrl(s.website)) + '">website</a>');
     if (safeUrl(s.apple)) L.push('<a href="' + esc(safeUrl(s.apple)) + '">apple podcasts</a>');
     if (/^https?:/.test(s.feed || "")) L.push('<a href="' + esc(s.feed) + '">rss</a>');
     if (safeUrl(s.support)) L.push('<a href="' + esc(safeUrl(s.support)) + '">support</a>');
-    return '<article class="card" id="show-' + esc(s.id) + '"><div class="chead">' +
-      (img ? '<img class="art" loading="lazy" alt="" src="' + esc(img) + '">' : '<div class="art" aria-hidden="true">' + esc(initials(s.name)) + '</div>') +
-      '<div><h3>' + esc(s.name) + '</h3><span class="when">' + esc(slots.length ? "live " + slots.join(" · ") : (s.note || "no fixed slot")) + '</span></div></div>' +
-      (ep ? '<div class="row">' + (safeUrl(ep.audio) ? '<button class="playbtn" type="button" data-s="' + i + '" aria-label="Play the latest ' + esc(s.name) + ' episode">' + PLAY + '</button>' : "") +
-        '<p class="latest">' + esc(ep.title) + '<small>' + esc(ago(ep.date)) + (ep.duration ? " · " + clock(ep.duration) : "") + '</small></p></div>'
-        : '<p class="latest"><small>latest episode not loaded yet</small></p>') +
-      '<div class="links">' + L.join("") + '</div></article>';
-  }).join("");
-  Array.prototype.forEach.call(document.querySelectorAll("#cards .playbtn"), function (b) {
-    b.addEventListener("click", function () {
-      var s = D.shows[+b.getAttribute("data-s")], ep = s.episodes[0];
-      setTour(null);
-      play({ audio: ep.audio, t: 0, title: s.name, sub: ep.title });
+    return L.join("");
+  }
+  function star(s) {
+    return '<button class="star" type="button" data-id="' + esc(s.id) + '" aria-pressed="' + (follow[s.id] ? "true" : "false") + '" aria-label="' + (follow[s.id] ? "Unfollow " : "Follow ") + esc(s.name) + '">' + (follow[s.id] ? "★" : "☆") + '</button>';
+  }
+  function artOf(s) {
+    var img = safeUrl(s.image);
+    return img ? '<img class="art" loading="lazy" alt="" src="' + esc(img) + '">' : '<div class="art" aria-hidden="true">' + esc(initials(s.name)) + '</div>';
+  }
+  function renderCards() {
+    $("cards").innerHTML = D.shows.map(function (s, i) {
+      var ep = (s.episodes || [])[0], slots = slotsOf(s);
+      return '<article class="card' + (follow[s.id] ? " mine" : "") + '" id="card-' + esc(s.id) + '"><div class="chead">' + artOf(s) +
+        '<div><h3><a href="#show-' + esc(s.id) + '">' + esc(s.name) + '</a></h3><span class="when">' + esc(slots.length ? "live " + slots.join(" · ") : (s.note || "no fixed slot")) + '</span></div>' + star(s) + '</div>' +
+        (ep ? '<div class="row">' + (safeUrl(ep.audio) ? '<button class="playbtn" type="button" data-s="' + i + '" aria-label="Play the latest ' + esc(s.name) + ' episode">' + PLAY + '</button>' : "") +
+          '<p class="latest">' + esc(ep.title) + '<small>' + esc(ago(ep.date)) + (ep.duration ? " · " + clock(ep.duration) : "") + '</small></p></div>'
+          : '<p class="latest"><small>latest episode not loaded yet</small></p>') +
+        '<div class="links">' + linksOf(s) + '<a href="#show-' + esc(s.id) + '">more ›</a></div></article>';
+    }).join("");
+  }
+  renderCards();
+  function refreshMine() {
+    var any = anyFollowed();
+    if (!any) mineOnly = false;
+    Array.prototype.forEach.call(document.querySelectorAll(".mine[type=button]"), function (b) {
+      b.hidden = !any; b.setAttribute("aria-pressed", mineOnly ? "true" : "false");
     });
+    renderSchedule();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".mine[type=button]"), function (b) {
+    b.addEventListener("click", function () { mineOnly = !mineOnly; refreshMine(); });
   });
+  refreshMine();
+
+  // ---------- a page for each show ----------
+  var sheet = $("sheet");
+  function openSheet(id) {
+    var s = byId[id];
+    if (!s) return;
+    var slots = slotsOf(s), has = s.has || {}, c = s.cadence;
+    var inTopics = topics.map(function (tp, i) { return tp.segments.some(function (g) { return g.show === id; }) ? '<a class="chip" href="#crosstalk" data-i="' + i + '">' + esc(tp.label) + '</a>' : ""; }).join("");
+    var CHECK = [["chapters", "chapters file"], ["timestamps", "timestamps in notes"], ["transcript", "transcript"], ["live", "live announcements"], ["support", "support link"]];
+    $("sheetbody").innerHTML = '<button class="backlink" type="button" id="sback">‹ all shows</button><div class="shead">' + artOf(s) + '<div><h2>' + esc(s.name) + '</h2><span class="when">' +
+      esc(slots.length ? "live " + slots.join(" · ") + " · your time" : (c && c.usual_day ? "usually out on " + c.usual_day : (s.note || "no fixed slot"))) + '</span></div>' +
+      star(s) + '<button class="pclose" type="button" id="sclose" aria-label="Close">✕</button></div>' +
+      '<div class="links">' + linksOf(s) + '</div>' +
+      (inTopics ? '<h3 class="lab">in crosstalk now</h3><div class="chips">' + inTopics + '</div>' : "") +
+      '<h3 class="lab">latest episodes</h3>' + (s.episodes || []).map(function (ep, k) {
+        return '<div class="seg"><button class="playbtn" type="button" data-e="' + k + '" aria-label="Play ' + esc(ep.title) + '">' + PLAY + '</button><div><b>' + esc(ep.title) + '</b><small>' +
+          esc(ago(ep.date)) + (ep.duration ? " · " + clock(ep.duration) : "") + ((ep.chapters || []).length ? " · " + ep.chapters.length + " segments" : "") + '</small></div></div>';
+      }).join("") +
+      '<h3 class="lab">what this feed gives squelch</h3><ul class="checks">' + CHECK.map(function (x) {
+        return '<li class="' + (has[x[0]] ? "yes" : "no") + '">' + (has[x[0]] ? "✓ " : "– ") + x[1] + '</li>';
+      }).join("") + '</ul>';
+    Array.prototype.forEach.call(document.querySelectorAll("#sheetbody .playbtn"), function (b) {
+      b.addEventListener("click", function () {
+        var ep = s.episodes[+b.getAttribute("data-e")];
+        setTour(null); play({ audio: ep.audio, t: 0, title: s.name, sub: ep.title, image: ep.image || s.image });
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#sheetbody .chip"), function (ch) {
+      ch.addEventListener("click", function () { closeSheet(false); showTopic(+ch.getAttribute("data-i")); });
+    });
+    $("sclose").addEventListener("click", function () { closeSheet(true); });
+    $("sback").addEventListener("click", function () { closeSheet(true); });
+    sheet.hidden = false; sheetFor = id;
+    sheet.scrollIntoView({ block: "start" });
+  }
+  var sheetFor = null;
+  function closeSheet(back) {
+    sheet.hidden = true;
+    var card = sheetFor && $("card-" + sheetFor);
+    sheetFor = null;
+    if (back && card) card.scrollIntoView({ block: "center" });
+  }
+  document.addEventListener("click", function (ev) {
+    var st = ev.target.closest ? ev.target.closest(".star") : null;
+    if (st) {
+      var id = st.getAttribute("data-id");
+      follow[id] = !follow[id]; saveFollow(); renderCards(); refreshMine();
+      if (!sheet.hidden && sheetFor === id) { var y = window.scrollY; openSheet(id); window.scrollTo(0, y); }
+      return;
+    }
+    var pb = ev.target.closest ? ev.target.closest("#cards .playbtn") : null;
+    if (pb) {
+      var sh = D.shows[+pb.getAttribute("data-s")], ep = sh.episodes[0];
+      setTour(null); play({ audio: ep.audio, t: 0, title: sh.name, sub: ep.title, image: ep.image || sh.image });
+      return;
+    }
+    var a = ev.target.closest ? ev.target.closest('a[href^="#show-"]') : null;
+    if (a) { ev.preventDefault(); openSheet(a.getAttribute("href").slice(6)); }
+  });
+
+  // artwork that fails to load falls back to the show's initials
+  document.addEventListener("error", function (ev) {
+    var im = ev.target;
+    if (im && im.tagName === "IMG" && im.classList.contains("art")) {
+      var d = document.createElement("div");
+      d.className = "art"; d.setAttribute("aria-hidden", "true");
+      var card = im.closest(".card, .shead"), h = card && card.querySelector("h3, h2");
+      d.textContent = h ? initials(h.textContent) : "";
+      im.replaceWith(d);
+    }
+  }, true);
+
+  // ---------- links that open a topic or a show ----------
+  function route() {
+    var h = (location.hash || "").slice(1);
+    if (h.indexOf("topic-") === 0) {
+      for (var i = 0; i < topics.length; i++) if (topics[i].slug === h.slice(6)) {
+        showTopic(i, true);
+        $("crosstalk").scrollIntoView({ block: "start" });
+        return;
+      }
+    } else if (h.indexOf("show-") === 0) openSheet(h.slice(5));
+  }
+  window.addEventListener("hashchange", route);
+  route();
 
   // ---------- odds and ends ----------
   if (D.sample) $("samplenote").hidden = false;

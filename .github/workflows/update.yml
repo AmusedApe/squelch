@@ -24,6 +24,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Bring back the record of earlier weeks
+        run: |
+          git fetch -q --depth 1 origin run-data && git show FETCH_HEAD:archive.json > site/data/archive.json || echo "no earlier record yet"
       - name: Read every show's feed
         run: python tools/update.py
       - name: Stamp the page so browsers fetch the newest files
@@ -32,7 +35,7 @@ jobs:
         run: python tools/topics.py tools/cache/corpus.json site/data/shows.json | head -80
       - name: Keep the run's working data on the run-data branch
         run: |
-          mkdir -p /tmp/run-data && cp site/data/feed-data.json site/data/report.json tools/cache/corpus.json /tmp/run-data/
+          mkdir -p /tmp/run-data && cp site/data/feed-data.json site/data/report.json site/data/archive.json tools/cache/corpus.json /tmp/run-data/
           cd /tmp/run-data && git init -q -b run-data
           git -c user.name="squelch-updater" -c user.email="noreply@github.com" add -A
           git -c user.name="squelch-updater" -c user.email="noreply@github.com" commit -q -m "Working data from the latest update run"
