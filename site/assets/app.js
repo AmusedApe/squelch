@@ -457,7 +457,7 @@
     var slots = slotsOf(s), has = s.has || {}, c = s.cadence;
     var inTopics = topics.map(function (tp, i) { return tp.segments.some(function (g) { return g.show === id; }) ? '<a class="chip" href="#crosstalk" data-i="' + i + '">' + esc(tp.label) + '</a>' : ""; }).join("");
     var CHECK = [["chapters", "chapters file"], ["timestamps", "timestamps in notes"], ["transcript", "transcript"], ["live", "live announcements"], ["support", "support link"]];
-    $("sheetbody").innerHTML = '<div class="shead">' + artOf(s) + '<div><h2>' + esc(s.name) + '</h2><span class="when">' +
+    $("sheetbody").innerHTML = '<button class="backlink" type="button" id="sback">‹ all shows</button><div class="shead">' + artOf(s) + '<div><h2>' + esc(s.name) + '</h2><span class="when">' +
       esc(slots.length ? "live " + slots.join(" · ") + " · your time" : (c && c.usual_day ? "usually out on " + c.usual_day : (s.note || "no fixed slot"))) + '</span></div>' +
       star(s) + '<button class="pclose" type="button" id="sclose" aria-label="Close">✕</button></div>' +
       '<div class="links">' + linksOf(s) + '</div>' +
@@ -476,18 +476,26 @@
       });
     });
     Array.prototype.forEach.call(document.querySelectorAll("#sheetbody .chip"), function (ch) {
-      ch.addEventListener("click", function () { sheet.close(); showTopic(+ch.getAttribute("data-i")); });
+      ch.addEventListener("click", function () { closeSheet(false); showTopic(+ch.getAttribute("data-i")); });
     });
-    $("sclose").addEventListener("click", function () { sheet.close(); });
-    if (!sheet.open) { if (sheet.showModal) sheet.showModal(); else sheet.setAttribute("open", ""); }
+    $("sclose").addEventListener("click", function () { closeSheet(true); });
+    $("sback").addEventListener("click", function () { closeSheet(true); });
+    sheet.hidden = false; sheetFor = id;
+    sheet.scrollIntoView({ block: "start" });
   }
-  sheet.addEventListener("click", function (ev) { if (ev.target === sheet) sheet.close(); });
+  var sheetFor = null;
+  function closeSheet(back) {
+    sheet.hidden = true;
+    var card = sheetFor && $("card-" + sheetFor);
+    sheetFor = null;
+    if (back && card) card.scrollIntoView({ block: "center" });
+  }
   document.addEventListener("click", function (ev) {
     var st = ev.target.closest ? ev.target.closest(".star") : null;
     if (st) {
       var id = st.getAttribute("data-id");
       follow[id] = !follow[id]; saveFollow(); renderCards(); refreshMine();
-      if (sheet.open) openSheet(id);
+      if (!sheet.hidden && sheetFor === id) { var y = window.scrollY; openSheet(id); window.scrollTo(0, y); }
       return;
     }
     var pb = ev.target.closest ? ev.target.closest("#cards .playbtn") : null;
