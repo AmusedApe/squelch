@@ -6,7 +6,7 @@
   "stream_page": "https://voidzero.stream/",
   "stream_status": "https://listen.voidzero.stream/status-json.xsl",
   "support_url": "",
-  "counter": ""
+  "counter": "squelch"
  },
  "_help": "One entry per show. Only 'id' and 'name' are required. Give 'feed' (the RSS address) if you know it; otherwise the updater looks it up from 'apple_id', or failing that by name. 'schedule' lists live slots: day is sun/mon/tue/wed/thu/fri/sat, time is 24-hour in the 'tz' time zone, hours is the usual length. 'verify': true means the listing was matched by name and should be checked. 'transcribe': false stops Squelch making its own transcript for that show. In 'site', 'counter' is the GoatCounter site name; leave it empty to switch visitor counting off.",
  "crosstalk": {
