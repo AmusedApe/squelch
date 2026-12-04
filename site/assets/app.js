@@ -127,6 +127,17 @@
         events.push({ show: s, start: st, end: isNaN(en) ? st + 72e5 : en, label: li.title, kind: "announced", item: li });
     });
   });
+  // One line per broadcast: when a show's feed announces the same session as its usual slot, keep the feed's
+  // times (the show's own word) with the slot's short label, and drop the duplicate.
+  events = events.filter(function (e) {
+    if (e.kind !== "live") return true;
+    var twin = events.filter(function (f) { return f !== e && f.kind !== "live" && f.show === e.show && Math.abs(f.start - e.start) < 3 * 36e5; })[0];
+    if (twin) twin.slotLabel = e.label;
+    return !twin;
+  });
+  events = events.filter(function (e, i) {                  // and the feed listing one session twice
+    return !events.some(function (f, j) { return j < i && f.show === e.show && f.kind !== "live" && e.kind !== "live" && Math.abs(f.start - e.start) < 3 * 36e5; });
+  });
   events.sort(function (a, b) { return a.start - b.start; });
   var liveNow = events.filter(function (e) { return e.kind === "feedlive"; })[0] ||
                 events.filter(function (e) { return e.start <= now && now < e.end; })[0];
@@ -290,9 +301,10 @@
       if (!rows.length) html += '<div class="empty">' + (mineOnly ? "none of your shows" : "nothing listed") + '</div>';
       rows.forEach(function (e) {
         var on = e.start <= now && now < e.end;
-        html += '<div class="slot"><time datetime="' + new Date(e.start).toISOString() + '">' + hhmm(new Date(e.start)) + '</time>' +
-          '<a href="#show-' + esc(e.show.id) + '">' + esc(e.show.name) + (e.label ? '<small>' + esc(e.label) + '</small>' : "") + '</a>' +
-          '<span class="tag ' + (on ? "now" : "live") + '">' + (on ? "on now" : e.kind === "announced" ? "announced" : "live") + '</span></div>';
+        var note = e.kind === "live" ? e.label : (e.slotLabel || "");        // a feed's own title is usually the show name again
+        html += '<div class="slot' + (on ? " on" : "") + '"><time datetime="' + new Date(e.start).toISOString() + '">' + hhmm(new Date(e.start)) + '</time>' +
+          '<a href="#show-' + esc(e.show.id) + '">' + esc(e.show.name) + (note ? '<small>' + esc(note) + '</small>' : "") + '</a>' +
+          (on ? '<span class="tag now">on now</span>' : "") + '</div>';
       });
       html += '</div></div>';
     }
