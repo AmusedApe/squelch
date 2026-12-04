@@ -122,7 +122,10 @@
     });
     (s.live || []).forEach(function (li) {                   // live items announced in the show's own feed
       var st = li.start ? Date.parse(li.start) : NaN, en = li.end ? Date.parse(li.end) : NaN;
-      if (li.status === "live") events.push({ show: s, start: isNaN(st) ? now : st, end: isNaN(en) ? now + 36e5 : en, label: li.title, kind: "feedlive", item: li });
+      if (li.status === "live") {                            // the feed says live: believe it until its stated end, plus a little
+        var ls0 = isNaN(st) ? now : st;
+        events.push({ show: s, start: ls0, end: (isNaN(en) ? ls0 + 2 * 36e5 : en) + 10 * 6e4, label: li.title, kind: "feedlive", item: li });
+      }
       else if (li.status === "pending" && !isNaN(st) && st > now && st < now + 14 * 864e5)
         events.push({ show: s, start: st, end: isNaN(en) ? st + 72e5 : en, label: li.title, kind: "announced", item: li });
     });
@@ -139,8 +142,14 @@
     return !events.some(function (f, j) { return j < i && f.show === e.show && f.kind !== "live" && e.kind !== "live" && Math.abs(f.start - e.start) < 3 * 36e5; });
   });
   events.sort(function (a, b) { return a.start - b.start; });
-  var liveNow = events.filter(function (e) { return e.kind === "feedlive"; })[0] ||
-                events.filter(function (e) { return e.start <= now && now < e.end; })[0];
+  // Is this broadcast on right now? Shows don't run to a fixed length, so this is a best reading:
+  // inside its time window, and the show hasn't already published an episode since it began.
+  function isOn(e) {
+    if (!(e.start <= now && now < e.end)) return false;
+    var ep = (e.show.episodes || [])[0];
+    return !(ep && Date.parse(ep.date) > e.start + 20 * 6e4);
+  }
+  var liveNow = events.filter(function (e) { return e.kind === "feedlive" && isOn(e); })[0] || events.filter(isOn)[0];
 
   // ---------- player ----------
   // A "tour" is anything that moves on by itself: the dial, or playing every take on a topic.
@@ -277,16 +286,19 @@
   // ---------- live next ----------
   var upcoming = events.filter(function (e) { return e.start > now; }).slice(0, liveNow ? 3 : 4), rows = "";
   if (liveNow) {
-    var ls = liveNow.item && safeUrl(liveNow.item.stream);
-    rows += '<li class="now"><time>on now</time><span>' + esc(liveNow.show.name) +
-      (ls ? ' <button class="linkbtn" type="button" id="livebtn">listen live</button>' : "") + '</span></li>';
+    // Send listeners to where the show streams: the stream's own page, or the show's site. Squelch doesn't carry the stream.
+    var sure = liveNow.kind === "feedlive";
+    var lhost = liveNow.item && /voidzero/i.test(liveNow.item.stream || "") ? safeUrl(SITE.stream_page) : "";
+    var lto = lhost || safeUrl(liveNow.show.website) || safeUrl(SITE.stream_page);
+    rows += '<li class="now"><time>' + (sure ? "on now" : "due now") + '</time><span>' + esc(liveNow.show.name) +
+      (lto ? ' <a class="linkbtn" href="' + esc(lto) + '" target="_blank" rel="noopener">listen live ›</a>' : "") + '</span></li>';
   }
   rows += upcoming.map(function (e) {
     var d = new Date(e.start);
     return '<li><time datetime="' + d.toISOString() + '">' + DAYS[d.getDay()] + " " + hhmm(d) + '</time><span>' + esc(e.show.name) + '</span></li>';
   }).join("");
   $("nextlist").innerHTML = rows || '<li><span class="lab">no live slots listed yet</span></li>';
-  if ($("livebtn")) $("livebtn").addEventListener("click", function () { setTour(null); play({ audio: liveNow.item.stream, title: liveNow.show.name, sub: "live", live: true }); });
+
 
   // ---------- schedule ----------
   function renderSchedule() {
@@ -300,11 +312,11 @@
         day.toLocaleDateString([], { month: "short", day: "numeric" }) + '</small></h3><div>';
       if (!rows.length) html += '<div class="empty">' + (mineOnly ? "none of your shows" : "nothing listed") + '</div>';
       rows.forEach(function (e) {
-        var on = e.start <= now && now < e.end;
+        var on = isOn(e);
         var note = e.kind === "live" ? e.label : (e.slotLabel || "");        // a feed's own title is usually the show name again
         html += '<div class="slot' + (on ? " on" : "") + '"><time datetime="' + new Date(e.start).toISOString() + '">' + hhmm(new Date(e.start)) + '</time>' +
           '<a href="#show-' + esc(e.show.id) + '">' + esc(e.show.name) + (note ? '<small>' + esc(note) + '</small>' : "") + '</a>' +
-          (on ? '<span class="tag now">on now</span>' : "") + '</div>';
+          (on ? '<span class="tag now">' + (e.kind === "feedlive" ? "on now" : "due now") + '</span>' : "") + '</div>';
       });
       html += '</div></div>';
     }
