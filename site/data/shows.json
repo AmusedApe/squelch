@@ -1,0 +1,268 @@
+{
+ "site": {
+  "name": "Squelch",
+  "tagline": "Cut the noise. Hear the signal.",
+  "url": "https://squelch.guide",
+  "stream_page": "https://voidzero.stream/",
+  "stream_status": "https://listen.voidzero.stream/status-json.xsl",
+  "support_url": ""
+ },
+ "_help": "One entry per show. Only 'id' and 'name' are required. Give 'feed' (the RSS address) if you know it; otherwise the updater looks it up from 'apple_id', or failing that by name. 'schedule' lists live slots: day is sun/mon/tue/wed/thu/fri/sat, time is 24-hour in the 'tz' time zone, hours is the usual length. 'verify': true means the listing was matched by name and should be checked.",
+ "shows": [
+  {
+   "id": "party-line",
+   "name": "Party Line Show",
+   "website": "https://www.partylineshow.com/",
+   "support": "https://www.partylineshow.com/donate",
+   "apple_id": "6829865760",
+   "schedule": [
+    {
+     "day": "sun",
+     "time": "14:00",
+     "tz": "America/New_York",
+     "hours": 3
+    }
+   ]
+  },
+  {
+   "id": "scanning",
+   "name": "Scanning Podcast",
+   "website": "https://scanningpodcast.com/",
+   "apple_id": "6830724963",
+   "note": "Live on Tuesdays (US); start time not confirmed",
+   "schedule": []
+  },
+  {
+   "id": "planet-rage",
+   "name": "Planet Rage",
+   "apple_id": "1583421570",
+   "schedule": [
+    {
+     "day": "mon",
+     "time": "14:00",
+     "tz": "America/New_York",
+     "hours": 3
+    }
+   ]
+  },
+  {
+   "id": "behind-the-sch3m3s",
+   "name": "Behind the Sch3m3s",
+   "website": "https://www.behindthesch3m3s.com/",
+   "apple_id": "1521533344",
+   "schedule": [
+    {
+     "day": "mon",
+     "time": "22:30",
+     "tz": "America/New_York",
+     "hours": 3
+    }
+   ]
+  },
+  {
+   "id": "mmo",
+   "name": "Millennial Media Offensive",
+   "website": "https://mmo.show/",
+   "support": "https://mmo.show/donate",
+   "apple_id": "1606629472",
+   "schedule": [
+    {
+     "day": "tue",
+     "time": "18:30",
+     "tz": "America/New_York",
+     "hours": 3
+    }
+   ]
+  },
+  {
+   "id": "dh-unplugged",
+   "name": "DH Unplugged",
+   "website": "https://www.dhunplugged.com/",
+   "apple_id": "305561100",
+   "schedule": [
+    {
+     "day": "tue",
+     "time": "21:00",
+     "tz": "America/New_York",
+     "hours": 1.5
+    }
+   ]
+  },
+  {
+   "id": "bowl-after-bowl",
+   "name": "Bowl After Bowl",
+   "website": "https://bowlafterbowl.com/",
+   "apple_id": "1603997338",
+   "schedule": [
+    {
+     "day": "tue",
+     "time": "22:00",
+     "tz": "America/New_York",
+     "hours": 3
+    }
+   ]
+  },
+  {
+   "id": "obdm",
+   "name": "Our Big Dumb Mouth",
+   "website": "https://ourbigdumbmouth.com/",
+   "apple_id": "261189509",
+   "feed": "https://ourbigdumbmouth.libsyn.com/rss",
+   "schedule": [
+    {
+     "day": "wed",
+     "time": "19:00",
+     "tz": "America/New_York",
+     "hours": 2.5
+    },
+    {
+     "day": "sat",
+     "time": "10:30",
+     "tz": "America/New_York",
+     "hours": 2,
+     "label": "The Hangover Show"
+    }
+   ]
+  },
+  {
+   "id": "nick-the-rat",
+   "name": "Nick the Rat Radio",
+   "apple_id": "1233413473",
+   "schedule": [
+    {
+     "day": "wed",
+     "time": "22:00",
+     "tz": "America/New_York",
+     "hours": 2
+    }
+   ]
+  },
+  {
+   "id": "homegrown-hits",
+   "name": "Homegrown Hits",
+   "verify": true,
+   "schedule": [
+    {
+     "day": "thu",
+     "time": "20:00",
+     "tz": "America/New_York",
+     "hours": 2
+    }
+   ]
+  },
+  {
+   "id": "unrelenting",
+   "name": "Unrelenting",
+   "verify": true,
+   "schedule": [
+    {
+     "day": "fri",
+     "time": "11:00",
+     "tz": "America/New_York",
+     "hours": 2
+    }
+   ]
+  },
+  {
+   "id": "podcasting-2-0",
+   "name": "Podcasting 2.0",
+   "website": "https://podcasting2.org/",
+   "apple_id": "1584274529",
+   "schedule": [
+    {
+     "day": "fri",
+     "time": "13:30",
+     "tz": "America/New_York",
+     "hours": 2
+    }
+   ]
+  },
+  {
+   "id": "mutton-mead-music",
+   "name": "Mutton, Mead & Music",
+   "website": "https://mmmusic.show/",
+   "verify": true,
+   "schedule": [
+    {
+     "day": "fri",
+     "time": "15:30",
+     "tz": "America/New_York",
+     "hours": 2
+    }
+   ]
+  },
+  {
+   "id": "rynos-oo",
+   "name": "Ryno's #OO Show",
+   "verify": true,
+   "schedule": [
+    {
+     "day": "fri",
+     "time": "19:00",
+     "tz": "America/New_York",
+     "hours": 2
+    }
+   ]
+  },
+  {
+   "id": "revdocs-revival",
+   "name": "RevDoc's Revival",
+   "verify": true,
+   "schedule": [
+    {
+     "day": "sun",
+     "time": "11:00",
+     "tz": "America/New_York",
+     "hours": 2
+    }
+   ]
+  },
+  {
+   "id": "we-get-to-do-this",
+   "name": "We Get To Do This",
+   "website": "https://www.wgtdt.com/",
+   "apple_id": "1837497754",
+   "feed": "https://media.rss.com/we-get-to-do-this/feed.xml",
+   "note": "Announced for Mondays and Thursdays; time not confirmed",
+   "schedule": []
+  },
+  {
+   "id": "curry-and-the-keeper",
+   "name": "Curry and the Keeper",
+   "verify": true,
+   "schedule": []
+  },
+  {
+   "id": "no-id",
+   "name": "NO ID",
+   "website": "https://noidshow.com/",
+   "apple_id": "1845879197",
+   "schedule": []
+  },
+  {
+   "id": "that-larry-show",
+   "name": "That Larry Show",
+   "verify": true,
+   "schedule": []
+  },
+  {
+   "id": "grumpy-old-dames",
+   "name": "Grumpy Old Dames",
+   "verify": true,
+   "schedule": []
+  },
+  {
+   "id": "who-are-these-broadcasters",
+   "name": "Who Are These Broadcasters?",
+   "website": "https://whoarethese.com/",
+   "verify": true,
+   "schedule": []
+  },
+  {
+   "id": "accidentally-interesting",
+   "name": "Accidentally Interesting",
+   "verify": true,
+   "schedule": []
+  }
+ ]
+}

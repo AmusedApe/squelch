@@ -1,0 +1,293 @@
+"""Crosstalk: find the subjects more than one show talked about, and where.
+
+Works on a plain "corpus" (see build_corpus in update.py) so it can be re-run
+and tuned without fetching anything:
+
+    python3 tools/topics.py tools/cache/corpus.json
+
+Evidence, strongest first:
+  chapter   a chapter title (from a chapters file or timestamps in the notes)
+  spoken    the words said several times close together in a transcript
+  notes     a mention in the written show notes (no timestamp)
+"""
+import collections, json, re, sys
+
+SPAN = 240          # seconds: mentions this close together count as one discussion
+TAKE_LEN = 150      # seconds a take plays for in "play all" when no chapter end is known
+MAX_TOPICS = 12
+
+COMMON = set("""
+a about above across actually after again against ago all almost alone along already also although always am among an
+and another any anybody anyone anything anyway are around as ask asked at away back bad be because become been before
+began behind being believe best better between big bit both bring but buy by call called came can cannot can't case
+certain change come coming could couldn't course day days did didn't different do does doesn't doing done don't down
+during each early either else end enough even ever every everybody everyone everything exactly fact far feel few find
+fine first five for found four from front full get gets getting give given gives go goes going gone good got great guess
+guy guys had half hand happen happened happening hard has have haven't having he head hear heard hello help her here
+he's hey high him himself his home hope how however i idea if i'll i'm in inside instead into is isn't it its it's
+itself i've job just keep kind knew know known last late later least leave left less let let's life like line little
+live long look looked looking looks lot love made make makes making man many matter may maybe me mean means men might
+mind mine minute minutes moment money month months more morning most much must my myself name need never new next nice
+night no nobody none nor not nothing now number of off often oh okay old on once one only onto or other others our out
+outside over own part people person place play point pretty probably problem put question quite rather read real
+really reason remember right room run said same saw say saying says second see seem seems seen set several she should
+show shows side since six small so some somebody someone something sometimes soon sorry sort sound start started
+still stop story stuff such sure take taken taking talk talked talking tell ten than thank thanks that that's the
+their them themselves then there there's these they they're thing things think thinking third this those though
+thought three through time times to today together told tomorrow tonight too took top toward tried true try trying
+turn two under understand until up upon us use used using usually very wait want wanted wants was wasn't watch way we
+week weeks well went were we're what whatever what's when where whether which while who whole who's whose why will
+with within without woman women won't word words work working world would wouldn't wow yeah year years yes yesterday
+yet you young your you're yourself
+absolutely according anymore anything apparently basically beautiful becomes before beginning business completely
+conversation couple course definitely different difficult especially everybody everyone everything example exactly
+favorite finally forward friend friends general getting happens however important including information instead
+interesting listen listening literally members message million billion thousand hundred percent number numbers
+obviously perfect perhaps person personal please possible probably program question questions reason recently
+remember second seconds seriously simply situation somebody someone something sometimes somewhere started straight
+supposed themselves through together totally trying understand whatever without wonderful yourself already another
+around always amazing awesome behind better between bigger called change changed check coming common country create
+decided doesn't enough family father mother brother sister children husband little longer looking making matter
+moment morning myself nobody nothing office online people places playing pretty public really saying school should
+single social started street system talking thanks things thinking though thought through today toward turned wanted
+watching weekend whether within working writing yellow
+""".split())
+
+# podcast boilerplate, calendar words, and first names that collide between shows
+BOILER = set("""
+podcast podcasts podcasting episode episodes show shows host hosts guest guests producer producers executive associate
+donation donations donate donor donors boost boosts boostagram boostagrams sats satoshis value streaming stream
+streams subscribe subscriber subscribers follow apple spotify amazon youtube rumble twitter instagram facebook tiktok
+paypal patreon venmo bitcoin lightning fountain nostr podverse castamatic curiocaster mastodon telegram discord
+website email emails voicemail voicemails feedback rss feed chapters transcript intro outro credits music song songs
+jingle jingles segment clip clips break news update updates story stories listener listeners audience chat chatroom
+troll trolls studio microphone audio video live livestream recorded recording grok chatgpt
+january february march april june july august september october november december monday tuesday wednesday thursday
+friday saturday sunday thanksgiving christmas halloween easter holiday holidays birthday weekend
+john adam dave mike michael larry darren jimmy gene nick scott mark paul james robert david chris steve brian kevin
+matt eric tina mimi brennan andrew jerry andy joe jack bill bob tom tim dan sam ben
+america american americans english united states
+""".split())
+STOP = COMMON | BOILER
+CONNECT = {"of", "the", "and", "de", "for", "on", "in", "vs", "v"}
+TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9'’\-]*[A-Za-z0-9]|[A-Za-z]")
+
+
+def key(word):
+    w = word.lower().replace("’", "'")
+    w = re.sub(r"'s$", "", w).strip("'-")
+    if len(w) > 4 and w.endswith("s") and not w.endswith("ss"):
+        w = w[:-1]
+    return w
+
+
+def candidates(text, title=False):
+    """{key: (surface, kind)} where kind is 'phrase', 'name' or 'word'.
+    title=True is for headings (chapter and episode titles), where capitals carry less meaning."""
+    text = re.sub(r"\[[^\]]*\]", " ", text or "")
+    out = {}
+    letters = [c for c in text if c.isalpha()]
+    shouty = len(letters) > 12 and sum(c.isupper() for c in letters) / len(letters) > 0.7
+    toks = [(m.group(0), m.start()) for m in TOKEN.finditer(text)]
+    longer = [w for w, _ in toks if len(w) > 3]
+    if title and len(longer) >= 3 and sum(w[0].isupper() for w in longer) / len(longer) > 0.6:
+        shouty = True                                   # Title Case Heading: capitals tell us nothing
+    if shouty:
+        words = [w for w, _ in toks]
+        for w in words:
+            if len(w) >= 5 and w.lower() not in STOP and key(w) not in STOP and not w.isdigit():
+                out.setdefault(key(w), (w if not w.isupper() or len(w) <= 5 else w.capitalize(), "word"))
+            elif w.isupper() and 2 <= len(w) <= 5 and w.lower() not in STOP and not text.isupper():
+                out.setdefault(key(w), (w, "name"))
+        for a, b in zip(words, words[1:]):
+            if a.lower() not in STOP and b.lower() not in STOP and len(a) > 2 and len(b) > 2 and not (a + b).isdigit():
+                fix = lambda w: w.capitalize() if (w.isupper() and len(w) > 5) or w.islower() else w
+                out[key(a) + " " + key(b)] = (fix(a) + " " + fix(b), "phrase")
+        return out
+    i = 0
+    while i < len(toks):
+        w, pos = toks[i]
+        before = text[:pos].rstrip()
+        initial = (not before or before[-1] in ".?!:•■|–—\"“(") and not title
+        if w[0].isupper():
+            run, j = [w], i + 1
+            while j < len(toks):
+                nxt = toks[j][0]
+                gap = text[toks[j - 1][1] + len(toks[j - 1][0]):toks[j][1]]
+                if gap.strip(" ") not in ("", "'", "’"):
+                    break
+                if nxt[0].isupper():
+                    run.append(nxt); j += 1
+                elif nxt.lower() in CONNECT and j + 1 < len(toks) and toks[j + 1][0][0].isupper() and \
+                        text[toks[j][1] + len(nxt):toks[j + 1][1]].strip(" ") == "":
+                    run += [nxt, toks[j + 1][0]]; j += 2
+                else:
+                    break
+            while run and (run[0].lower() in COMMON or run[0].lower() in CONNECT):
+                run = run[1:]
+            while run and (run[-1].lower() in COMMON or run[-1].lower() in CONNECT or
+                           (len(run) > 2 and run[-2].lower() in CONNECT and key(run[-1]) in BOILER)):
+                run = run[:-1]
+            solid = [r for r in run if r.lower() not in STOP and r.lower() not in CONNECT and len(r) > 1]
+            body = [r for r in run if r.lower() not in COMMON and r.lower() not in CONNECT and len(r) > 1]
+            if len(run) >= 2 and len(body) >= 2 and len(solid) >= 1 and len(run) <= 5:
+                out[" ".join(key(r) for r in run)] = (" ".join(run), "phrase")
+            elif len(run) == 1 and len(solid) == 1:
+                r = run[0]
+                first = initial and r is w                         # still the sentence's first word
+                if r.isupper() and 2 <= len(r) <= 6 and key(r) not in STOP:
+                    out.setdefault(key(r), (r, "name"))            # acronyms: FAA, NSA, DARPA, AI
+                elif len(r) >= 4 and not first and key(r) not in STOP:
+                    out.setdefault(key(r), (r, "name"))
+            i = max(j, i + 1)
+            continue
+        if len(w) >= 6 and w.islower() and w not in STOP and key(w) not in STOP:
+            out.setdefault(key(w), (w, "word"))
+        i += 1
+    return out
+
+
+def snippet(text, surface, width=170):
+    m = re.search(re.escape(surface), text, flags=re.I)
+    if not m or len(text) <= width:
+        return text[:width].strip()
+    a = max(0, m.start() - width // 2)
+    cut = text[a:a + width]
+    if a > 0:
+        cut = "…" + cut.split(" ", 1)[-1]
+    return cut.rsplit(" ", 1)[0].strip() + "…"
+
+
+def build_topics(corpus, now_iso=None, window_days=14, debug=False):
+    import datetime as dt
+    now = dt.datetime.fromisoformat(now_iso) if now_iso else dt.datetime.now(dt.timezone.utc)
+    cutoff = now - dt.timedelta(days=window_days)
+    takes = collections.defaultdict(dict)       # key -> show id -> take
+    surfaces = collections.defaultdict(collections.Counter)
+    kinds = {}
+    said_in = collections.defaultdict(set)      # key -> shows where it was said at all
+    spoken_shows = set()
+
+    for show in corpus["shows"]:
+        # anything repeated in a show's older notes is that show's own boilerplate
+        older = collections.Counter()
+        for notes in show.get("older_notes", []):
+            for k in candidates(notes):
+                older[k] += 1
+        for ep in show.get("episodes", []):
+            try:
+                d = dt.datetime.fromisoformat(ep["date"])
+            except Exception:
+                continue
+            if d < cutoff or not ep.get("audio"):
+                continue
+            base = {"show": show["id"], "episode": ep["title"], "audio": ep["audio"], "date": ep["date"]}
+
+            def offer(k, take, rank):
+                cur = takes[k].get(show["id"])
+                if cur is None or rank > cur["_rank"] or (rank == cur["_rank"] and take["date"] > cur["date"]):
+                    take["_rank"] = rank
+                    takes[k][show["id"]] = take
+
+            chapters = ep.get("chapters", [])
+            for n, c in enumerate(chapters):
+                for k, (surf, kind) in candidates(c["title"], title=True).items():
+                    surfaces[k][surf] += 1; kinds.setdefault(k, kind); said_in[k].add(show["id"])
+                    end = chapters[n + 1]["t"] if n + 1 < len(chapters) else None
+                    offer(k, dict(base, t=c["t"], end=end, timed=True, src="chapter", quote=c["title"]), 3)
+
+            wins = ep.get("windows", [])
+            if wins:
+                spoken_shows.add(show["id"])
+            hits = collections.defaultdict(list)
+            for w in wins:
+                for k, (surf, kind) in candidates(w["text"]).items():
+                    n = len(re.findall(r"(?<![A-Za-z])" + re.escape(surf) + r"(?![A-Za-z])", w["text"], flags=re.I)) or 1
+                    hits[k].append((w["t"], n, surf, w["text"]))
+                    surfaces[k][surf] += n; kinds.setdefault(k, kind)
+            for k, lst in hits.items():
+                said_in[k].add(show["id"])
+                need = 2 if kinds[k] == "phrase" else 3
+                best = None
+                for i, (t0, _, _, _) in enumerate(lst):            # densest SPAN-second stretch
+                    tot = sum(n for (t, n, _, _) in lst[i:] if t - t0 <= SPAN)
+                    if best is None or tot > best[0]:
+                        best = (tot, i)
+                if best and best[0] >= need:
+                    t0, _, surf, txt = lst[best[1]]
+                    offer(k, dict(base, t=max(0, t0 - 4), end=None, timed=True, src="spoken", quote=snippet(txt, surf)), 2)
+
+            for k, (surf, kind) in candidates(ep["title"], title=True).items():   # the episode title itself
+                if older[k] < 2 and kind != "word":
+                    surfaces[k][surf] += 1; kinds.setdefault(k, kind); said_in[k].add(show["id"])
+                    offer(k, dict(base, t=0, end=None, timed=False, src="notes", quote=ep["title"]), 1)
+            for sent in re.split(r"(?<=[.?!])\s+|\s[■•⛧|]\s", ep.get("notes", "")):
+                for k, (surf, kind) in candidates(sent).items():
+                    if older[k] >= 2 or kind == "word":
+                        continue                                   # boilerplate, or too weak without a timestamp
+                    surfaces[k][surf] += 1; kinds.setdefault(k, kind); said_in[k].add(show["id"])
+                    offer(k, dict(base, t=0, end=None, timed=False, src="notes", quote=snippet(sent, surf)), 1)
+
+    n_shows = max(1, len({s["id"] for s in corpus["shows"] if s.get("episodes")}))
+    topics = []
+    for k, by_show in takes.items():
+        if len(by_show) < 2:
+            continue
+        kind = kinds[k]
+        timed = [t for t in by_show.values() if t["timed"]]
+        if not timed:
+            continue                                               # at least one take must start at the right moment
+        if kind != "phrase" and len(said_in[k]) > max(3, 0.5 * n_shows):
+            continue                                               # said nearly everywhere: not a topic
+        if kind == "word" and len(timed) < 2:
+            continue
+        weight = {"chapter": 1.0, "spoken": 0.9, "notes": 0.4}
+        score = sum(weight[t["src"]] for t in by_show.values()) * {"phrase": 1.6, "name": 1.1, "word": 0.7}[kind]
+        segs = sorted(by_show.values(), key=lambda t: (not t["timed"], -{"chapter": 3, "spoken": 2, "notes": 1}[t["src"]], t["date"]))
+        label = surfaces[k].most_common(1)[0][0]
+        if label.islower():
+            label = label.capitalize()
+        topics.append({"key": k, "label": label, "kind": kind, "count": len(by_show), "timed": len(timed),
+                       "score": round(score, 2), "segments": [{x: v for x, v in s.items() if not x.startswith("_")} for s in segs]})
+    topics.sort(key=lambda t: (t["score"], t["timed"]), reverse=True)
+
+    def same_moments(a, b):
+        pa = {s["show"]: s for s in a["segments"]}
+        both = [s for s in b["segments"] if s["show"] in pa]
+        if len(both) < 2:
+            return False
+        def near(x, y):                     # two chapters are the same moment only if they are the same chapter
+            if x["audio"] != y["audio"]:
+                return False
+            if x["src"] == "chapter" and y["src"] == "chapter":
+                return x["t"] == y["t"]
+            return abs(x["t"] - y["t"]) < SPAN
+        close = sum(1 for s in both if near(s, pa[s["show"]]))
+        return close >= 0.6 * min(len(a["segments"]), len(b["segments"]))
+
+    picked = []
+    for t in topics:
+        words = set(t["key"].split())
+        if any(same_moments(p, t) or words <= set(p["key"].split()) or set(p["key"].split()) <= words for p in picked):
+            continue
+        picked.append(t)
+        if len(picked) == MAX_TOPICS:
+            break
+    if debug:
+        return picked, topics[:80]
+    for t in picked:
+        for f in ("key", "kind", "score"):
+            t.pop(f)
+        for s in t["segments"]:
+            if s["timed"] and not s["end"]:
+                s["end"] = s["t"] + TAKE_LEN
+    return picked
+
+
+if __name__ == "__main__":
+    corpus = json.load(open(sys.argv[1], encoding="utf-8"))
+    picked, ranked = build_topics(corpus, now_iso=corpus.get("generated"), debug=True)
+    for t in ranked:
+        mark = "*" if t in picked else " "
+        print("%s %5.2f %-7s %-34s %s" % (mark, t["score"], t["kind"], t["label"][:34],
+              ", ".join("%s:%s@%s" % (s["show"], s["src"][0], s["t"]) for s in t["segments"])))

@@ -1,0 +1,174 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Squelch//Guide//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Squelch live shows
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+BEGIN:VTIMEZONE
+TZID:America/New_York
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0400
+TZNAME:EDT
+DTSTART:19700308T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0400
+TZOFFSETTO:-0500
+TZNAME:EST
+DTSTART:19701101T020000
+RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:party-line-0@squelch.guide
+DTSTAMP:20261204T071027Z
+DTSTART;TZID=America/New_York:20261206T140000
+DTEND;TZID=America/New_York:20261206T170000
+RRULE:FREQ=WEEKLY;BYDAY=SU
+SUMMARY:Party Line Show (live)
+DESCRIPTION:Listen live: https://squelch.guide/#show-party-line
+URL:https://squelch.guide/#show-party-line
+END:VEVENT
+BEGIN:VEVENT
+UID:planet-rage-0@squelch.guide
+DTSTAMP:20261204T071027Z
+DTSTART;TZID=America/New_York:20261207T140000
+DTEND;TZID=America/New_York:20261207T170000
+RRULE:FREQ=WEEKLY;BYDAY=MO
+SUMMARY:Planet Rage (live)
+DESCRIPTION:Listen live: https://squelch.guide/#show-planet-rage
+URL:https://squelch.guide/#show-planet-rage
+END:VEVENT
+BEGIN:VEVENT
+UID:behind-the-sch3m3s-0@squelch.guide
+DTSTAMP:20261204T071027Z
+DTSTART;TZID=America/New_York:20261207T223000
+DTEND;TZID=America/New_York:20261208T013000
+RRULE:FREQ=WEEKLY;BYDAY=MO
+SUMMARY:Behind the Sch3m3s (live)
+DESCRIPTION:Listen live: https://squelch.guide/#show-behind-the-sch3m3s
+URL:https://squelch.guide/#show-behind-the-sch3m3s
+END:VEVENT
+BEGIN:VEVENT
+UID:mmo-0@squelch.guide
+DTSTAMP:20261204T071027Z
+DTSTART;TZID=America/New_York:20261208T183000
+DTEND;TZID=America/New_York:20261208T213000
+RRULE:FREQ=WEEKLY;BYDAY=TU
+SUMMARY:Millennial Media Offensive (live)
+DESCRIPTION:Listen live: https://squelch.guide/#show-mmo
+URL:https://squelch.guide/#show-mmo
+END:VEVENT
+BEGIN:VEVENT
+UID:dh-unplugged-0@squelch.guide
+DTSTAMP:20261204T071027Z
+DTSTART;TZID=America/New_York:20261208T210000
+DTEND;TZID=America/New_York:20261208T223000
+RRULE:FREQ=WEEKLY;BYDAY=TU
+SUMMARY:DH Unplugged (live)
+DESCRIPTION:Listen live: https://squelch.guide/#show-dh-unplugged
+URL:https://squelch.guide/#show-dh-unplugged
+END:VEVENT
+BEGIN:VEVENT
+UID:bowl-after-bowl-0@squelch.guide
+DTSTAMP:20261204T071027Z
+DTSTART;TZID=America/New_York:20261208T220000
+DTEND;TZID=America/New_York:20261209T010000
+RRULE:FREQ=WEEKLY;BYDAY=TU
+SUMMARY:Bowl After Bowl (live)
+DESCRIPTION:Listen live: https://squelch.guide/#show-bowl-after-bowl
+URL:https://squelch.guide/#show-bowl-after-bowl
+END:VEVENT
+BEGIN:VEVENT
+UID:obdm-0@squelch.guide
+DTSTAMP:20261204T071027Z
+DTSTART;TZID=America/New_York:20261209T190000
+DTEND;TZID=America/New_York:20261209T213000
+RRULE:FREQ=WEEKLY;BYDAY=WE
+SUMMARY:Our Big Dumb Mouth (live)
+DESCRIPTION:Listen live: https://squelch.guide/#show-obdm
+URL:https://squelch.guide/#show-obdm
+END:VEVENT
+BEGIN:VEVENT
+UID:obdm-1@squelch.guide
+DTSTAMP:20261204T071027Z
+DTSTART;TZID=America/New_York:20261205T103000
+DTEND;TZID=America/New_York:20261205T123000
+RRULE:FREQ=WEEKLY;BYDAY=SA
+SUMMARY:Our Big Dumb Mouth - The Hangover Show (live)
+DESCRIPTION:Listen live: https://squelch.guide/#show-obdm
+URL:https://squelch.guide/#show-obdm
+END:VEVENT
+BEGIN:VEVENT
+UID:nick-the-rat-0@squelch.guide
+DTSTAMP:20261204T071027Z
+DTSTART;TZID=America/New_York:20261209T220000
+DTEND;TZID=America/New_York:20261210T000000
+RRULE:FREQ=WEEKLY;BYDAY=WE
+SUMMARY:Nick the Rat Radio (live)
+DESCRIPTION:Listen live: https://squelch.guide/#show-nick-the-rat
+URL:https://squelch.guide/#show-nick-the-rat
+END:VEVENT
+BEGIN:VEVENT
+UID:homegrown-hits-0@squelch.guide
+DTSTAMP:20261204T071027Z
+DTSTART;TZID=America/New_York:20261210T200000
+DTEND;TZID=America/New_York:20261210T220000
+RRULE:FREQ=WEEKLY;BYDAY=TH
+SUMMARY:Homegrown Hits (live)
+DESCRIPTION:Listen live: https://squelch.guide/#show-homegrown-hits
+URL:https://squelch.guide/#show-homegrown-hits
+END:VEVENT
+BEGIN:VEVENT
+UID:unrelenting-0@squelch.guide
+DTSTAMP:20261204T071027Z
+DTSTART;TZID=America/New_York:20261204T110000
+DTEND;TZID=America/New_York:20261204T130000
+RRULE:FREQ=WEEKLY;BYDAY=FR
+SUMMARY:Unrelenting (live)
+DESCRIPTION:Listen live: https://squelch.guide/#show-unrelenting
+URL:https://squelch.guide/#show-unrelenting
+END:VEVENT
+BEGIN:VEVENT
+UID:podcasting-2-0-0@squelch.guide
+DTSTAMP:20261204T071027Z
+DTSTART;TZID=America/New_York:20261204T133000
+DTEND;TZID=America/New_York:20261204T153000
+RRULE:FREQ=WEEKLY;BYDAY=FR
+SUMMARY:Podcasting 2.0 (live)
+DESCRIPTION:Listen live: https://squelch.guide/#show-podcasting-2-0
+URL:https://squelch.guide/#show-podcasting-2-0
+END:VEVENT
+BEGIN:VEVENT
+UID:mutton-mead-music-0@squelch.guide
+DTSTAMP:20261204T071027Z
+DTSTART;TZID=America/New_York:20261204T153000
+DTEND;TZID=America/New_York:20261204T173000
+RRULE:FREQ=WEEKLY;BYDAY=FR
+SUMMARY:Mutton\, Mead & Music (live)
+DESCRIPTION:Listen live: https://squelch.guide/#show-mutton-mead-music
+URL:https://squelch.guide/#show-mutton-mead-music
+END:VEVENT
+BEGIN:VEVENT
+UID:rynos-oo-0@squelch.guide
+DTSTAMP:20261204T071027Z
+DTSTART;TZID=America/New_York:20261204T190000
+DTEND;TZID=America/New_York:20261204T210000
+RRULE:FREQ=WEEKLY;BYDAY=FR
+SUMMARY:Ryno's #OO Show (live)
+DESCRIPTION:Listen live: https://squelch.guide/#show-rynos-oo
+URL:https://squelch.guide/#show-rynos-oo
+END:VEVENT
+BEGIN:VEVENT
+UID:revdocs-revival-0@squelch.guide
+DTSTAMP:20261204T071027Z
+DTSTART;TZID=America/New_York:20261206T110000
+DTEND;TZID=America/New_York:20261206T130000
+RRULE:FREQ=WEEKLY;BYDAY=SU
+SUMMARY:RevDoc's Revival (live)
+DESCRIPTION:Listen live: https://squelch.guide/#show-revdocs-revival
+URL:https://squelch.guide/#show-revdocs-revival
+END:VEVENT
+END:VCALENDAR

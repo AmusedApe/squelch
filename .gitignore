@@ -1,0 +1,5 @@
+tools/fixtures/
+tools/cache/
+__pycache__/
+.DS_Store
+update-log.txt

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squelch — cut the noise, hear the signal</title>
+<meta name="description" content="One guide to independent, listener-supported shows: what's live, what's new and where to tune in.">
+<meta property="og:title" content="Squelch — cut the noise, hear the signal">
+<meta property="og:description" content="What's live, what's new and where to tune in.">
+<meta property="og:image" content="https://squelch.guide/assets/hero.jpg">
+<link rel="icon" type="image/svg+xml" href="assets/eye.svg">
+<link rel="alternate" type="text/calendar" title="Squelch live shows" href="squelch.ics">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#crosstalk">Skip to content</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="#top"><img src="assets/eye.svg" alt="" width="30" height="30">squelch</a>
+    <nav aria-label="Main">
+      <a href="#crosstalk"><span>01</span>crosstalk</a>
+      <a href="#dial"><span>02</span>the dial</a>
+      <a href="#schedule"><span>03</span>schedule</a>
+      <a href="#shows"><span>04</span>shows</a>
+      <a href="#support"><span>05</span>support</a>
+    </nav>
+    <span class="note" id="samplenote" hidden>sample data · run the updater for real shows</span>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero" aria-label="Introduction">
+  <img class="heroimg" alt="A man in a suit and a tinfoil hat, wearing headphones, tunes a vintage radio in a dark room" src="assets/hero.jpg">
+  <div class="wrap">
+    <div>
+      <h1>Cut the noise.<br>Hear the <em>signal.</em></h1>
+      <p class="sub">One guide to the independent, listener-supported shows: what's live, what's new and where to tune in.</p>
+      <div class="onair" id="onair" aria-live="polite"></div>
+    </div>
+    <aside class="next" aria-label="Live next">
+      <h3 class="lab">live next · your time</h3>
+      <ol id="nextlist"></ol>
+    </aside>
+  </div>
+</section>
+
+<section class="blk" id="crosstalk">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">01 / crosstalk</span><h2>Same story.<br>Different shows.</h2></div>
+      <p>The people, places and stories more than one show got into lately. Pick one and hear each show's take, starting where it comes up.</p>
+    </div>
+    <div class="topics">
+      <div class="tlist" id="tlist"></div>
+      <div class="segs" id="segs" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="dial">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">02 / the dial</span><h2>Turn it.<br>Land somewhere new.</h2></div>
+      <p>Spin the knob and drop into the middle of one of the shows. It moves on after a couple of minutes, unless you choose to keep listening.</p>
+    </div>
+    <div class="rig" id="rig">
+      <div class="knobside">
+        <span class="screw a"></span><span class="screw b"></span><span class="screw c"></span><span class="screw d"></span>
+        <span class="lab">squelch · tune</span>
+        <button class="knob" id="knob" type="button" aria-label="Turn the dial to a random segment"></button>
+        <div class="scale" aria-hidden="true"><span class="needle" id="needle"></span></div>
+        <span class="lab">click the knob or press “turn the dial”</span>
+      </div>
+      <div class="read">
+        <div class="lcd" aria-live="polite">
+          <div class="lcdtop"><span class="lab" id="freq">ch -- / --</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+          <div class="show" id="dshow">Ready when you are</div>
+          <div class="ep" id="dep">Turn the dial to start.</div>
+          <div class="ch" id="dch"></div>
+        </div>
+        <div class="acts">
+          <button class="btn y" id="spin" type="button">↻ turn the dial</button>
+          <button class="btn" id="keep" type="button" aria-pressed="false">► keep listening</button>
+        </div>
+        <div class="links" id="dlinks"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="schedule">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">03 / schedule</span><h2>The next seven days,<br>in your time.</h2></div>
+      <p>Live shows by day. Every time is converted to your own clock automatically.</p>
+    </div>
+    <div class="zone">
+      <span class="lab" id="tz">times shown for your time zone</span>
+      <a class="btn" id="cal" href="squelch.ics">+ add all to my calendar</a>
+    </div>
+    <div class="sched" id="sched"></div>
+    <div class="drift">
+      <h3 class="lab">no fixed slot</h3>
+      <ul id="drift"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="shows">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">04 / shows</span><h2>Every show,<br>one page.</h2></div>
+      <p>Latest episode, where to subscribe and how to support each one.</p>
+    </div>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+</main>
+
+<footer id="support">
+  <div class="wrap">
+    <h2>Value for value.</h2>
+    <div>
+      <p>Support the shows first. Every listing links to that show's own donation page. If this guide is useful to you, a little helps keep it running.</p>
+      <a class="btn y" id="supportbtn" href="#support" hidden>support squelch</a>
+    </div>
+    <p class="fine lab">an independent, fan-made guide. not affiliated with any show listed or with voidzero community radio. every show belongs to its hosts; audio plays from each show's own feed. artwork by scaramanga. <span id="updated"></span></p>
+  </div>
+</footer>
+
+<div class="player" id="player" hidden>
+  <div class="ptxt"><b id="ptitle"></b><span id="psub"></span></div>
+  <audio id="aud" controls preload="none"></audio>
+  <div class="pbtns"><button class="btn sm" id="pnext" type="button" hidden>next ›</button><button class="btn sm" id="pstay" type="button" aria-pressed="false" hidden>stay here</button></div>
+  <button class="pclose" id="pclose" type="button" aria-label="Close the player">✕</button>
+</div>
+
+<script src="data/feed-data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

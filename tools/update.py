@@ -1,0 +1,476 @@
+#!/usr/bin/env python3
+"""Squelch updater.
+
+Reads site/data/shows.json, fetches every show's podcast feed and writes:
+  site/data/feed-data.js    the data the page reads
+  site/data/feed-data.json  the same data as plain JSON
+  site/data/report.json     what worked and what needs checking
+  site/squelch.ics          a calendar of the weekly live slots
+
+Uses only Python's standard library. Run:  python3 tools/update.py
+"""
+import argparse, collections, datetime as dt, email.utils, html, json, os, re, sys
+import urllib.parse, urllib.request
+import xml.etree.ElementTree as ET
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import topics as crosstalk
+from zoneinfo import ZoneInfo
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+NS = {
+    "itunes": "http://www.itunes.com/dtds/podcast-1.0.dtd",
+    "podcast": "https://podcastindex.org/namespace/1.0",
+    "content": "http://purl.org/rss/1.0/modules/content/",
+}
+UA = "SquelchGuide/1.0 (+https://squelch.guide)"
+EPISODES_PER_SHOW = 5
+CHAPTER_EPISODES = 2          # fetch chapter files for this many recent episodes
+TOPIC_WINDOW_DAYS = 14
+TRANSCRIPT_EPISODES = 2       # fetch transcripts for this many recent episodes
+WINDOW = 45                   # seconds of transcript grouped into one searchable block
+DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+NOW = dt.datetime.now(dt.timezone.utc)
+
+
+def fetch(url, timeout=25):
+    if os.path.exists(url):                      # local file (used by the tests)
+        with open(url, "rb") as f:
+            return f.read()
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def fetch_json(url):
+    return json.loads(fetch(url).decode("utf-8", "replace"))
+
+
+def norm(s):
+    return re.sub(r"[^a-z0-9]+", " ", (s or "").lower()).strip()
+
+
+def text(el, path):
+    f = el.find(path, NS) if el is not None else None
+    return (f.text or "").strip() if f is not None and f.text else ""
+
+
+def strip_html(s):
+    s = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", s or "", flags=re.S | re.I)
+    s = re.sub(r"<[^>]+>", " ", s)
+    return re.sub(r"\s+", " ", html.unescape(s)).strip()
+
+
+def parse_date(s):
+    try:
+        d = email.utils.parsedate_to_datetime(s)
+        if d.tzinfo is None:
+            d = d.replace(tzinfo=dt.timezone.utc)
+        return d.astimezone(dt.timezone.utc)
+    except Exception:
+        return None
+
+
+def parse_iso(s):
+    try:
+        d = dt.datetime.fromisoformat((s or "").replace("Z", "+00:00"))
+        if d.tzinfo is None:
+            d = d.replace(tzinfo=dt.timezone.utc)
+        return d.astimezone(dt.timezone.utc)
+    except Exception:
+        return None
+
+
+def seconds(v):
+    """'1:02:03', '62:03' or '3723' -> seconds."""
+    try:
+        parts = [float(p) for p in str(v).strip().split(":")]
+    except ValueError:
+        return None
+    total = 0
+    for p in parts:
+        total = total * 60 + p
+    return int(total)
+
+
+# ---------- finding a feed ----------
+def resolve_feed(show, use_itunes=True):
+    """Returns (feed_url, how, extra) where how is given/apple_id/name_search/none."""
+    if show.get("feed"):
+        return show["feed"], "given", {}
+    if not use_itunes:
+        return None, "none", {}
+    try:
+        if show.get("apple_id"):
+            r = fetch_json("https://itunes.apple.com/lookup?entity=podcast&id=" + str(show["apple_id"]))
+            for res in r.get("results", []):
+                if res.get("feedUrl"):
+                    return res["feedUrl"], "apple_id", res
+        q = urllib.parse.quote(show["name"])
+        r = fetch_json("https://itunes.apple.com/search?media=podcast&limit=8&term=" + q)
+        want = norm(show["name"])
+        results = [x for x in r.get("results", []) if x.get("feedUrl")]
+        exact = [x for x in results if norm(x.get("collectionName")) == want]
+        close = [x for x in results if want in norm(x.get("collectionName")) or norm(x.get("collectionName")) in want]
+        pick = (exact or close or [None])[0]
+        if pick:
+            return pick["feedUrl"], "name_search", pick
+    except Exception as e:
+        return None, "lookup_failed: %s" % e, {}
+    return None, "none", {}
+
+
+# ---------- reading a feed ----------
+def parse_chapters(url):
+    try:
+        data = fetch_json(url)
+        out = []
+        for c in data.get("chapters", []):
+            if c.get("toc") is False:
+                continue
+            t = (c.get("title") or "").strip()
+            st = c.get("startTime")
+            if t and st is not None:
+                out.append({"t": int(float(st)), "title": t[:140]})
+        out.sort(key=lambda c: c["t"])
+        return out
+    except Exception:
+        return []
+
+
+TIME_RE = re.compile(r"(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:[.,](\d{1,3}))?")
+
+
+def parse_transcript(url, mime=""):
+    """Returns [(seconds, text)] from a JSON, VTT or SRT transcript; [] if unreadable."""
+    try:
+        raw = fetch(url, timeout=40)[:6_000_000].decode("utf-8", "replace")
+    except Exception:
+        return []
+    cues = []
+    if "json" in mime or raw.lstrip().startswith("{"):
+        try:
+            for seg in json.loads(raw).get("segments", []):
+                body = (seg.get("body") or "").strip()
+                if body:
+                    cues.append((float(seg.get("startTime", 0)), body))
+            return cues
+        except Exception:
+            return []
+    t, buf = None, []
+    for line in raw.replace("\r", "").split("\n") + [""]:
+        if "-->" in line:
+            m = TIME_RE.search(line)
+            if m:
+                if t is not None and buf:
+                    cues.append((t, " ".join(buf)))
+                t = int(m.group(1) or 0) * 3600 + int(m.group(2)) * 60 + int(m.group(3))
+                buf = []
+        elif not line.strip():
+            if t is not None and buf:
+                cues.append((t, " ".join(buf)))
+                t, buf = None, []
+        elif t is not None:
+            txt = re.sub(r"<[^>]+>", "", line).strip()
+            if txt and not txt.isdigit():
+                buf.append(txt)
+    return cues
+
+
+def windows(cues):
+    """Group transcript cues into blocks of about WINDOW seconds: [{"t", "text"}]."""
+    out, start, buf = [], None, []
+    for t, txt in cues:
+        if start is None:
+            start = t
+        if t - start >= WINDOW and buf:
+            out.append({"t": int(start), "text": " ".join(buf)})
+            start, buf = t, []
+        buf.append(txt)
+    if buf:
+        out.append({"t": int(start or 0), "text": " ".join(buf)})
+    return out
+
+
+def sentence_stops(cues, every=300):
+    """A sentence start roughly every five minutes, for the dial to land on."""
+    stops, mark, prev = [], every, ""
+    for t, txt in cues:
+        if t >= mark and (not prev or prev.rstrip()[-1:] in ".?!"):
+            stops.append(int(t))
+            mark = t + every
+        prev = txt
+    return stops[:60]
+
+
+def notes_timestamps(desc_html):
+    """Lines like '00:05:06 - Two racehorses...' in the show notes -> chapters."""
+    txt = re.sub(r"<br\s*/?>|</p>|</li>|</div>", "\n", desc_html or "", flags=re.I)
+    txt = html.unescape(re.sub(r"<[^>]+>", " ", txt))
+    parts = re.split(r"(?<!\d)((?:\d{1,2}:)?\d{1,2}:\d{2})(?!\d)\s*[–—\-:|]?\s*", txt)
+    out = []
+    for i in range(1, len(parts) - 1, 2):
+        m = TIME_RE.fullmatch(parts[i])
+        title = re.split(r"\n", parts[i + 1].strip())[0].strip(" -–—|")
+        if m and 3 <= len(title) <= 200:
+            out.append({"t": int(m.group(1) or 0) * 3600 + int(m.group(2)) * 60 + int(m.group(3)), "title": title[:140]})
+    ok = len(out) >= 3 and all(out[i]["t"] <= out[i + 1]["t"] for i in range(len(out) - 1))
+    return out if ok else []
+
+
+def parse_live(channel):
+    items = []
+    for li in channel.findall("podcast:liveItem", NS):
+        url = ""
+        enc = li.find("enclosure")
+        if enc is not None:
+            url = enc.get("url", "")
+        if not url:
+            src = li.find("podcast:alternateEnclosure/podcast:source", NS)
+            if src is not None:
+                url = src.get("uri", "")
+        link = text(li, "link")
+        cl = li.find("podcast:contentLink", NS)
+        if not link and cl is not None:
+            link = cl.get("href", "")
+        start, end = parse_iso(li.get("start")), parse_iso(li.get("end"))
+        items.append({
+            "status": (li.get("status") or "").lower(),
+            "start": start.isoformat() if start else None,
+            "end": end.isoformat() if end else None,
+            "title": text(li, "title")[:160],
+            "stream": url, "link": link,
+        })
+    return items
+
+
+def parse_feed(xml_bytes, deep=True):
+    root = ET.fromstring(xml_bytes)
+    ch = root.find("channel")
+    if ch is None:
+        raise ValueError("not a podcast feed")
+    img = ch.find("itunes:image", NS)
+    image = img.get("href", "") if img is not None else text(ch, "image/url")
+    funding = [{"url": f.get("url", ""), "text": (f.text or "").strip()}
+               for f in ch.findall("podcast:funding", NS) if f.get("url")]
+    info = {"title": text(ch, "title"), "link": text(ch, "link"), "image": image,
+            "funding": funding, "live": parse_live(ch), "episodes": [], "dates": []}
+    for n, it in enumerate(ch.findall("item")):
+        d = parse_date(text(it, "pubDate"))
+        if d:
+            info["dates"].append(d)
+        if n >= EPISODES_PER_SHOW:
+            continue
+        enc = it.find("enclosure")
+        eimg = it.find("itunes:image", NS)
+        desc_html = text(it, "content:encoded") or text(it, "description")
+        links = []
+        for href in re.findall(r'href=["\'](https?://[^"\']+)["\']', desc_html):
+            if href not in links:
+                links.append(href)
+        ep = {
+            "title": text(it, "title")[:200],
+            "date": d.isoformat() if d else None,
+            "audio": enc.get("url", "") if enc is not None else "",
+            "type": enc.get("type", "") if enc is not None else "",
+            "duration": seconds(text(it, "itunes:duration")) if text(it, "itunes:duration") else None,
+            "image": eimg.get("href", "") if eimg is not None else "",
+            "link": text(it, "link"),
+            "summary": strip_html(desc_html)[:280],
+            "_notes": strip_html(desc_html)[:20000],
+            "_windows": [],
+            "stops": [],
+            "chapter_source": "",
+            "links": links[:40],
+            "chapters": [],
+            "soundbites": [],
+        }
+        for sb in it.findall("podcast:soundbite", NS):
+            try:
+                ep["soundbites"].append({"t": int(float(sb.get("startTime"))),
+                                         "len": int(float(sb.get("duration"))),
+                                         "title": (sb.text or "").strip()[:140]})
+            except (TypeError, ValueError):
+                pass
+        chap = it.find("podcast:chapters", NS)
+        if deep and chap is not None and chap.get("url") and n < CHAPTER_EPISODES:
+            ep["chapters"] = parse_chapters(chap.get("url"))
+            ep["chapter_source"] = "chapters" if ep["chapters"] else ""
+        if not ep["chapters"]:
+            ep["chapters"] = notes_timestamps(desc_html)
+            ep["chapter_source"] = "notes" if ep["chapters"] else ""
+        if deep and n < TRANSCRIPT_EPISODES:
+            trs = [(t.get("type", ""), t.get("url", "")) for t in it.findall("podcast:transcript", NS) if t.get("url")]
+            order = lambda x: 0 if "json" in x[0] else 1 if "vtt" in x[0] else 2 if ("srt" in x[0] or "subrip" in x[0]) else 9
+            for mime, turl in sorted(trs, key=order):
+                if order((mime, turl)) == 9:
+                    continue
+                cues = parse_transcript(turl, mime)
+                if len(cues) > 20:
+                    ep["_windows"] = windows(cues)
+                    ep["stops"] = sentence_stops(cues)
+                    break
+        info["episodes"].append(ep)
+    return info
+
+
+def cadence(dates):
+    """Usual release day and days since the last episode, from recent publish dates."""
+    if not dates:
+        return None
+    dates = sorted(dates, reverse=True)[:10]
+    et = ZoneInfo("America/New_York")
+    counts = collections.Counter(DAYS[d.astimezone(et).weekday()] for d in dates)
+    day, hits = counts.most_common(1)[0]
+    gaps = [(dates[i] - dates[i + 1]).total_seconds() / 86400 for i in range(len(dates) - 1)]
+    gaps.sort()
+    median = gaps[len(gaps) // 2] if gaps else None
+    return {"usual_day": day if hits >= max(2, len(dates) // 2) else None,
+            "every_days": round(median, 1) if median else None,
+            "last": dates[0].isoformat(),
+            "days_since": round((NOW - dates[0]).total_seconds() / 86400, 1)}
+
+
+# ---------- the text Crosstalk searches ----------
+def build_corpus(shows):
+    out = {"generated": NOW.isoformat(), "shows": []}
+    for s in shows:
+        eps = s.get("episodes", [])
+        out["shows"].append({
+            "id": s["id"], "name": s["name"],
+            "older_notes": [e.get("_notes", "") for e in eps[TRANSCRIPT_EPISODES:]],
+            "episodes": [{"title": e["title"], "date": e["date"], "audio": e["audio"], "duration": e["duration"],
+                          "notes": e.get("_notes", ""), "chapters": e["chapters"],
+                          "chapter_source": e.get("chapter_source", ""), "windows": e.get("_windows", [])}
+                         for e in eps[:TRANSCRIPT_EPISODES]],
+        })
+    return out
+
+
+# ---------- calendar ----------
+def build_ics(shows, site):
+    byday = dict(zip(DAYS, ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]))
+    L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Squelch//Guide//EN", "CALSCALE:GREGORIAN",
+         "X-WR-CALNAME:Squelch live shows", "REFRESH-INTERVAL;VALUE=DURATION:PT12H",
+         "BEGIN:VTIMEZONE", "TZID:America/New_York",
+         "BEGIN:DAYLIGHT", "TZOFFSETFROM:-0500", "TZOFFSETTO:-0400", "TZNAME:EDT",
+         "DTSTART:19700308T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU", "END:DAYLIGHT",
+         "BEGIN:STANDARD", "TZOFFSETFROM:-0400", "TZOFFSETTO:-0500", "TZNAME:EST",
+         "DTSTART:19701101T020000", "RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU", "END:STANDARD",
+         "END:VTIMEZONE"]
+    stamp = NOW.strftime("%Y%m%dT%H%M%SZ")
+    for s in shows:
+        for i, slot in enumerate(s.get("schedule", [])):
+            if slot.get("tz", "America/New_York") != "America/New_York":
+                continue
+            tz = ZoneInfo("America/New_York")
+            today = NOW.astimezone(tz)
+            add = (DAYS.index(slot["day"]) - today.weekday()) % 7
+            hh, mm = [int(x) for x in slot["time"].split(":")]
+            start = (today + dt.timedelta(days=add)).replace(hour=hh, minute=mm, second=0, microsecond=0)
+            end = start + dt.timedelta(hours=float(slot.get("hours", 2)))
+            name = s["name"] + (" - " + slot["label"] if slot.get("label") else "")
+            url = site.get("url", "") + "/#show-" + s["id"]
+            L += ["BEGIN:VEVENT", "UID:%s-%d@squelch.guide" % (s["id"], i), "DTSTAMP:" + stamp,
+                  "DTSTART;TZID=America/New_York:" + start.strftime("%Y%m%dT%H%M%S"),
+                  "DTEND;TZID=America/New_York:" + end.strftime("%Y%m%dT%H%M%S"),
+                  "RRULE:FREQ=WEEKLY;BYDAY=" + byday[slot["day"]],
+                  "SUMMARY:" + name.replace(",", "\\,") + " (live)",
+                  "DESCRIPTION:Listen live: " + url, "URL:" + url, "END:VEVENT"]
+    L.append("END:VCALENDAR")
+    return "\r\n".join(L) + "\r\n"
+
+
+def now_playing(site):
+    url = site.get("stream_status")
+    if not url:
+        return None
+    try:
+        src = fetch_json(url).get("icestats", {}).get("source")
+        if isinstance(src, dict):
+            src = [src]
+        for s in src or []:
+            if "/radio" in (s.get("listenurl") or "") or len(src) == 1:
+                return {"title": (s.get("title") or s.get("yp_currently_playing") or "").strip(),
+                        "checked": NOW.isoformat()}
+    except Exception:
+        return None
+    return None
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--shows", default=os.path.join(ROOT, "site", "data", "shows.json"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "site"))
+    ap.add_argument("--no-lookup", action="store_true", help="do not ask Apple for missing feed addresses")
+    ap.add_argument("--no-stream", action="store_true", help="do not ask the stream what is playing")
+    ap.add_argument("--sample", action="store_true", help="mark the output as sample data (used for the preview)")
+    a = ap.parse_args()
+
+    cfg = json.load(open(a.shows, encoding="utf-8"))
+    site, out_shows, report = cfg.get("site", {}), [], []
+    for show in cfg["shows"]:
+        rec = {k: show.get(k) for k in ("id", "name", "website", "support", "note")}
+        rec["schedule"] = show.get("schedule", [])
+        rec["apple"] = ("https://podcasts.apple.com/podcast/id" + str(show["apple_id"])) if show.get("apple_id") else ""
+        rec.update({"feed": "", "image": "", "episodes": [], "live": [], "cadence": None, "funding": []})
+        line = {"id": show["id"], "name": show["name"], "ok": False}
+        feed, how, extra = resolve_feed(show, use_itunes=not a.no_lookup)
+        line["feed_found_by"] = how
+        if extra:
+            rec["apple"] = rec["apple"] or extra.get("collectionViewUrl", "")
+            rec["image"] = extra.get("artworkUrl600", "")
+            line["matched_title"] = extra.get("collectionName")
+        if how == "name_search" or (show.get("verify") and how != "given"):
+            line["check"] = "matched by name: confirm this is the right show"
+        if feed:
+            rec["feed"] = feed
+            try:
+                info = parse_feed(fetch(feed))
+                rec["image"] = info["image"] or rec["image"]
+                rec["website"] = rec["website"] or info["link"]
+                rec["funding"] = info["funding"]
+                rec["support"] = rec["support"] or (info["funding"][0]["url"] if info["funding"] else "")
+                rec["episodes"], rec["live"] = info["episodes"], info["live"]
+                rec["cadence"] = cadence(info["dates"])
+                line.update(ok=True, episodes=len(info["episodes"]), feed_title=info["title"],
+                            chapters=sum(1 for e in info["episodes"] if e["chapters"]),
+                            transcripts=sum(1 for e in info["episodes"] if e.get("_windows")),
+                            live_items=len(info["live"]))
+            except Exception as e:
+                line["error"] = "could not read feed: %s" % e
+        else:
+            line["error"] = "no feed address found"
+        out_shows.append(rec)
+        report.append(line)
+        print(("ok   " if line["ok"] else "FAIL ") + show["name"] + ("  [" + line.get("error", line.get("check", "")) + "]"
+              if line.get("error") or line.get("check") else ""))
+
+    corpus = build_corpus(out_shows)
+    cache = os.path.join(ROOT, "tools", "cache")
+    os.makedirs(cache, exist_ok=True)
+    with open(os.path.join(cache, "corpus.json"), "w", encoding="utf-8") as f:
+        json.dump(corpus, f, ensure_ascii=False)
+    for s in out_shows:                                  # working text stays out of the published data
+        for e in s["episodes"]:
+            e.pop("_notes", None); e.pop("_windows", None)
+    data = {"generated": NOW.isoformat(), "site": site, "shows": out_shows,
+            "topics": crosstalk.build_topics(corpus, now_iso=NOW.isoformat(), window_days=TOPIC_WINDOW_DAYS),
+            "now_playing": None if a.no_stream else now_playing(site), "sample": bool(a.sample)}
+    os.makedirs(os.path.join(a.out, "data"), exist_ok=True)
+    blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    with open(os.path.join(a.out, "data", "feed-data.json"), "w", encoding="utf-8") as f:
+        f.write(blob)
+    with open(os.path.join(a.out, "data", "feed-data.js"), "w", encoding="utf-8") as f:
+        f.write("window.SQUELCH_DATA=" + blob.replace("</", "<\\/") + ";\n")
+    with open(os.path.join(a.out, "data", "report.json"), "w", encoding="utf-8") as f:
+        json.dump({"generated": NOW.isoformat(), "shows": report}, f, indent=1, ensure_ascii=False)
+    with open(os.path.join(a.out, "squelch.ics"), "w", encoding="utf-8", newline="") as f:
+        f.write(build_ics(out_shows, site))
+    good = sum(1 for r in report if r["ok"])
+    print("\n%d of %d shows read. %d topics. Report: site/data/report.json" % (good, len(report), len(data["topics"])))
+    if good == 0:
+        sys.exit("No feeds could be read; leaving exit code 1 so a scheduled run does not publish an empty site.")
+
+
+if __name__ == "__main__":
+    main()
