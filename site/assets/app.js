@@ -281,7 +281,7 @@
       }
     }); });
     showTopic(0);
-    $("chips").innerHTML = topics.slice(0, 4).map(function (tp, i) {
+    $("chips").innerHTML = topics.slice(0, 6).map(function (tp, i) {
       return '<a class="chip" href="#crosstalk" data-i="' + i + '">' + esc(tp.label) + '<span>' + tp.count + '</span></a>';
     }).join("");
     Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"), function (c) {
