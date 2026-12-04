@@ -448,18 +448,36 @@
   }
 
   // ---------- only on one show ----------
-  var lone = D.outliers || [];
-  if (lone.length) {
-    $("onlywrap").hidden = false;
-    $("only").innerHTML = lone.map(function (o, k) {
+  var lone = D.outliers || [], cutAt = 0, CUTS = 6;
+  for (var li = lone.length - 1; li > 0; li--) {                 // a different order each visit
+    var lj = Math.floor(Math.random() * (li + 1)), lt = lone[li]; lone[li] = lone[lj]; lone[lj] = lt;
+  }
+  function dealCuts() {
+    // six at a time, at most two from any one show, carrying on from where the last set stopped
+    var set = [], per = {}, tried = 0;
+    while (set.length < Math.min(CUTS, lone.length) && tried < lone.length) {
+      var o = lone[(cutAt + tried) % lone.length]; tried++;
+      if ((per[o.show] || 0) >= 2 || set.indexOf(o) >= 0) continue;
+      per[o.show] = (per[o.show] || 0) + 1; set.push(o);
+    }
+    cutAt = (cutAt + tried) % Math.max(1, lone.length);
+    $("only").innerHTML = set.map(function (o) {
       var s = byId[o.show] || { name: o.show };
-      return '<li><button class="playbtn sm" type="button" data-k="' + k + '" aria-label="Play this ' + esc(s.name) + ' segment">' + PLAY + '</button><div><b>' + esc(o.quote) + '</b><small>' + esc(s.name) + ' · from ' + clock(o.t) + dot(o.date) + '</small></div></li>';
+      return '<li><button class="playbtn" type="button" data-k="' + lone.indexOf(o) + '" aria-label="Play this ' + esc(s.name) + ' segment">' + PLAY + '</button><div><b>' + esc(o.quote) + '</b>' +
+        '<small><a href="#show-' + esc(o.show) + '">' + esc(s.name) + '</a> · from ' + clock(o.t) + dot(o.date) + '</small></div></li>';
     }).join("");
-    Array.prototype.forEach.call(document.querySelectorAll("#only .playbtn"), function (b) {
-      b.addEventListener("click", function () {
-        var o = lone[+b.getAttribute("data-k")], s = byId[o.show] || { name: o.show };
-        setTour(null); play({ audio: o.audio, t: o.t, title: s.name, sub: o.quote, image: s.image, show: o.show, ep: o.episode || "" });
-      });
+  }
+  if (lone.length) {
+    $("deepcuts").hidden = false;
+    $("recut").hidden = lone.length <= CUTS;
+    dealCuts();
+    $("recut").addEventListener("click", function () { track("deep-cuts-again"); dealCuts(); });
+    $("only").addEventListener("click", function (ev) {
+      var b = ev.target.closest ? ev.target.closest(".playbtn") : null;
+      if (!b) return;
+      var o = lone[+b.getAttribute("data-k")], s = byId[o.show] || { name: o.show };
+      track("deep-cut", o.show);
+      setTour(null); play({ audio: o.audio, t: o.t, title: s.name, sub: o.quote, image: s.image, show: o.show, ep: o.episode || "", btn: b });
     });
   }
 

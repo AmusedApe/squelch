@@ -352,6 +352,8 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
         tk = next(iter(by_show.values()))
         if tk["src"] != "chapter" or (tk["show"], tk["audio"], tk["t"]) in taken or tk["t"] < 60:
             continue
+        if re.search(r"\b(donat\w*|listener calls?|voicemails?|boost\w*|sponsors?|credits|housekeeping|hosting)\b", tk["quote"], flags=re.I):
+            continue                                               # show business, not a story
         if (tk["show"], tk["audio"], tk["t"]) in routine:
             continue                                               # a regular segment of that show, not a one-off
         lone.append(tk)
@@ -359,13 +361,13 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
     outliers, seen_show, seen_spot = [], collections.Counter(), set()
     for tk in lone:
         spot = (tk["show"], tk["audio"], tk["t"])
-        if spot in seen_spot or seen_show[tk["show"]] >= 2:
+        if spot in seen_spot or seen_show[tk["show"]] >= 6:
             continue
         seen_spot.add(spot); seen_show[tk["show"]] += 1
         o = {x: v for x, v in tk.items() if not x.startswith("_")}
         o["end"] = o["end"] or o["t"] + TAKE_LEN
         outliers.append(o)
-        if len(outliers) == 8:
+        if len(outliers) == 30:                                    # the page shows six at a time and can deal another set
             break
     used = set()
     for t in picked:

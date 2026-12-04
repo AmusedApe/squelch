@@ -71,11 +71,6 @@
     <div class="topics">
       <div>
         <div class="tlist" id="tlist"></div>
-        <div class="only" id="onlywrap" hidden>
-          <h3 class="deep">Deep cuts</h3>
-          <p class="lab">off the main dial this week</p>
-          <ul id="only"></ul>
-        </div>
       </div>
       <div class="segs" id="segs" aria-live="polite"></div>
     </div>
@@ -83,6 +78,17 @@
       <h3 class="lab">earlier weeks</h3>
       <div id="past"></div>
     </div>
+  </div>
+</section>
+
+<section class="cuts" id="deepcuts" hidden>
+  <div class="wrap">
+    <div class="cutshead">
+      <div><span class="num">off the main dial this week</span><h2>Deep cuts.</h2></div>
+      <p>Stories only one show got into. Each one starts at the segment itself.</p>
+      <button class="btn" type="button" id="recut" hidden>↻ another set</button>
+    </div>
+    <ul id="only"></ul>
   </div>
 </section>
 
