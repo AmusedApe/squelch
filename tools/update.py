@@ -353,6 +353,82 @@ def build_corpus(shows):
     return out
 
 
+# ---------- search, share pages, history ----------
+def build_search(corpus, shows):
+    """Everything said or titled, with its time, for the page's search box."""
+    ids = [s["id"] for s in shows]
+    rows = []
+    for cs in corpus["shows"]:
+        if cs["id"] not in ids:
+            continue
+        si = ids.index(cs["id"])
+        for ei, ep in enumerate(cs["episodes"]):
+            if not ep.get("audio"):
+                continue
+            for c in ep.get("chapters", []):
+                rows.append([si, ei, c["t"], c["title"], 1])
+            for w in ep.get("windows", []):
+                rows.append([si, ei, w["t"], w["text"], 0])
+    return {"generated": NOW.isoformat(), "rows": rows}
+
+
+SHARE_PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>{title} | Squelch</title>
+<meta name="description" content="{desc}">
+<meta property="og:title" content="{title} | Squelch">
+<meta property="og:description" content="{desc}">
+<meta property="og:image" content="{base}/assets/hero.jpg">
+<meta property="og:url" content="{base}/t/{slug}/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{base}/#topic-{slug}">
+<meta http-equiv="refresh" content="0; url=../../#topic-{slug}">
+</head><body><p><a href="../../#topic-{slug}">{title} on Squelch</a></p></body></html>
+"""
+
+
+def write_share_pages(out, site, topics, shows):
+    """One tiny page per topic so a shared link shows a proper preview card, then forwards to the topic."""
+    names = {s["id"]: s["name"] for s in shows}
+    base = (site.get("url") or "").rstrip("/")
+    for t in topics:
+        who = [names.get(x["show"], x["show"]) for x in t["segments"]]
+        desc = "Hear how %s each took it on." % (", ".join(who[:-1]) + " and " + who[-1] if len(who) > 1 else who[0])
+        d = os.path.join(out, "t", t["slug"])
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
+            f.write(SHARE_PAGE.format(title=html.escape(t["label"] + ": same story, different shows"),
+                                      desc=html.escape(desc), base=base, slug=t["slug"]))
+
+
+def update_archive(path, topics):
+    """Keeps a short record of each week's topics. The file is carried between runs by the workflow."""
+    try:
+        weeks = json.load(open(path, encoding="utf-8"))
+    except Exception:
+        weeks = []
+    y, w, _ = NOW.isocalendar()
+    wk = "%d-W%02d" % (y, w)
+    monday = (NOW - dt.timedelta(days=NOW.weekday())).date().isoformat()
+    cur = next((x for x in weeks if x["week"] == wk), None)
+    if cur is None:
+        cur = {"week": wk, "from": monday, "topics": []}
+        weeks.append(cur)
+    seen = {t["label"]: t for t in cur["topics"]}
+    for t in topics:
+        old = seen.get(t["label"])
+        if old:
+            old["count"] = max(old["count"], t["count"])
+        else:
+            cur["topics"].append({"label": t["label"], "count": t["count"]})
+    cur["topics"].sort(key=lambda t: -t["count"])
+    cur["topics"] = cur["topics"][:20]
+    weeks = sorted(weeks, key=lambda x: x["week"])[-26:]
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(weeks, f, ensure_ascii=False)
+    return weeks
+
+
 # ---------- calendar ----------
 def build_ics(shows, site):
     byday = dict(zip(DAYS, ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]))
@@ -410,53 +486,61 @@ def main():
     ap.add_argument("--out", default=os.path.join(ROOT, "site"))
     ap.add_argument("--no-lookup", action="store_true", help="do not ask Apple for missing feed addresses")
     ap.add_argument("--no-stream", action="store_true", help="do not ask the stream what is playing")
+    ap.add_argument("--offline", metavar="DIR", help="rebuild from DIR/feed-data.json and DIR/corpus.json; fetch nothing")
     ap.add_argument("--sample", action="store_true", help="mark the output as sample data (used for the preview)")
     a = ap.parse_args()
 
     cfg = json.load(open(a.shows, encoding="utf-8"))
     site, out_shows, report = cfg.get("site", {}), [], []
-    for show in cfg["shows"]:
-        rec = {k: show.get(k) for k in ("id", "name", "website", "support", "note")}
-        rec["schedule"] = show.get("schedule", [])
-        rec["apple"] = ("https://podcasts.apple.com/podcast/id" + str(show["apple_id"])) if show.get("apple_id") else ""
-        rec.update({"feed": "", "image": "", "episodes": [], "live": [], "cadence": None, "funding": []})
-        line = {"id": show["id"], "name": show["name"], "ok": False}
-        feed, how, extra = resolve_feed(show, use_itunes=not a.no_lookup)
-        line["feed_found_by"] = how
-        if extra:
-            rec["apple"] = rec["apple"] or extra.get("collectionViewUrl", "")
-            rec["image"] = extra.get("artworkUrl600", "")
-            line["matched_title"] = extra.get("collectionName")
-        if how == "name_search" or (show.get("verify") and how != "given"):
-            line["check"] = "matched by name: confirm this is the right show"
-        if feed:
-            rec["feed"] = feed
-            try:
-                info = parse_feed(fetch(feed))
-                rec["image"] = info["image"] or rec["image"]
-                rec["website"] = rec["website"] or info["link"]
-                rec["funding"] = info["funding"]
-                rec["support"] = rec["support"] or (info["funding"][0]["url"] if info["funding"] else "")
-                rec["episodes"], rec["live"] = info["episodes"], info["live"]
-                rec["cadence"] = cadence(info["dates"])
-                line.update(ok=True, episodes=len(info["episodes"]), feed_title=info["title"],
-                            chapters=sum(1 for e in info["episodes"] if e["chapters"]),
-                            transcripts=sum(1 for e in info["episodes"] if e.get("_windows")),
-                            live_items=len(info["live"]))
-            except Exception as e:
-                line["error"] = "could not read feed: %s" % e
-        else:
-            line["error"] = "no feed address found"
-        out_shows.append(rec)
-        report.append(line)
-        print(("ok   " if line["ok"] else "HIDE ") + show["name"] + ("  [" + line.get("error", line.get("check", "")) + "]"
-              if line.get("error") or line.get("check") else ""))
+    offline_corpus = None
+    if a.offline:
+        prev = json.load(open(os.path.join(a.offline, "feed-data.json"), encoding="utf-8"))
+        offline_corpus = json.load(open(os.path.join(a.offline, "corpus.json"), encoding="utf-8"))
+        out_shows = prev["shows"]
+        report = [{"id": x["id"], "name": x["name"], "ok": True} for x in out_shows]
+    else:
+        for show in cfg["shows"]:
+            rec = {k: show.get(k) for k in ("id", "name", "website", "support", "note")}
+            rec["schedule"] = show.get("schedule", [])
+            rec["apple"] = ("https://podcasts.apple.com/podcast/id" + str(show["apple_id"])) if show.get("apple_id") else ""
+            rec.update({"feed": "", "image": "", "episodes": [], "live": [], "cadence": None, "funding": []})
+            line = {"id": show["id"], "name": show["name"], "ok": False}
+            feed, how, extra = resolve_feed(show, use_itunes=not a.no_lookup)
+            line["feed_found_by"] = how
+            if extra:
+                rec["apple"] = rec["apple"] or extra.get("collectionViewUrl", "")
+                rec["image"] = extra.get("artworkUrl600", "")
+                line["matched_title"] = extra.get("collectionName")
+            if how == "name_search" or (show.get("verify") and how != "given"):
+                line["check"] = "matched by name: confirm this is the right show"
+            if feed:
+                rec["feed"] = feed
+                try:
+                    info = parse_feed(fetch(feed))
+                    rec["image"] = info["image"] or rec["image"]
+                    rec["website"] = rec["website"] or info["link"]
+                    rec["funding"] = info["funding"]
+                    rec["support"] = rec["support"] or (info["funding"][0]["url"] if info["funding"] else "")
+                    rec["episodes"], rec["live"] = info["episodes"], info["live"]
+                    rec["cadence"] = cadence(info["dates"])
+                    line.update(ok=True, episodes=len(info["episodes"]), feed_title=info["title"],
+                                chapters=sum(1 for e in info["episodes"] if e["chapters"]),
+                                transcripts=sum(1 for e in info["episodes"] if e.get("_windows")),
+                                live_items=len(info["live"]))
+                except Exception as e:
+                    line["error"] = "could not read feed: %s" % e
+            else:
+                line["error"] = "no feed address found"
+            out_shows.append(rec)
+            report.append(line)
+            print(("ok   " if line["ok"] else "HIDE ") + show["name"] + ("  [" + line.get("error", line.get("check", "")) + "]"
+                  if line.get("error") or line.get("check") else ""))
 
     # A show only appears on the site once its feed has been read; the rest wait in the report.
     for line, rec in zip(report, out_shows):
         line["on_site"] = bool(rec["episodes"])
     out_shows = [rec for rec in out_shows if rec["episodes"]]
-    corpus = build_corpus(out_shows)
+    corpus = offline_corpus or build_corpus(out_shows)
     cache = os.path.join(ROOT, "tools", "cache")
     os.makedirs(cache, exist_ok=True)
     with open(os.path.join(cache, "corpus.json"), "w", encoding="utf-8") as f:
@@ -464,10 +548,24 @@ def main():
     for s in out_shows:                                  # working text stays out of the published data
         for e in s["episodes"]:
             e.pop("_notes", None); e.pop("_windows", None)
-    data = {"generated": NOW.isoformat(), "site": site, "shows": out_shows,
-            "topics": crosstalk.build_topics(corpus, now_iso=NOW.isoformat(), window_days=TOPIC_WINDOW_DAYS,
-                                             ignore=cfg.get("crosstalk", {}).get("ignore", []),
-                                             same=cfg.get("crosstalk", {}).get("same", [])),
+    when = corpus.get("generated") if a.offline else NOW.isoformat()
+    topic_list, outliers = crosstalk.build_topics(corpus, now_iso=when, window_days=TOPIC_WINDOW_DAYS, extras=True,
+                                                  ignore=cfg.get("crosstalk", {}).get("ignore", []),
+                                                  same=cfg.get("crosstalk", {}).get("same", []))
+    by_id = {c["id"]: c for c in corpus["shows"]}
+    for s in out_shows:                                  # what each feed offers, for the hosts' checklist
+        eps = by_id.get(s["id"], {}).get("episodes", [])
+        s["has"] = {"chapters": any(e.get("chapter_source") == "chapters" for e in eps),
+                    "timestamps": any(e.get("chapter_source") == "notes" for e in eps),
+                    "transcript": any(e.get("windows") for e in eps),
+                    "live": bool(s.get("live")), "support": bool(s.get("support"))}
+    os.makedirs(os.path.join(a.out, "data"), exist_ok=True)
+    with open(os.path.join(a.out, "data", "search.json"), "w", encoding="utf-8") as f:
+        json.dump(build_search(corpus, out_shows), f, ensure_ascii=False, separators=(",", ":"))
+    write_share_pages(a.out, site, topic_list, out_shows)
+    archive = update_archive(os.path.join(a.out, "data", "archive.json"), topic_list)
+    data = {"generated": when if a.offline else NOW.isoformat(), "site": site, "shows": out_shows,
+            "topics": topic_list, "outliers": outliers, "archive": archive,
             "now_playing": None if a.no_stream else now_playing(site), "sample": bool(a.sample)}
     os.makedirs(os.path.join(a.out, "data"), exist_ok=True)
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))

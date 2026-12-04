@@ -62,9 +62,23 @@
       <div><span class="num">01 / crosstalk</span><h2>Same story.<br>Different shows.</h2></div>
       <p>The people, places and stories more than one show got into lately. Pick one and hear each show's take, starting where it comes up.</p>
     </div>
+    <form class="search" id="searchform" role="search">
+      <label class="lab" for="q">or search everything that was said</label>
+      <div class="searchrow"><input id="q" type="search" placeholder="a name, a place, a word…" autocomplete="off" enterkeyhint="search"><button class="btn sm" type="submit">search</button></div>
+    </form>
     <div class="topics">
-      <div class="tlist" id="tlist"></div>
+      <div>
+        <div class="tlist" id="tlist"></div>
+        <div class="only" id="onlywrap" hidden>
+          <h3 class="lab">only on one show · nobody else touched it</h3>
+          <ul id="only"></ul>
+        </div>
+      </div>
       <div class="segs" id="segs" aria-live="polite"></div>
+    </div>
+    <div class="past" id="pastwrap" hidden>
+      <h3 class="lab">earlier weeks</h3>
+      <div id="past"></div>
     </div>
   </div>
 </section>
@@ -95,6 +109,7 @@
           <button class="btn" id="keep" type="button" aria-pressed="false">► keep listening</button>
         </div>
         <div class="links" id="dlinks"></div>
+        <button class="btn sm mine" type="button" aria-pressed="false" hidden>★ my shows only</button>
       </div>
     </div>
   </div>
@@ -108,7 +123,7 @@
     </div>
     <div class="zone">
       <span class="lab" id="tz">times shown for your time zone</span>
-      <a class="btn" id="cal" href="squelch.ics">+ add all to my calendar</a>
+      <span class="acts"><button class="btn sm mine" type="button" aria-pressed="false" hidden>★ my shows only</button><a class="btn sm" id="cal" href="squelch.ics">+ add all to my calendar</a></span>
     </div>
     <div class="sched" id="sched"></div>
     <div class="drift">
@@ -122,7 +137,7 @@
   <div class="wrap">
     <div class="head">
       <div><span class="num">04 / shows</span><h2>Every show,<br>one page.</h2></div>
-      <p>Latest episode, where to subscribe and how to support each one.</p>
+      <p>Latest episode, where to subscribe and how to support each one. Tap ☆ to follow a show: your picks are kept on this device only.</p>
     </div>
     <div class="cards" id="cards"></div>
   </div>
@@ -163,6 +178,8 @@
     <p class="fine">Squelch is an independent, fan-made guide built by Scaramanga. It is not affiliated with any show listed or with Voidzero Community Radio. Every show belongs to its hosts, and audio plays from each show's own feed. Artwork by Scaramanga. <span id="updated"></span></p>
   </div>
 </footer>
+
+<dialog class="sheet" id="sheet" aria-label="Show details"><div id="sheetbody"></div></dialog>
 
 <div class="player" id="player" hidden>
   <div class="ptxt"><b id="ptitle"></b><span id="psub"></span></div>

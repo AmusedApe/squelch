@@ -75,7 +75,7 @@ china britain japan russia germany france mexico canada europe africa asia india
 york oxford florida texas california carolina georgia ohio idaho boise washington chicago boston dallas vegas
 north south east west coast middle city county state states country countries national international federal
 report reports hearing hearings government governments president congress senate house court police company
-companies market markets turkey betrayal happy merry general major doctor mister
+companies market markets turkey betrayal lawmaker lawmakers official officials happy merry general major doctor mister
 """.split())
 STOP = COMMON | BOILER | VAGUE
 CONNECT = {"of", "the", "and", "de", "for", "on", "in", "vs", "v"}
@@ -167,7 +167,11 @@ def snippet(text, surface, width=170):
     return cut.rsplit(" ", 1)[0].strip() + "…"
 
 
-def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), same=()):
+def slugify(label):
+    return re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")[:48] or "topic"
+
+
+def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), same=(), extras=False):
     """ignore: labels never to show. same: lists of labels that are one topic, e.g. ["GTA", "Grand Theft Auto"]."""
     canon = lambda label: " ".join(key(w) for w in TOKEN.findall(label))
     ignored = {canon(x) for x in ignore}
@@ -304,12 +308,43 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
             break
     if debug:
         return picked, topics[:80]
+    # "only here": a named subject one show gave a whole chapter to and nobody else mentioned
+    taken = {(s["show"], s["audio"], s["t"]) for t in picked for s in t["segments"]}
+    lone = []
+    for k, by_show in merged.items():
+        if len(by_show) != 1 or len(said_in[k]) != 1 or kinds[k] != "phrase" or k in ignored:
+            continue
+        if all(w in VAGUE or w in STOP for w in k.split()):
+            continue
+        tk = next(iter(by_show.values()))
+        if tk["src"] != "chapter" or (tk["show"], tk["audio"], tk["t"]) in taken or tk["t"] < 60:
+            continue
+        lone.append(tk)
+    lone.sort(key=lambda t: t["date"], reverse=True)
+    outliers, seen_show, seen_spot = [], collections.Counter(), set()
+    for tk in lone:
+        spot = (tk["show"], tk["audio"], tk["t"])
+        if spot in seen_spot or seen_show[tk["show"]] >= 2:
+            continue
+        seen_spot.add(spot); seen_show[tk["show"]] += 1
+        o = {x: v for x, v in tk.items() if not x.startswith("_")}
+        o["end"] = o["end"] or o["t"] + TAKE_LEN
+        outliers.append(o)
+        if len(outliers) == 8:
+            break
+    used = set()
     for t in picked:
+        slug = slugify(t["label"])
+        while slug in used:
+            slug += "-2"
+        used.add(slug); t["slug"] = slug
         for f in ("key", "kind", "score"):
             t.pop(f)
         for s in t["segments"]:
             if s["timed"] and not s["end"]:
                 s["end"] = s["t"] + TAKE_LEN
+    if extras:
+        return picked, outliers
     return picked
 
 
