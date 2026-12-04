@@ -121,6 +121,8 @@ section.blk{padding:88px 0;border-bottom:1px solid var(--line)}
 .tlist button:hover,.tlist button[aria-pressed="true"],.tlist button[aria-pressed="true"] .c{color:var(--y)}
 .segs{border:1px solid var(--line);background:var(--k2);padding:22px;align-self:start}
 .segs h3{font-size:20px;font-weight:700;margin:6px 0 14px}
+.segs{scroll-margin-top:12px}.tlist{scroll-margin-top:12px}
+.backtop{display:none;min-height:44px;align-items:center;color:var(--y);text-decoration:none}
 .seg{display:grid;grid-template-columns:48px 1fr;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .playbtn{width:48px;height:48px;border-radius:50%;border:1px solid var(--w);background:none;cursor:pointer;display:grid;place-items:center;flex:none;padding:0}
 .playbtn svg{fill:var(--w)}
@@ -166,6 +168,7 @@ footer p{color:var(--g);max-width:520px;font-size:15px;margin-bottom:18px}
   .hero::after{background:linear-gradient(0deg,rgba(10,10,10,1) 0%,rgba(10,10,10,1) 38%,rgba(10,10,10,0) 54%),linear-gradient(180deg,rgba(10,10,10,.85) 0%,rgba(10,10,10,0) 24%)}
   .hero .wrap{padding-top:54vh}
   .top .note{display:none}
+  .backtop{display:flex}
   .next{justify-self:start;max-width:440px;margin-top:0}
   .knobside{border-right:0;border-bottom:1px solid var(--line)}
   section.blk{padding:56px 0}

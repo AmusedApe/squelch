@@ -271,7 +271,7 @@
     var tp = topics[i], nTimed = tp.segments.filter(function (x) { return x.timed; }).length;
     Array.prototype.forEach.call(document.querySelectorAll("#tlist button"), function (b, j) { b.setAttribute("aria-pressed", j === i ? "true" : "false"); });
     var WHERE = { chapter: "from ", spoken: "comes up at ", notes: "in the show notes · plays from the start" };
-    $("segs").innerHTML = '<span class="lab">' + tp.count + ' shows on</span><h3>' + esc(tp.label) + '</h3>' +
+    $("segs").innerHTML = '<a class="lab backtop" href="#tlist">‹ all topics</a><span class="lab">' + tp.count + ' shows on</span><h3>' + esc(tp.label) + '</h3>' +
       (nTimed > 1 ? '<button class="btn y" type="button" id="playall">► play all ' + nTimed + ' takes</button><p class="lab hint">about two minutes each, back to back. press “stay here” to hear one out.</p>' : "") +
       tp.segments.map(function (g, k) {
         var s = byId[g.show] || { name: g.show };
@@ -292,7 +292,14 @@
     $("tlist").innerHTML = topics.map(function (tp, i) {
       return '<button type="button" aria-pressed="false" data-i="' + i + '"><span class="n">' + ("0" + (i + 1)).slice(-2) + '</span><span>' + esc(tp.label) + '</span><span class="c">' + tp.count + ' shows</span></button>';
     }).join("");
-    Array.prototype.forEach.call(document.querySelectorAll("#tlist button"), function (b) { b.addEventListener("click", function () { showTopic(+b.getAttribute("data-i")); }); });
+    Array.prototype.forEach.call(document.querySelectorAll("#tlist button"), function (b) { b.addEventListener("click", function () {
+      showTopic(+b.getAttribute("data-i"));
+      var box = $("segs"), top = box.getBoundingClientRect().top;      // on a phone the takes sit below the list: go to them
+      if (top > window.innerHeight * 0.5 || top < 0) {
+        var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        box.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+      }
+    }); });
     showTopic(0);
   } else {
     $("tlist").innerHTML = '<p class="empty">no shared topics found in the last two weeks.</p>';
