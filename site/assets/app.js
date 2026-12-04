@@ -135,6 +135,16 @@
   // A "tour" is anything that moves on by itself: the dial, or playing every take on a topic.
   var aud = $("aud"), player = $("player"), tour = null, locked = false;
   var nowMeta = null, curBtn = null, pendingBtn = null;
+  var mySeek = false, prevSpot = null, advancing = false;
+  function seekTo(t) { mySeek = true; try { aud.currentTime = t; } catch (e) { mySeek = false; } }   // a jump the page makes, not the listener
+  // Move on to the next stop of a tour, remembering where the listener was so they can go back.
+  function advance() {
+    if (!tour) return;
+    if (tour.kind !== "clip" && nowMeta && !nowMeta.live) prevSpot = { meta: nowMeta, t: aud.currentTime };
+    advancing = true;
+    try { tour.next(); } finally { advancing = false; }
+    $("pback").hidden = !prevSpot;
+  }
   // The round button that started what's playing turns into a pause button.
   function syncCur(playing) {
     if (!curBtn) return;
@@ -172,6 +182,7 @@
     tour = t;
     $("pstay").hidden = !t;
     $("pnext").hidden = !t || t.kind === "clip";
+    $("pnext").textContent = "next ›";
     if (!t || t.kind !== "dial") $("rig").classList.remove("playing-dial");
     if (!t) setLocked(false);
   }
@@ -179,6 +190,7 @@
     var url = safeUrl(meta.audio);
     if (!url) return;
     nowMeta = meta;
+    if (!advancing) { prevSpot = null; $("pback").hidden = true; }
     setCur(meta.btn || pendingBtn);
     syncCur(true);
     $("pclip").hidden = !(meta.show && !meta.live);
@@ -203,7 +215,7 @@
         var art = safeUrl(meta.image);
         navigator.mediaSession.metadata = new MediaMetadata({ title: meta.sub || meta.title, artist: meta.title, album: "Squelch",
           artwork: /^https?:/.test(art) ? [{ src: art, sizes: "512x512" }] : [] });
-        navigator.mediaSession.setActionHandler("nexttrack", tour ? function () { tour.next(); } : null);
+        navigator.mediaSession.setActionHandler("nexttrack", tour ? advance : null);
         navigator.mediaSession.setActionHandler("seekbackward", function () { aud.currentTime = Math.max(0, aud.currentTime - 15); });
         navigator.mediaSession.setActionHandler("seekforward", function () { aud.currentTime += 30; });
       } catch (e) {}
@@ -212,16 +224,39 @@
   $("pclose").addEventListener("click", function () {
     aud.pause(); aud.removeAttribute("src"); aud.load();
     player.hidden = true; document.body.classList.remove("playing");
-    setTour(null); setCur(null); closeClipper(); nowMeta = null;
+    setTour(null); setCur(null); closeClipper(); nowMeta = null; prevSpot = null; $("pback").hidden = true;
   });
-  $("pnext").addEventListener("click", function () { if (tour) tour.next(); });
+  $("pnext").addEventListener("click", advance);
+  $("pback").addEventListener("click", function () {                 // back to the show it moved on from, and stay there
+    var p = prevSpot;
+    if (!p) return;
+    track("go-back");
+    setTour(null);
+    var m = {}; for (var k in p.meta) m[k] = p.meta[k];
+    m.t = Math.max(0, p.t - 3); m.btn = null;
+    play(m);
+  });
   $("pstay").addEventListener("click", function () { setLocked(!locked); });
   aud.addEventListener("timeupdate", function () {
-    if (tour && !locked && tour.end && aud.currentTime >= tour.end) tour.next();
+    if (tour && tour.kind !== "clip") {                               // say how long until it moves on
+      var left = tour.end && nowMeta && aud.currentTime >= (nowMeta.t || 0) - 2 ? tour.end - aud.currentTime : 0;
+      $("pnext").textContent = !locked && left > 0 ? "next in " + clock(left) + " ›" : "next ›";
+    }
+    if (tour && !locked && tour.end && aud.currentTime >= tour.end) advance();
   });
-  aud.addEventListener("ended", function () { if (tour && !locked) tour.next(); });
+  aud.addEventListener("ended", function () { if (tour && !locked) advance(); });
+  // Moving the timeline by hand means "I want this one": stop the countdown instead of jumping to the next show.
+  aud.addEventListener("seeking", function () {
+    if (mySeek || !tour || !nowMeta || Math.abs(aud.currentTime - (nowMeta.t || 0)) < 3) return;   // not the page's own jump to the start point
+    if (tour.kind === "clip") return setTour(null);
+    if (!locked) { setLocked(true); track("stay-by-seek"); }
+  });
+  aud.addEventListener("seeked", function () { mySeek = false; });
   aud.addEventListener("pause", function () { $("rig").classList.remove("playing-dial"); syncCur(); });
-  aud.addEventListener("playing", function () { if (tour && tour.kind === "dial") $("rig").classList.add("playing-dial"); syncCur(); });
+  aud.addEventListener("playing", function () {
+    if (tour && tour.kind === "dial") $("rig").classList.add("playing-dial");
+    syncCur();
+  });
   aud.addEventListener("ended", function () { syncCur(); });
 
   // ---------- the stream ----------
@@ -369,7 +404,7 @@
     $("segs").innerHTML = '<a class="lab backtop" href="#tlist">‹ all topics</a><span class="lab">' + timed.length + (timed.length === 1 ? " take" : " takes") + ' on</span><h3>' + esc(tp.label) + '</h3>' +
       '<div class="acts tools">' + (timed.length > 1 ? '<button class="btn y" type="button" id="playall">► play all takes</button>' : "") +
       '<button class="btn" type="button" id="copylink">copy link</button></div>' +
-      '<p class="lab hint" id="hint">' + (timed.length > 1 ? "about two minutes each, back to back. press “stay here” to hear one out." : "") + '</p>' +
+      '<p class="lab hint" id="hint">' + (timed.length > 1 ? "about two minutes each, back to back. the player counts down to the next one: press “stay here” or move the timeline to hear one out." : "") + '</p>' +
       timed.join("") +
       (rest.length ? '<h4 class="lab also">also mentioned by · no exact moment, plays from the start</h4>' + rest.join("") : "");
     Array.prototype.forEach.call(document.querySelectorAll("#segs .playbtn"), function (b) {
@@ -757,7 +792,7 @@
       setLocked(false);
       setTour({ kind: "clip", end: clip.b, next: function () { aud.pause(); setTour(null); } });
       $("pstay").textContent = "keep listening";
-      try { aud.currentTime = (step && side === "b") ? Math.max(clip.a, clip.b - 3) : clip.a; } catch (e) {}
+      seekTo((step && side === "b") ? Math.max(clip.a, clip.b - 3) : clip.a);
       var pr = aud.play(); if (pr && pr.catch) pr.catch(function () {});
       if (step) msg = side === "a" ? "playing from the new start." : "playing the last three seconds before the new end.";
     }
