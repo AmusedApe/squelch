@@ -25,7 +25,8 @@
       <a href="#dial"><span>02</span>the dial</a>
       <a href="#schedule"><span>03</span>schedule</a>
       <a href="#shows"><span>04</span>shows</a>
-      <a href="#support"><span>05</span>support</a>
+      <a href="https://voidzero.stream/" id="navstream"><span>05</span>voidzero stream</a>
+      <a href="#support"><span>06</span>support</a>
     </nav>
     <span class="note" id="samplenote" hidden>sample data · run the updater for real shows</span>
   </div>
@@ -37,12 +38,20 @@
   <div class="wrap">
     <div>
       <h1>Cut the noise.<br>Hear the <em>signal.</em></h1>
-      <p class="sub">One guide to the independent, listener-supported shows: what's live, what's new and where to tune in.</p>
-      <div class="onair" id="onair" aria-live="polite"></div>
+      <p class="sub">Same story, different shows. Hear how the independent, listener-supported shows each took on what's in the news.</p>
+      <div class="lead">
+        <span class="lab">in crosstalk now</span>
+        <div class="chips" id="chips"></div>
+        <div class="acts">
+          <a class="btn y" href="#crosstalk">► hear the takes</a>
+          <a class="btn" href="#dial">turn the dial</a>
+        </div>
+      </div>
     </div>
     <aside class="next" aria-label="Live next">
       <h3 class="lab">live next · your time</h3>
       <ol id="nextlist"></ol>
+      <a class="streamlink" id="streamlink" href="https://voidzero.stream/">* stream live on voidzero ›</a>
     </aside>
   </div>
 </section>
@@ -118,16 +127,40 @@
     <div class="cards" id="cards"></div>
   </div>
 </section>
+
+<section class="blk" id="support">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">06 / support</span><h2>Value for value.</h2></div>
+      <div>
+        <p>Support the shows first. Every listing links to that show's own donation page. If this guide is useful to you, a little helps keep it running.</p>
+        <a class="btn y" id="supportbtn" href="#support" hidden style="margin-top:18px">support squelch</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="hosts">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">for show hosts</span><h2>Get the most<br>out of Squelch.</h2></div>
+      <p>Squelch reads your public podcast feed twice an hour. Nothing is uploaded or copied: audio always plays from your own file. The more your feed says, the more places your show turns up.</p>
+    </div>
+    <ol class="tips">
+      <li><span class="lab">01</span><h3>Add chapters</h3><p>Chapters are how Crosstalk and the dial land on the right moment. A chapters file is best. Timestamps typed into your show notes work too, one per line, like <code>00:16:20 The Nvidia hearings</code>.</p></li>
+      <li><span class="lab">02</span><h3>Name the topic in the title</h3><p>Crosstalk matches names: people, companies, places, events. “Nvidia hearings and Jensen Huang” gets found. “Segment 3” and in-jokes don't.</p></li>
+      <li><span class="lab">03</span><h3>Publish a transcript</h3><p>With a transcript in your feed (VTT or SRT), Squelch can find a topic even when it isn't in a chapter title, and start a few seconds before it comes up.</p></li>
+      <li><span class="lab">04</span><h3>Announce live shows</h3><p>A live item in your feed puts one-off live episodes on the schedule and marks you “live now” while you're on air.</p></li>
+      <li><span class="lab">05</span><h3>Add a support link</h3><p>A funding tag in your feed becomes the “support” link on your listing. Your website link and artwork come from the feed too.</p></li>
+      <li><span class="lab">06</span><h3>Join in, fix or opt out</h3><p>Want your show considered, a detail corrected or your listing removed? DM <a href="https://x.com/moonmatterai">@moonmatterai on X</a>.</p></li>
+    </ol>
+  </div>
+</section>
 </main>
 
-<footer id="support">
+<footer>
   <div class="wrap">
-    <h2>Value for value.</h2>
-    <div>
-      <p>Support the shows first. Every listing links to that show's own donation page. If this guide is useful to you, a little helps keep it running.</p>
-      <a class="btn y" id="supportbtn" href="#support" hidden>support squelch</a>
-    </div>
-    <p class="fine lab">an independent, fan-made guide. not affiliated with any show listed or with voidzero community radio. every show belongs to its hosts; audio plays from each show's own feed. artwork by scaramanga. <span id="updated"></span></p>
+    <p class="fine">Squelch is an independent, fan-made guide built by Scaramanga. It is not affiliated with any show listed or with Voidzero Community Radio. Every show belongs to its hosts, and audio plays from each show's own feed. Artwork by Scaramanga. <span id="updated"></span></p>
   </div>
 </footer>
 

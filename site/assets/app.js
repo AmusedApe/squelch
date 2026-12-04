@@ -4,7 +4,7 @@
   var D = window.SQUELCH_DATA;
   var $ = function (id) { return document.getElementById(id); };
   if (!D || !D.shows) {
-    $("onair").innerHTML = '<span class="dot off">no data yet</span><h2>Run the updater</h2><p class="lab">see the readme</p>';
+    $("chips").innerHTML = '<span class="lab">no data yet: run the updater (see the readme)</span>';
     return;
   }
   var SITE = D.site || {};
@@ -128,43 +128,23 @@
   aud.addEventListener("pause", function () { $("rig").classList.remove("playing-dial"); });
   aud.addEventListener("playing", function () { if (tour && tour.kind === "dial") $("rig").classList.add("playing-dial"); });
 
-  // ---------- on air ----------
-  function renderOnAir(streamTitle) {
-    var h, streamPage = safeUrl(SITE.stream_page) || "#";
-    if (liveNow) {
-      var s = liveNow.show, stream = liveNow.item && safeUrl(liveNow.item.stream);
-      h = '<div class="row"><span class="dot">live now</span><span class="lab">' + (liveNow.kind === "feedlive" ? "the show says it's live" : "scheduled slot") + '</span></div>' +
-        '<h2>' + esc(s.name) + '</h2><p class="lab">' + esc(liveNow.label || ("until about " + hhmm(new Date(liveNow.end)))) + '</p><div class="acts">' +
-        (stream ? '<button class="btn y" type="button" id="livebtn">► listen live</button>' : '<a class="btn y" href="' + esc(streamPage) + '">► listen on voidzero</a>') +
-        '<a class="btn" href="#show-' + esc(s.id) + '">about the show</a></div>';
-    } else {
-      h = '<div class="row"><span class="dot off">on the stream now</span><span class="lab">voidzero community radio</span></div>' +
-        '<h2>' + esc(streamTitle || "Shows and music, around the clock") + '</h2><p class="lab">nothing scheduled live right now</p><div class="acts">' +
-        '<a class="btn y" href="' + esc(streamPage) + '">► listen on voidzero</a><a class="btn" href="#crosstalk">hear the takes</a></div>';
-    }
-    $("onair").innerHTML = h;
-    var b = $("livebtn");
-    if (b) b.addEventListener("click", function () { setTour(null); play({ audio: liveNow.item.stream, title: liveNow.show.name, sub: "live" }); });
-  }
-  renderOnAir(D.now_playing && D.now_playing.title);
-  if (!liveNow && SITE.stream_status && window.fetch) {      // try for a fresher "now playing"; fine if the stream doesn't allow it
-    var ctl = window.AbortController ? new AbortController() : null;
-    if (ctl) setTimeout(function () { ctl.abort(); }, 5000);
-    fetch(SITE.stream_status, ctl ? { signal: ctl.signal } : {}).then(function (r) { return r.json(); }).then(function (j) {
-      var src = j && j.icestats && j.icestats.source;
-      if (!src) return;
-      if (!Array.isArray(src)) src = [src];
-      var pick = src.filter(function (x) { return /\/radio/.test(x.listenurl || ""); })[0] || src[0];
-      if (pick && pick.title) renderOnAir(pick.title);
-    }).catch(function () {});
-  }
+  // ---------- the stream ----------
+  var streamPage = safeUrl(SITE.stream_page);
+  if (streamPage) { $("navstream").href = streamPage; $("streamlink").href = streamPage; }
 
   // ---------- live next ----------
-  var upcoming = events.filter(function (e) { return e.start > now; }).slice(0, 4);
-  $("nextlist").innerHTML = upcoming.length ? upcoming.map(function (e) {
+  var upcoming = events.filter(function (e) { return e.start > now; }).slice(0, liveNow ? 3 : 4), rows = "";
+  if (liveNow) {
+    var ls = liveNow.item && safeUrl(liveNow.item.stream);
+    rows += '<li class="now"><time>on now</time><span>' + esc(liveNow.show.name) +
+      (ls ? ' <button class="linkbtn" type="button" id="livebtn">listen live</button>' : "") + '</span></li>';
+  }
+  rows += upcoming.map(function (e) {
     var d = new Date(e.start);
     return '<li><time datetime="' + d.toISOString() + '">' + DAYS[d.getDay()] + " " + hhmm(d) + '</time><span>' + esc(e.show.name) + '</span></li>';
-  }).join("") : '<li><span class="lab">no live slots listed yet</span></li>';
+  }).join("");
+  $("nextlist").innerHTML = rows || '<li><span class="lab">no live slots listed yet</span></li>';
+  if ($("livebtn")) $("livebtn").addEventListener("click", function () { setTour(null); play({ audio: liveNow.item.stream, title: liveNow.show.name, sub: "live" }); });
 
   // ---------- schedule ----------
   (function () {
@@ -301,6 +281,12 @@
       }
     }); });
     showTopic(0);
+    $("chips").innerHTML = topics.slice(0, 4).map(function (tp, i) {
+      return '<a class="chip" href="#crosstalk" data-i="' + i + '">' + esc(tp.label) + '<span>' + tp.count + '</span></a>';
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"), function (c) {
+      c.addEventListener("click", function () { showTopic(+c.getAttribute("data-i")); });
+    });
   } else {
     $("tlist").innerHTML = '<p class="empty">no shared topics found in the last two weeks.</p>';
     $("segs").innerHTML = '<span class="lab">how this works</span><h3>Waiting for overlap</h3><p class="lab">a topic appears here when two or more shows talk about the same person, place or thing.</p>';
@@ -336,6 +322,6 @@
   // ---------- odds and ends ----------
   if (D.sample) $("samplenote").hidden = false;
   if (safeUrl(SITE.support_url)) { $("supportbtn").href = safeUrl(SITE.support_url); $("supportbtn").hidden = false; }
-  if (D.generated) $("updated").textContent = "listings updated " + new Date(D.generated).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) + ".";
+  if (D.generated) $("updated").textContent = "Listings updated " + new Date(D.generated).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) + ".";
   if (/^https?:/.test(location.protocol)) $("cal").href = "webcal://" + location.host + location.pathname.replace(/[^/]*$/, "") + "squelch.ics";
 })();
