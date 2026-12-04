@@ -187,6 +187,7 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
     surfaces = collections.defaultdict(collections.Counter)
     kinds = {}
     said_in = collections.defaultdict(set)      # key -> shows where it was said at all
+    regular = collections.defaultdict(set)      # (show, key) -> episodes with a chapter by that name
     spoken_shows = set()
 
     for show in corpus["shows"]:
@@ -214,6 +215,9 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
             for n, c in enumerate(chapters):
                 for k, (surf, kind) in candidates(c["title"], title=True).items():
                     surfaces[k][surf] += 1; kinds.setdefault(k, kind); said_in[k].add(show["id"])
+                    regular[(show["id"], k)].add(ep["audio"])
+                    if older[k]:
+                        regular[(show["id"], k)].add("older notes")
                     end = chapters[n + 1]["t"] if n + 1 < len(chapters) else None
                     offer(k, dict(base, t=c["t"], end=end, timed=True, src="chapter", quote=c["title"]), 3)
 
@@ -319,6 +323,8 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
         tk = next(iter(by_show.values()))
         if tk["src"] != "chapter" or (tk["show"], tk["audio"], tk["t"]) in taken or tk["t"] < 60:
             continue
+        if len(regular[(tk["show"], k)]) > 1:
+            continue                                               # a regular segment of that show, not a one-off
         lone.append(tk)
     lone.sort(key=lambda t: t["date"], reverse=True)
     outliers, seen_show, seen_spot = [], collections.Counter(), set()
