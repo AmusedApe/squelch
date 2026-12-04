@@ -449,7 +449,7 @@
   }
   if (topics.length) {
     $("tlist").innerHTML = topics.map(function (tp, i) {
-      return '<button type="button" aria-pressed="false" data-i="' + i + '"><span class="n">' + ("0" + (i + 1)).slice(-2) + '</span><span>' + esc(tp.label) + (isNew(tp.first) ? ' <i class="tag now">new</i>' : (TEST && tp.weeks > 1 ? ' <i class="tag">week ' + tp.weeks + '</i>' : "")) + '</span><span class="c">' + tp.count + ' shows</span></button>';
+      return '<button type="button" aria-pressed="false" data-i="' + i + '"><span class="n">' + ("0" + (i + 1)).slice(-2) + '</span><span>' + esc(tp.label) + (isNew(tp.first) ? ' <i class="tag now">new</i>' : (TEST && tp.weeks > 1 ? ' <i class="tag">week ' + tp.weeks + '</i>' : "")) + '</span><span class="c">' + tp.count + ' shows' + (tp.newest ? '<small>' + esc(ago(tp.newest)) + '</small>' : "") + '</span></button>';
     }).join("");
     Array.prototype.forEach.call(document.querySelectorAll("#tlist button"), function (b) { b.addEventListener("click", function () {
       showTopic(+b.getAttribute("data-i"));

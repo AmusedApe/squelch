@@ -15,6 +15,10 @@ import collections, json, re, sys
 SPAN = 240          # seconds: mentions this close together count as one discussion
 TAKE_LEN = 150      # seconds a take plays for in "play all" when no chapter end is known
 MAX_TOPICS = 12
+MIN_TOPICS = 6            # below this, topics older than FRESH_DAYS fill the list
+HALF_LIFE = 3.0           # days for a take to count half as much
+FRESH_DAYS = 7
+STORY_HALF_LIFE = 4.0     # days since a story first came up for its "new story" lift to halve
 
 COMMON = set("""
 a about above across actually after again against ago all almost alone along already also although always am among an
@@ -70,6 +74,9 @@ america american americans english united states
 """.split())
 # places, nationalities and catch-all words: where things happen, not what was discussed
 VAGUE = set("""
+alabama alaska arizona arkansas colorado connecticut delaware hawaii illinois indiana iowa kansas kentucky louisiana
+maine maryland massachusetts michigan minnesota mississippi missouri montana nebraska nevada jersey oklahoma oregon
+pennsylvania tennessee utah vermont virginia wisconsin wyoming
 chinese british japanese russian german french mexican canadian european african asian indian israeli iranian
 china britain japan russia germany france mexico canada europe africa asia india england london paris
 york oxford florida texas california carolina georgia ohio idaho boise washington chicago boston dallas vegas
@@ -303,14 +310,28 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
         if kind == "word" and len(timed) < 2:
             continue
         weight = {"chapter": 1.0, "spoken": 0.9, "notes": 0.4}
-        score = sum(weight[t["src"]] for t in by_show.values()) * {"phrase": 1.6, "name": 1.1, "word": 0.7}[kind]
-        segs = sorted(by_show.values(), key=lambda t: (not t["timed"], -{"chapter": 3, "spoken": 2, "notes": 1}[t["src"]], t["date"]))
+
+        def fresh(t):                                              # a take counts for half as much every HALF_LIFE days
+            try:
+                age = (now - dt.datetime.fromisoformat(t["date"])).total_seconds() / 86400
+            except Exception:
+                age = window_days
+            return 0.5 ** (max(0.0, age) / HALF_LIFE)
+        score = sum(weight[t["src"]] * fresh(t) for t in by_show.values()) * {"phrase": 1.6, "name": 1.1, "word": 0.7}[kind]
+        newest = max(t["date"] for t in by_show.values())
+        try:                                                       # a story the shows only just picked up beats one
+            began = (now - dt.datetime.fromisoformat(min(t["date"] for t in by_show.values()))).total_seconds() / 86400
+        except Exception:                                          # they have been chewing on for two weeks
+            began = window_days
+        score *= 0.4 + 0.6 * 0.5 ** (max(0.0, began) / STORY_HALF_LIFE)
+        segs = sorted(by_show.values(), key=lambda t: t["date"], reverse=True)          # newest take first...
+        segs.sort(key=lambda t: not t["timed"])                                         # ...among those that can be played from the moment
         label = names.get(k) or (surfaces[k].most_common(1)[0][0] if surfaces[k] else k)
         label = re.sub(r"['\u2019]s$", "", label)
         if label.islower():
             label = label.capitalize()
         topics.append({"key": k, "label": label, "kind": kind, "count": len(by_show), "timed": len(timed),
-                       "score": round(score, 2), "segments": [{x: v for x, v in s.items() if not x.startswith("_")} for s in segs]})
+                       "score": round(score, 2), "newest": newest, "segments": [{x: v for x, v in s.items() if not x.startswith("_")} for s in segs]})
     topics.sort(key=lambda t: (t["score"], t["timed"]), reverse=True)
 
     def same_moments(a, b):
@@ -327,14 +348,21 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
         close = sum(1 for s in both if near(s, pa[s["show"]]))
         return close >= 0.6 * min(len(a["segments"]), len(b["segments"]))
 
+    # Trending first: topics somebody got into within the last FRESH_DAYS. Older ones only fill a thin list.
+    def is_fresh(t):
+        try:
+            return (now - dt.datetime.fromisoformat(t["newest"])).days < FRESH_DAYS
+        except Exception:
+            return False
     picked = []
-    for t in topics:
-        words = set(t["key"].split())
-        if any(same_moments(p, t) or words <= set(p["key"].split()) or set(p["key"].split()) <= words for p in picked):
-            continue
-        picked.append(t)
-        if len(picked) == MAX_TOPICS:
-            break
+    for pool, limit in (([t for t in topics if is_fresh(t)], MAX_TOPICS), ([t for t in topics if not is_fresh(t)], MIN_TOPICS)):
+        for t in pool:
+            if len(picked) >= limit:
+                break
+            words = set(t["key"].split())
+            if any(same_moments(p, t) or words <= set(p["key"].split()) or set(p["key"].split()) <= words for p in picked):
+                continue
+            picked.append(t)
     if debug:
         return picked, topics[:80]
     # "only here": a named subject one show gave a whole chapter to and nobody else mentioned
