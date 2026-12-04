@@ -74,7 +74,7 @@ def jobs_from_feeds(cfg, done, only=None):
             print("skip  %-28s no feed" % show["name"]); continue
         try:
             root = U.ET.fromstring(U.fetch(feed))
-            item = root.find("channel").find("item")
+            item = U.newest_first(root.find("channel").findall("item"))[0]
             enc = item.find("enclosure")
             audio = enc.get("url", "") if enc is not None else ""
             title = U.text(item, "title")

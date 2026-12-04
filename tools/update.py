@@ -147,6 +147,12 @@ def made_transcript(audio_url):
         return []
 
 
+def newest_first(items):
+    """A feed's episodes by release date, newest first. Some feeds list them in another order."""
+    floor = dt.datetime(1970, 1, 1, tzinfo=dt.timezone.utc)
+    return sorted(items, key=lambda it: parse_date(text(it, "pubDate")) or floor, reverse=True)
+
+
 # ---------- reading a feed ----------
 def parse_chapters(url):
     try:
@@ -282,7 +288,7 @@ def parse_feed(xml_bytes, deep=True):
                for f in ch.findall("podcast:funding", NS) if f.get("url")]
     info = {"title": text(ch, "title"), "link": text(ch, "link"), "image": image,
             "funding": funding, "live": parse_live(ch), "episodes": [], "dates": []}
-    for n, it in enumerate(ch.findall("item")):
+    for n, it in enumerate(newest_first(ch.findall("item"))):
         d = parse_date(text(it, "pubDate"))
         if d:
             info["dates"].append(d)
