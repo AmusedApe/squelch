@@ -37,6 +37,8 @@ jobs:
           cache: pip
           cache-dependency-path: tools/transcribe-requirements.txt
       - run: pip install -q -r tools/transcribe-requirements.txt
+      - name: Make sure ffmpeg is available
+        run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Fetch transcripts made so far
         run: |
           git clone -q --depth 1 --branch transcripts "$REMOTE" transcripts || {

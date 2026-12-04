@@ -37,6 +37,20 @@ def download(url, path):
     return got
 
 
+def load_audio(path):
+    """Decode any audio file to the 16 kHz mono samples the recogniser wants, using ffmpeg."""
+    import subprocess
+    import numpy as np
+    raw = path + ".raw"
+    try:
+        subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-y", "-i", path, "-ac", "1", "-ar", "16000",
+                        "-f", "s16le", raw], check=True)
+        return np.fromfile(raw, dtype=np.int16).astype(np.float32) / 32768.0
+    finally:
+        try: os.remove(raw)
+        except OSError: pass
+
+
 def name_hints(title, notes):
     """Capitalised names from the title and notes, to help the recogniser spell them."""
     seen, out = set(), []
@@ -118,11 +132,12 @@ def main():
         tmp = tempfile.NamedTemporaryFile(suffix=".audio", delete=False).name
         try:
             size = download(j["audio"], tmp)
+            samples = load_audio(tmp)
             kw = dict(language="en", beam_size=1, vad_filter=True, condition_on_previous_text=False)
             try:
-                segs, info = model.transcribe(tmp, hotwords=j["hints"] or None, **kw)
+                segs, info = model.transcribe(samples, hotwords=j["hints"] or None, **kw)
             except TypeError:                                  # older library without hotwords
-                segs, info = model.transcribe(tmp, initial_prompt=j["hints"] or None, **kw)
+                segs, info = model.transcribe(samples, initial_prompt=j["hints"] or None, **kw)
             rows = [[round(s.start, 1), s.text.strip()] for s in segs if s.text.strip()]
             took, length = time.time() - started, float(getattr(info, "duration", 0) or j["duration"] or 0)
             key = audio_key(j["audio"])
