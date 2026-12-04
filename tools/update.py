@@ -210,7 +210,7 @@ def notes_timestamps(desc_html):
     out = []
     for i in range(1, len(parts) - 1, 2):
         m = TIME_RE.fullmatch(parts[i])
-        title = re.split(r"\n", parts[i + 1].strip())[0].strip(" -–—|")
+        title = re.split(r"\n", parts[i + 1].strip())[0].strip(" -\u2013\u2014|()[]:")
         if m and 3 <= len(title) <= 200:
             out.append({"t": int(m.group(1) or 0) * 3600 + int(m.group(2)) * 60 + int(m.group(3)), "title": title[:140]})
     ok = len(out) >= 3 and all(out[i]["t"] <= out[i + 1]["t"] for i in range(len(out) - 1))
