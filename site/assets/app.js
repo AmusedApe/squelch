@@ -8,6 +8,21 @@
     return;
   }
   var SITE = D.site || {};
+  // ---------- visitor counting (off until shows.json has a "counter" name) ----------
+  // No cookies and nothing that identifies a person: page views plus a handful of named actions.
+  var counter = /^[a-z0-9-]{2,40}$/.test(SITE.counter || "") ? SITE.counter : "";
+  if (counter && location.protocol.indexOf("http") === 0 && location.hostname !== "localhost") {
+    var gc = document.createElement("script");
+    gc.async = true; gc.src = "https://gc.zgo.at/count.js";
+    gc.setAttribute("data-goatcounter", "https://" + counter + ".goatcounter.com/count");
+    document.head.appendChild(gc);
+  }
+  function track(what, detail) {
+    try {
+      if (counter && window.goatcounter && window.goatcounter.count)
+        window.goatcounter.count({ path: "do/" + what + (detail ? "/" + detail : ""), title: what, event: true });
+    } catch (e) {}
+  }
   var DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
   var PLAY = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>';
 
@@ -242,8 +257,8 @@
     $("dlinks").innerHTML = L.join("");
     play({ audio: ep.audio, t: from, title: s.name, sub: ep.title, image: ep.image || s.image });
   }
-  $("knob").addEventListener("click", spin);
-  $("spin").addEventListener("click", spin);
+  $("knob").addEventListener("click", function () { track("dial"); spin(); });
+  $("spin").addEventListener("click", function () { track("dial"); spin(); });
   $("keep").addEventListener("click", function () { setLocked(!locked); });
   if (pool.length) $("freq").textContent = "ch -- / " + ("0" + pool.length).slice(-2);
 
@@ -281,6 +296,7 @@
   }
   function showTopic(i, quiet) {
     var tp = topics[i];
+    if (!quiet && tp) track("topic", tp.slug);
     current = i;
     var timed = [], rest = [];
     tp.segments.forEach(function (g, k) { (g.timed ? timed : rest).push(takeRow(g, k, !g.timed)); });
@@ -292,14 +308,16 @@
       timed.join("") +
       (rest.length ? '<h4 class="lab also">also mentioned by · no exact moment, plays from the start</h4>' + rest.join("") : "");
     Array.prototype.forEach.call(document.querySelectorAll("#segs .playbtn"), function (b) {
-      b.addEventListener("click", function () { playTake(tp, +b.getAttribute("data-k"), false); });
+      b.addEventListener("click", function () { track("take", tp.slug); playTake(tp, +b.getAttribute("data-k"), false); });
     });
     var pa = $("playall");
     if (pa) pa.addEventListener("click", function () {
+      track("play-all", tp.slug);
       setLocked(false);
       playTake(tp, tp.segments.indexOf(tp.segments.filter(function (x) { return x.timed; })[0]), true);
     });
     $("copylink").addEventListener("click", function () {
+      track("copy-link", tp.slug);
       var url = shareUrl(tp), done = function (ok) { $("hint").textContent = ok ? "link copied: " + url : "copy this link: " + url; };
       try { navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
     });
@@ -358,6 +376,7 @@
   // ---------- search everything said ----------
   var index = null, loading = false;
   function runSearch(q) {
+    track("search");
     var words = q.toLowerCase().split(/\s+/).filter(function (w) { return w.length > 1; });
     if (!words.length) return;
     var hits = [], perShow = {};
@@ -508,7 +527,7 @@
       return;
     }
     var a = ev.target.closest ? ev.target.closest('a[href^="#show-"]') : null;
-    if (a) { ev.preventDefault(); openSheet(a.getAttribute("href").slice(6)); }
+    if (a) { ev.preventDefault(); track("show", a.getAttribute("href").slice(6)); openSheet(a.getAttribute("href").slice(6)); }
   });
 
   // artwork that fails to load falls back to the show's initials
