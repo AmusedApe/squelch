@@ -580,7 +580,7 @@ def main():
         report = [{"id": x["id"], "name": x["name"], "ok": True} for x in out_shows]
     else:
         for show in cfg["shows"]:
-            rec = {k: show.get(k) for k in ("id", "name", "website", "support", "note")}
+            rec = {k: show.get(k) for k in ("id", "name", "website", "support", "note", "live_page")}
             rec["schedule"] = show.get("schedule", [])
             rec["apple"] = ("https://podcasts.apple.com/podcast/id" + str(show["apple_id"])) if show.get("apple_id") else ""
             rec.update({"feed": "", "image": "", "episodes": [], "live": [], "cadence": None, "funding": []})

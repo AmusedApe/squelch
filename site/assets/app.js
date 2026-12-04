@@ -289,7 +289,7 @@
     // Send listeners to where the show streams: the stream's own page, or the show's site. Squelch doesn't carry the stream.
     var sure = liveNow.kind === "feedlive";
     var lhost = liveNow.item && /voidzero/i.test(liveNow.item.stream || "") ? safeUrl(SITE.stream_page) : "";
-    var lto = lhost || safeUrl(liveNow.show.website) || safeUrl(SITE.stream_page);
+    var lto = safeUrl(liveNow.show.live_page) || lhost || safeUrl(liveNow.show.website) || safeUrl(SITE.stream_page);
     rows += '<li class="now"><time>' + (sure ? "on now" : "due now") + '</time><span>' + esc(liveNow.show.name) +
       (lto ? ' <a class="linkbtn" href="' + esc(lto) + '" target="_blank" rel="noopener">listen live ›</a>' : "") + '</span></li>';
   }
@@ -576,6 +576,7 @@
   function linksOf(s) {
     var L = [];
     if (safeUrl(s.website)) L.push('<a href="' + esc(safeUrl(s.website)) + '">website</a>');
+    if (safeUrl(s.live_page)) L.push('<a href="' + esc(safeUrl(s.live_page)) + '">live stream</a>');
     if (safeUrl(s.apple)) L.push('<a href="' + esc(safeUrl(s.apple)) + '">apple podcasts</a>');
     if (/^https?:/.test(s.feed || "")) L.push('<a href="' + esc(s.feed) + '">rss</a>');
     if (safeUrl(s.support)) L.push('<a href="' + esc(safeUrl(s.support)) + '">support</a>');
