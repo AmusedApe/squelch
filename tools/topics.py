@@ -400,16 +400,25 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
     for sk, eps in regular.items():
         if len(eps) > 1:
             routine |= spots[sk]
+    # the names of everything other shows are covering: this week's topics (with their other spellings) and the runners-up
+    covered = set()
+    for t in topics[:40]:
+        if t["count"] >= 3 or t in picked:
+            covered.add(t["label"].lower())
+            covered |= {x.lower() for g in same if g and canon(g[0]) == t["key"] for x in g}
+    covered = [re.compile(r"(?<![a-z0-9])" + re.escape(x) + r"(?![a-z0-9])") for x in covered if len(x) > 2]
     for k, by_show in merged.items():
-        if len(by_show) != 1 or len(said_in[k]) != 1 or kinds[k] != "phrase" or k in ignored:
+        if len(by_show) != 1 or len(said_in[k]) != 1 or kinds[k] not in ("phrase", "name") or k in ignored:
             continue
         if all(w in VAGUE or w in STOP for w in k.split()):
             continue
         tk = next(iter(by_show.values()))
         if tk["src"] != "chapter" or (tk["show"], tk["audio"], tk["t"]) in taken or tk["t"] < 60:
             continue
-        if re.search(r"\b(donat\w*|listener calls?|voicemails?|boost\w*|sponsors?|credits|housekeeping|hosting)\b", tk["quote"], flags=re.I):
+        if re.search(r"\b(donat\w*|listener calls?|voicemails?|boost\w*|sponsors?|credits|housekeeping|hosting|sign[- ]?off|feedback|intro|outro|wrap[- ]?up|dad.s corner)\b", tk["quote"], flags=re.I):
             continue                                               # show business, not a story
+        if any(rx.search(tk["quote"].lower()) for rx in covered):
+            continue                                               # its title also names something other shows covered
         if (tk["show"], tk["audio"], tk["t"]) in routine:
             continue                                               # a regular segment of that show, not a one-off
         lone.append(tk)
@@ -417,13 +426,13 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
     outliers, seen_show, seen_spot = [], collections.Counter(), set()
     for tk in lone:
         spot = (tk["show"], tk["audio"], tk["t"])
-        if spot in seen_spot or seen_show[tk["show"]] >= 6:
+        if spot in seen_spot or seen_show[tk["show"]] >= 12:
             continue
         seen_spot.add(spot); seen_show[tk["show"]] += 1
         o = {x: v for x, v in tk.items() if not x.startswith("_")}
         o["end"] = o["end"] or o["t"] + TAKE_LEN
         outliers.append(o)
-        if len(outliers) == 30:                                    # the page shows six at a time and can deal another set
+        if len(outliers) == 60:                                    # the page shows six at a time and can deal another set
             break
     used = set()
     for t in picked:

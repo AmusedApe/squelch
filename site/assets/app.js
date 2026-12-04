@@ -476,19 +476,24 @@
   }
 
   // ---------- only on one show ----------
-  var lone = D.outliers || [], cutAt = 0, CUTS = 6;
+  var lone = D.outliers || [], CUTS = 6;
   for (var li = lone.length - 1; li > 0; li--) {                 // a different order each visit
     var lj = Math.floor(Math.random() * (li + 1)), lt = lone[li]; lone[li] = lone[lj]; lone[lj] = lt;
   }
+  var cutQueue = [];
   function dealCuts() {
-    // six at a time, at most two from any one show, carrying on from where the last set stopped
-    var set = [], per = {}, tried = 0;
-    while (set.length < Math.min(CUTS, lone.length) && tried < lone.length) {
-      var o = lone[(cutAt + tried) % lone.length]; tried++;
-      if ((per[o.show] || 0) >= 2 || set.indexOf(o) >= 0) continue;
-      per[o.show] = (per[o.show] || 0) + 1; set.push(o);
+    // Six at a time, spread across the shows that have any, working through every cut before any repeats.
+    var nShows = {}; lone.forEach(function (o) { nShows[o.show] = 1; });
+    var cap = Math.max(2, Math.ceil(CUTS / Math.max(1, Object.keys(nShows).length)));
+    var want = Math.min(CUTS, lone.length), set = [], per = {};
+    for (var pass = 0; pass < 2 && set.length < want; pass++) {
+      if (!cutQueue.length || pass) cutQueue = cutQueue.concat(lone.filter(function (o) { return cutQueue.indexOf(o) < 0 && set.indexOf(o) < 0; }));
+      cutQueue = cutQueue.filter(function (o) {
+        if (set.length >= want || (per[o.show] || 0) >= cap) return true;       // stays in the queue for the next set
+        per[o.show] = (per[o.show] || 0) + 1; set.push(o); return false;
+      });
     }
-    cutAt = (cutAt + tried) % Math.max(1, lone.length);
+    $("cutcount").textContent = lone.length > CUTS ? "showing " + set.length + " of " + lone.length : "";
     $("only").innerHTML = set.map(function (o) {
       var s = byId[o.show] || { name: o.show };
       return '<li><button class="playbtn" type="button" data-k="' + lone.indexOf(o) + '" aria-label="Play this ' + esc(s.name) + ' segment">' + PLAY + '</button><div><b>' + esc(o.quote) + '</b>' +

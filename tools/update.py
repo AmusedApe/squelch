@@ -25,7 +25,7 @@ NS = {
 }
 UA = "SquelchGuide/1.0 (+https://squelch.guide)"
 EPISODES_PER_SHOW = 5
-CHAPTER_EPISODES = 2          # fetch chapter files for this many recent episodes
+CHAPTER_EPISODES = 4          # fetch chapter files for this many recent episodes
 TOPIC_WINDOW_DAYS = 14
 TRANSCRIPT_EPISODES = 2       # fetch transcripts for this many recent episodes
 WINDOW = 45                   # seconds of transcript grouped into one searchable block
