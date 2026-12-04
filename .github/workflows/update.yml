@@ -2,7 +2,7 @@ name: Update listings and publish
 
 on:
   schedule:
-    - cron: "7,37 * * * *"     # twice an hour
+    - cron: "7,37 * * * *"     # every half hour
   workflow_dispatch:            # lets you press "Run workflow" by hand
   push:
     branches: [main]
