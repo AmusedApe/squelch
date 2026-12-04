@@ -252,7 +252,7 @@
     Array.prototype.forEach.call(document.querySelectorAll("#tlist button"), function (b, j) { b.setAttribute("aria-pressed", j === i ? "true" : "false"); });
     var WHERE = { chapter: "from ", spoken: "comes up at ", notes: "in the show notes · plays from the start" };
     $("segs").innerHTML = '<a class="lab backtop" href="#tlist">‹ all topics</a><span class="lab">' + tp.count + ' shows on</span><h3>' + esc(tp.label) + '</h3>' +
-      (nTimed > 1 ? '<button class="btn y" type="button" id="playall">► play all ' + nTimed + ' takes</button><p class="lab hint">about two minutes each, back to back. press “stay here” to hear one out.</p>' : "") +
+      (nTimed > 1 ? '<button class="btn y" type="button" id="playall">► play all takes</button><p class="lab hint">about two minutes each, back to back. press “stay here” to hear one out.</p>' : "") +
       tp.segments.map(function (g, k) {
         var s = byId[g.show] || { name: g.show };
         return '<div class="seg"><button class="playbtn" type="button" data-k="' + k + '" aria-label="Play the ' + esc(s.name) + ' take">' + PLAY + '</button>' +
