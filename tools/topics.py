@@ -188,6 +188,7 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
     kinds = {}
     said_in = collections.defaultdict(set)      # key -> shows where it was said at all
     regular = collections.defaultdict(set)      # (show, key) -> episodes with a chapter by that name
+    spots = collections.defaultdict(set)        # (show, key) -> the chapters that name it
     spoken_shows = set()
 
     for show in corpus["shows"]:
@@ -216,6 +217,7 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
                 for k, (surf, kind) in candidates(c["title"], title=True).items():
                     surfaces[k][surf] += 1; kinds.setdefault(k, kind); said_in[k].add(show["id"])
                     regular[(show["id"], k)].add(ep["audio"])
+                    spots[(show["id"], k)].add((show["id"], ep["audio"], c["t"]))
                     if older[k]:
                         regular[(show["id"], k)].add("older notes")
                     end = chapters[n + 1]["t"] if n + 1 < len(chapters) else None
@@ -315,6 +317,10 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
     # "only here": a named subject one show gave a whole chapter to and nobody else mentioned
     taken = {(s["show"], s["audio"], s["t"]) for t in picked for s in t["segments"]}
     lone = []
+    routine = set()                              # chapters whose title carries a name the show uses every episode
+    for sk, eps in regular.items():
+        if len(eps) > 1:
+            routine |= spots[sk]
     for k, by_show in merged.items():
         if len(by_show) != 1 or len(said_in[k]) != 1 or kinds[k] != "phrase" or k in ignored:
             continue
@@ -323,7 +329,7 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
         tk = next(iter(by_show.values()))
         if tk["src"] != "chapter" or (tk["show"], tk["audio"], tk["t"]) in taken or tk["t"] < 60:
             continue
-        if len(regular[(tk["show"], k)]) > 1:
+        if (tk["show"], tk["audio"], tk["t"]) in routine:
             continue                                               # a regular segment of that show, not a one-off
         lone.append(tk)
     lone.sort(key=lambda t: t["date"], reverse=True)
