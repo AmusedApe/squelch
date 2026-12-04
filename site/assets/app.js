@@ -883,6 +883,23 @@
     }
   }
 
+  // ---------- the feed: explain it and offer the address, instead of opening a page of code ----------
+  (function () {
+    var base = (safeUrl(SITE.url) || location.href.split(/[?#]/)[0].replace(/[^/]*$/, "")).replace(/\/$/, "");
+    $("feedurl").value = base + "/crosstalk.xml";
+    $("feedbtn").addEventListener("click", function () {
+      var open = $("feedbox").hidden;
+      $("feedbox").hidden = !open; $("feedbtn").setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) track("feed-open");
+    });
+    $("feedurl").addEventListener("focus", function () { this.select(); });
+    $("feedcopy").addEventListener("click", function () {
+      var b = this, done = function (ok) { b.textContent = ok ? "copied" : "select and copy it"; if (!ok) $("feedurl").select(); setTimeout(function () { b.textContent = "copy address"; }, 2000); };
+      track("feed-copy");
+      try { navigator.clipboard.writeText($("feedurl").value).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+    });
+  })();
+
   // ---------- odds and ends ----------
   if (D.sample) $("samplenote").hidden = false;
   if (safeUrl(SITE.support_url)) { $("supportbtn").href = safeUrl(SITE.support_url); $("supportbtn").hidden = false; }

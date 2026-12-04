@@ -62,7 +62,11 @@
   <div class="wrap">
     <div class="head">
       <div><span class="num">01 / crosstalk</span><h2>Same story.<br>Different shows.</h2></div>
-      <p>The people, places and stories more than one show got into lately. Pick one and hear each show's take, starting where it comes up. <a class="feedlink" href="crosstalk.xml">Follow new topics as a feed ›</a></p>
+      <p>The people, places and stories more than one show got into lately. Pick one and hear each show's take, starting where it comes up. <button class="feedlink" type="button" id="feedbtn" aria-expanded="false" aria-controls="feedbox">Follow new topics as a feed ›</button></p>
+    </div>
+    <div class="feedbox" id="feedbox" hidden>
+      <p><b>Get new topics without visiting.</b> A feed reader app (Feedly, Inoreader, NetNewsWire and the like) checks this address for you and shows each new Crosstalk topic as it appears. Copy the address and paste it into the app's “add feed” box.</p>
+      <div class="feedrow"><input id="feedurl" type="text" readonly value="https://squelch.guide/crosstalk.xml" aria-label="Feed address"><button class="btn sm y" type="button" id="feedcopy">copy address</button></div>
     </div>
     <form class="search" id="searchform" role="search">
       <label class="lab" for="q">or search everything that was said</label>
