@@ -662,14 +662,15 @@
   function closeClipper() { $("clipper").hidden = true; clip = null; $("pclip").setAttribute("aria-pressed", "false"); }
   function drawClipper(msg) {
     var row = function (k, name) {
-      return '<div class="cl"><span class="lab">' + name + '</span><button class="btn sm" type="button" data-c="' + k + '-">−5s</button><b>' + clock(clip[k]) + '</b>' +
-        '<button class="btn sm" type="button" data-c="' + k + '+">+5s</button><button class="btn sm" type="button" data-c="' + k + '=" aria-label="Set to where it is playing now">now</button></div>';
+      var nb = function (d, lab) { return '<button class="btn sm nb" type="button" data-c="' + k + d + '" aria-label="Move the ' + (k === "a" ? "start " : "end ") + lab + ' seconds">' + lab + '</button>'; };
+      return '<div class="cl">' + nb("-5", "−5") + nb("-1", "−1") + '<b><small>' + name + '</small>' + clock(clip[k]) + '</b>' + nb("+1", "+1") + nb("+5", "+5") +
+        '<button class="btn sm nb" type="button" data-c="' + k + '=" aria-label="Set to where it is playing now">now</button></div>';
     };
     $("clipper").innerHTML = '<div class="cl clhead"><span class="lab">clip from ' + esc((byId[clip.s] || {}).name || "") + ' · ' + clock(clip.b - clip.a) + ' long</span>' +
       '<button class="pclose" type="button" data-c="x" aria-label="Close the clip tool">✕</button></div>' + row("a", "starts") + row("b", "ends") +
       '<div class="cl"><button class="btn sm" type="button" data-c="p">► preview</button><button class="btn sm y" type="button" data-c="l">copy link</button>' +
       '<button class="btn sm" type="button" data-c="s">save</button></div>' +
-      '<p class="lab" id="clmsg" aria-live="polite">' + esc(msg || "plays from the show's own file, so the show gets the listen. five minutes at most.") + '</p>';
+      '<p class="lab" id="clmsg" aria-live="polite">' + esc(msg || "plays from the show's own file, so the show gets the listen. five minutes at most. each nudge plays the edge you moved.") + '</p>';
   }
   function openClipper() {
     if (!nowMeta || !nowMeta.show) return;
@@ -684,18 +685,19 @@
     if (!b || !clip) return;
     var c = b.getAttribute("data-c"), side = c.charAt(0), nowT = Math.floor(aud.currentTime || 0), msg = "";
     if (c === "x") return closeClipper();
-    if (c === "a-" || c === "b-") clip[side] -= 5;
-    if (c === "a+" || c === "b+") clip[side] += 5;
+    var step = /^[ab][+-]\d$/.test(c) ? +c.slice(1) : 0;
+    if (step) clip[side] += step;
     if (c === "a=" || c === "b=") clip[side] = nowT;
     clip.a = Math.max(0, clip.a);
     if (clip.b < clip.a + 3) { if (side === "a") clip.b = clip.a + 30; else clip.b = clip.a + 3; }
     if (clip.b - clip.a > MAXCLIP) { if (side === "a") clip.a = clip.b - MAXCLIP; else clip.b = clip.a + MAXCLIP; msg = "clips top out at five minutes."; }
-    if (c === "p") {
+    if (c === "p" || step) {             // preview the whole clip, or let the edge just moved be heard
       setLocked(false);
       setTour({ kind: "clip", end: clip.b, next: function () { aud.pause(); setTour(null); } });
       $("pstay").textContent = "keep listening";
-      try { aud.currentTime = clip.a; } catch (e) {}
+      try { aud.currentTime = (step && side === "b") ? Math.max(clip.a, clip.b - 3) : clip.a; } catch (e) {}
       var pr = aud.play(); if (pr && pr.catch) pr.catch(function () {});
+      if (step) msg = side === "a" ? "playing from the new start." : "playing the last three seconds before the new end.";
     }
     if (c === "s") {
       clips.unshift({ s: clip.s, u: clip.u, ep: clip.ep, a: clip.a, b: clip.b, made: Date.now() });

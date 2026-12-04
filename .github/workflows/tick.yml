@@ -1,0 +1,33 @@
+name: Keep the site refreshing
+
+# GitHub's own timer (the "schedule" in update.yml) has not been starting runs.
+# This job asks for a refresh every half hour by itself, then starts its own successor.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "11 */6 * * *"     # restarts the chain if it ever breaks (once GitHub's timers work)
+
+permissions:
+  actions: write
+
+concurrency:
+  group: tick
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Ask for a refresh every half hour
+        run: |
+          for i in $(seq 1 11); do
+            sleep 1740
+            gh workflow run update.yml -R "$REPO" --ref main || true
+          done
+      - name: Hand over to the next one
+        if: always() && !cancelled()
+        run: gh workflow run tick.yml -R "$REPO" --ref main
