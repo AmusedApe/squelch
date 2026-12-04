@@ -77,6 +77,8 @@ VAGUE = set("""
 alabama alaska arizona arkansas colorado connecticut delaware hawaii illinois indiana iowa kansas kentucky louisiana
 maine maryland massachusetts michigan minnesota mississippi missouri montana nebraska nevada jersey oklahoma oregon
 pennsylvania tennessee utah vermont virginia wisconsin wyoming
+taiwan ukraine israel iran korea venezuela brazil australia italy spain poland turkey egypt syria christian christians
+fuck fucking fucked shit bullshit damn goddamn hell crap ass la nyc dc uk usa switch
 chinese british japanese russian german french mexican canadian european african asian indian israeli iranian
 china britain japan russia germany france mexico canada europe africa asia india england london paris
 york oxford florida texas california carolina georgia ohio idaho boise washington chicago boston dallas vegas
@@ -195,6 +197,24 @@ def spoken_start(text, surface, t0, dur, width=150):
     return max(0, int(t) - 3), quote.strip()
 
 
+def passed_events(now):
+    """Calendar days that stop being news once they are over: their topic keys, if the day was more than 3 days ago
+    (and less than 60, so next year's run-up is not blocked)."""
+    import datetime as dt
+    y = now.year
+    def nth(month, weekday, n):                         # the n-th given weekday of a month
+        d = dt.date(y, month, 1)
+        d += dt.timedelta(days=(weekday - d.weekday()) % 7)
+        return d + dt.timedelta(weeks=n - 1)
+    tg = nth(11, 3, 4)
+    days = {"thanksgiving": tg, "black friday": tg + dt.timedelta(days=1), "cyber monday": tg + dt.timedelta(days=4),
+            "macy day parade": tg, "macy parade": tg, "thanksgiving day parade": tg, "halloween": dt.date(y, 10, 31),
+            "christmas": dt.date(y, 12, 25), "christmas eve": dt.date(y, 12, 24), "new year eve": dt.date(y, 12, 31),
+            "valentine day": dt.date(y, 2, 14), "super bowl": nth(2, 6, 2), "fourth of july": dt.date(y, 7, 4),
+            "independence day": dt.date(y, 7, 4), "labor day": nth(9, 0, 1), "election day": nth(11, 0, 1) + dt.timedelta(days=1)}
+    return {k for k, d in days.items() if 3 < (now.date() - d).days < 60}
+
+
 def slugify(label):
     return re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")[:48] or "topic"
 
@@ -286,6 +306,8 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
                     offer(k, dict(base, t=0, end=None, timed=False, src="notes", quote=snippet(sent, surf)), 1)
 
     n_shows = max(1, len({s["id"] for s in corpus["shows"] if s.get("episodes")}))
+    over = {canon(x) for x in passed_events(now)}
+    show_names = {canon(s.get("name") or "") for s in corpus["shows"]} | {canon(s["id"].replace("-", " ")) for s in corpus["shows"]}
     merged = collections.defaultdict(dict)       # fold aliases together, keeping each show's best take
     for k, by_show in takes.items():
         tgt = alias.get(k, k)
@@ -299,6 +321,12 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
     for k, by_show in merged.items():
         if len(by_show) < 2 or k in ignored or (k in VAGUE):
             continue
+        if len(by_show) < 3 and len(k.split()) < 2:
+            continue                                               # one word and only two shows: too thin to call a story
+        if k in over or " ".join(w for w in k.split() if w not in ("s", "day")) in over:
+            continue                                               # a holiday or sale day that has come and gone
+        if k in show_names:
+            continue                                               # a show being named is not a topic
         kind = kinds[k]
         timed = [t for t in by_show.values() if t["timed"]]
         if not timed:
@@ -323,7 +351,7 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
             began = (now - dt.datetime.fromisoformat(min(t["date"] for t in by_show.values()))).total_seconds() / 86400
         except Exception:                                          # they have been chewing on for two weeks
             began = window_days
-        score *= 0.4 + 0.6 * 0.5 ** (max(0.0, began) / STORY_HALF_LIFE)
+        score *= 0.6 + 0.4 * 0.5 ** (max(0.0, began) / STORY_HALF_LIFE)
         segs = sorted(by_show.values(), key=lambda t: t["date"], reverse=True)          # newest take first...
         segs.sort(key=lambda t: not t["timed"])                                         # ...among those that can be played from the moment
         label = names.get(k) or (surfaces[k].most_common(1)[0][0] if surfaces[k] else k)
