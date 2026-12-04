@@ -8,7 +8,7 @@ on:
     branches: [main]
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -26,15 +26,15 @@ jobs:
           python-version: "3.12"
       - name: Read every show's feed
         run: python tools/update.py
-      - name: Keep the run's working data for tuning
-        uses: actions/upload-artifact@v4
-        with:
-          name: squelch-data
-          retention-days: 3
-          path: |
-            site/data/feed-data.json
-            site/data/report.json
-            tools/cache/corpus.json
+      - name: Show what Crosstalk found
+        run: python tools/topics.py tools/cache/corpus.json | head -80
+      - name: Keep the run's working data on the run-data branch
+        run: |
+          mkdir -p /tmp/run-data && cp site/data/feed-data.json site/data/report.json tools/cache/corpus.json /tmp/run-data/
+          cd /tmp/run-data && git init -q -b run-data
+          git -c user.name="squelch-updater" -c user.email="noreply@github.com" add -A
+          git -c user.name="squelch-updater" -c user.email="noreply@github.com" commit -q -m "Working data from the latest update run"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" run-data
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
