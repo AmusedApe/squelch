@@ -174,7 +174,7 @@
     nowMeta = meta;
     setCur(meta.btn || pendingBtn);
     syncCur(true);
-    $("pclip").hidden = !(TEST && meta.show && !meta.live);
+    $("pclip").hidden = !(meta.show && !meta.live);
     if (!$("clipper").hidden && (!clip || clip.u !== meta.audio)) closeClipper();
     var inline = window.SQUELCH_INLINE && window.SQUELCH_INLINE[url.split("?")[0]];   // single-file build carries its own audio
     aud.src = inline || (url + (meta.t ? "#t=" + Math.floor(meta.t) : ""));
