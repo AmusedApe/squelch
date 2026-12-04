@@ -24,6 +24,8 @@ jobs:
     steps:
       - name: Ask for a refresh every half hour
         run: |
+          # once per cycle (about every five hours), also look for new episodes that need a transcript
+          gh workflow run transcribe.yml -R "$REPO" --ref main || true
           for i in $(seq 1 11); do
             sleep 1740
             gh workflow run update.yml -R "$REPO" --ref main || true
