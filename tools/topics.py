@@ -169,6 +169,25 @@ def snippet(text, surface, width=170):
     return cut.rsplit(" ", 1)[0].strip() + "…"
 
 
+def spoken_start(text, surface, t0, dur, width=150):
+    """Where in a block of transcript a name comes up: (seconds to start playing from, the words spoken from there).
+    Backs up to the start of the sentence, so what is shown is what is heard first."""
+    m = re.search(re.escape(surface), text, flags=re.I)
+    pos = m.start() if m else 0
+    a = max(text.rfind(". ", 0, pos), text.rfind("? ", 0, pos), text.rfind("! ", 0, pos))
+    if a >= 0 and pos - a <= 200:
+        a += 2
+    else:                                               # no sentence break nearby: back up a few words
+        a = max(0, pos - 90)
+        if a:
+            a = text.find(" ", a) + 1
+    quote = text[a:a + width]
+    if len(text) > a + width:
+        quote = quote.rsplit(" ", 1)[0].strip() + "…"
+    t = t0 + dur * a / max(1, len(text))                # the block's words are spread evenly over its length
+    return max(0, int(t) - 3), quote.strip()
+
+
 def slugify(label):
     return re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")[:48] or "topic"
 
@@ -229,10 +248,11 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
             if wins:
                 spoken_shows.add(show["id"])
             hits = collections.defaultdict(list)
-            for w in wins:
+            for wi, w in enumerate(wins):
+                dur = min(90, max(10, wins[wi + 1]["t"] - w["t"])) if wi + 1 < len(wins) else 45
                 for k, (surf, kind) in candidates(w["text"]).items():
                     n = len(re.findall(r"(?<![A-Za-z])" + re.escape(surf) + r"(?![A-Za-z])", w["text"], flags=re.I)) or 1
-                    hits[k].append((w["t"], n, surf, w["text"]))
+                    hits[k].append((w["t"], n, surf, (w["text"], dur)))
                     surfaces[k][surf] += n; kinds.setdefault(k, kind)
             for k, lst in hits.items():
                 said_in[k].add(show["id"])
@@ -243,8 +263,9 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
                     if best is None or tot > best[0]:
                         best = (tot, i)
                 if best and best[0] >= need:
-                    t0, _, surf, txt = lst[best[1]]
-                    offer(k, dict(base, t=max(0, t0 - 4), end=None, timed=True, src="spoken", quote=snippet(txt, surf)), 2)
+                    t0, _, surf, (txt, dur) = lst[best[1]]
+                    at, said = spoken_start(txt, surf, t0, dur)
+                    offer(k, dict(base, t=at, end=None, timed=True, src="spoken", quote=said), 2)
 
             for k, (surf, kind) in candidates(ep["title"], title=True).items():   # the episode title itself
                 if older[k] < 2 and kind != "word":

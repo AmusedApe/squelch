@@ -61,6 +61,13 @@
     if (days < 14) return Math.floor(days) + " days ago";
     return Math.floor(days / 7) + " weeks ago";
   }
+  function shortDate(iso) {          // "28 nov", with the year only when it isn't this one
+    var d = new Date(iso);
+    if (!iso || isNaN(d)) return "";
+    var out = d.getDate() + " " + ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"][d.getMonth()];
+    return d.getFullYear() === new Date().getFullYear() ? out : out + " " + d.getFullYear();
+  }
+  function dot(iso) { var x = shortDate(iso); return x ? " · " + x : ""; }
   function initials(name) {
     return name.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join("").toUpperCase();
   }
@@ -304,7 +311,7 @@
     $("needle").style.left = (6 + n * (88 / Math.max(1, pool.length - 1))) + "%";
     $("freq").textContent = "ch " + ("0" + (n + 1)).slice(-2) + " / " + ("0" + pool.length).slice(-2);
     $("dshow").textContent = s.name;
-    $("dep").textContent = ep.title;
+    $("dep").textContent = ep.title + dot(ep.date);
     $("dch").textContent = where;
     var L = [];
     if (safeUrl(s.website)) L.push('<a href="' + esc(safeUrl(s.website)) + '">show website</a>');
@@ -350,7 +357,7 @@
     var WHERE = { chapter: "from ", spoken: "comes up at ", notes: "in the show notes · plays from the start" };
     return '<div class="seg' + (small ? " small" : "") + '"><button class="playbtn" type="button" data-k="' + k + '" aria-label="Play the ' + esc(s.name) + ' take">' + PLAY + '</button>' +
       '<div><b><a href="#show-' + esc(g.show) + '">' + esc(s.name) + '</a></b>' + (g.quote ? '<q>' + esc(g.quote) + '</q>' : "") +
-      '<small>' + esc(WHERE[g.src] + (g.timed ? clock(g.t) : "")) + ' · ' + esc(g.episode) + '</small></div></div>';
+      '<small>' + esc(WHERE[g.src] + (g.timed ? clock(g.t) : "")) + ' · ' + esc(g.episode) + dot(g.date) + '</small></div></div>';
   }
   function showTopic(i, quiet) {
     var tp = topics[i];
@@ -411,7 +418,7 @@
     $("onlywrap").hidden = false;
     $("only").innerHTML = lone.map(function (o, k) {
       var s = byId[o.show] || { name: o.show };
-      return '<li><button class="playbtn sm" type="button" data-k="' + k + '" aria-label="Play this ' + esc(s.name) + ' segment">' + PLAY + '</button><div><b>' + esc(o.quote) + '</b><small>' + esc(s.name) + ' · from ' + clock(o.t) + '</small></div></li>';
+      return '<li><button class="playbtn sm" type="button" data-k="' + k + '" aria-label="Play this ' + esc(s.name) + ' segment">' + PLAY + '</button><div><b>' + esc(o.quote) + '</b><small>' + esc(s.name) + ' · from ' + clock(o.t) + dot(o.date) + '</small></div></li>';
     }).join("");
     Array.prototype.forEach.call(document.querySelectorAll("#only .playbtn"), function (b) {
       b.addEventListener("click", function () {
@@ -453,7 +460,7 @@
         var s = D.shows[r[0]], ep = s.episodes[r[1]] || {}, txt = r[3], at = txt.toLowerCase().indexOf(words[0]);
         var cut = txt.length > 190 ? (at > 80 ? "…" : "") + txt.slice(Math.max(0, at - 80), Math.max(0, at - 80) + 190) + "…" : txt;
         return '<div class="seg"><button class="playbtn" type="button" data-k="' + k + '" aria-label="Play from here">' + PLAY + '</button><div><b>' + esc(s.name) + '</b><q>' + esc(cut) + '</q><small>' +
-          (r[4] === 2 ? "in the show notes · plays from the start" : (r[4] ? "segment from " : "said at ") + clock(r[2])) + ' · ' + esc(ep.title || "") + '</small></div></div>';
+          (r[4] === 2 ? "in the show notes · plays from the start" : (r[4] ? "segment from " : "said at ") + clock(r[2])) + ' · ' + esc(ep.title || "") + dot(ep.date) + '</small></div></div>';
       }).join("") : '<p class="lab">nothing found.</p>') +
       '<p class="lab hint">' + D.shows.filter(function (x) { return x.has && x.has.transcript; }).length + ' of ' + D.shows.length +
       ' shows publish a transcript, so every word they said is searched. the rest are searched by episode title, segments and show notes.</p>';
