@@ -297,3 +297,19 @@ i.tag.now{font-weight:700}
 .cl .nb{min-width:44px;padding:0 8px;justify-content:center}
 .cl b{display:flex;flex-direction:column;align-items:center;line-height:1.15}
 .cl b small{font-size:10px;font-weight:400;color:var(--g);letter-spacing:.08em}
+/* a shared clip, opened over the page */
+.lb{position:fixed;inset:0;z-index:30;background:rgba(10,10,10,.9);display:grid;place-items:center;padding:16px;overflow:auto;overscroll-behavior:contain}
+.lbcard{position:relative;width:min(420px,100%);background:var(--k2);border:1px solid var(--line);border-top:3px solid var(--y);padding:20px;display:grid;gap:10px}
+.lbart{display:grid;place-items:center;background:var(--k);margin:-20px -20px 6px;padding:20px 20px 16px}
+.lbart .art{width:min(100%,28vh,280px);height:auto;aspect-ratio:1;object-fit:cover;font-size:56px;display:grid;place-items:center}
+.lbx{position:absolute;right:8px;top:8px;background:var(--k);z-index:1}
+.lbk{color:var(--y)}
+.lbcard h2{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.lbep{font-family:var(--mono);font-size:12px;color:var(--g);overflow-wrap:anywhere}
+.lbbar{height:6px;background:var(--line);margin-top:6px}.lbbar i{display:block;height:100%;width:0;background:var(--y)}
+.lbtime{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--g)}
+.lbcard .btn{justify-content:center;width:100%}
+.lbcard .btn.y{min-height:56px;font-size:15px}
+.lbfoot{margin-top:4px}.lbfoot .linkbtn{padding-left:4px}
+body.lb-open{overflow:hidden}
+body.lb-open .player{display:none}

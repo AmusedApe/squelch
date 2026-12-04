@@ -601,7 +601,7 @@
     if (im && im.tagName === "IMG" && im.classList.contains("art")) {
       var d = document.createElement("div");
       d.className = "art"; d.setAttribute("aria-hidden", "true");
-      var card = im.closest(".card, .shead"), h = card && card.querySelector("h3, h2");
+      var card = im.closest(".card, .shead, .lbcard"), h = card && card.querySelector("h3, h2");
       d.textContent = h ? initials(h.textContent) : "";
       im.replaceWith(d);
     }
@@ -619,7 +619,7 @@
     var b = ev.target.closest ? ev.target.closest("[data-b]") : null;
     if (!b) return;
     if (b.getAttribute("data-b") === "x") { band.hidden = true; bandClip = null; fitBand(); }
-    else if (bandClip) { track("clip-play", bandClip.s); playClip(bandClip); }
+
   });
 
   // ---------- clips: a stretch of an episode, shared as a link ----------
@@ -649,23 +649,78 @@
       var hosts = eps.map(function (e) { return hostOf(e.audio || ""); });
       if (!/^https:\/\//i.test(u) || !hostOf(u) || hosts.indexOf(hostOf(u)) < 0) return null;
     }
-    return { s: s.id, a: a, b: b, u: u, ep: ep ? ep.title : "an earlier episode" };
+    return { s: s.id, a: a, b: b, u: u, ep: ep ? ep.title : "an earlier episode", date: ep ? ep.date : "", image: ep ? ep.image : "" };
   }
   function playClip(c, btn) {
     var s = byId[c.s] || { name: c.s };
     setLocked(false);
-    setTour({ kind: "clip", end: c.b, next: function () { aud.pause(); setTour(null); $("psub").textContent = "end of clip · press play to keep listening"; } });
+    setTour({ kind: "clip", end: c.b, next: function () {
+      aud.pause(); setTour(null); $("psub").textContent = "end of clip · press play to keep listening";
+      if (lbClip === c) { lbState = "ended"; syncLb(); }
+    } });
     $("pstay").textContent = "keep listening";
     play({ audio: c.u, t: c.a, title: s.name, sub: "clip · " + clock(c.b - c.a) + " · " + c.ep, image: s.image, show: c.s, ep: c.ep, btn: btn });
   }
+  // A shared clip opens in its own card over the page, with the show's artwork.
+  var lb = $("lb"), lbClip = null, lbState = "idle";
+  function syncLb() {
+    if (!lbClip || lb.hidden) return;
+    var c = lbClip, len = c.b - c.a, at = lbState === "idle" ? 0 : lbState === "ended" ? len : Math.min(len, Math.max(0, aud.currentTime - c.a));
+    $("lbfill").style.width = (100 * at / len) + "%";
+    $("lbnow").textContent = clock(at);
+    $("lbplay").textContent = lbState === "idle" ? "► play clip" : lbState === "ended" ? "↻ play it again" : aud.paused ? "► carry on" : "❚❚ pause";
+    $("lbkeep").textContent = lbState === "ended" ? "keep listening from here ›" : "hear the whole episode from here ›";
+  }
+  function closeLb() {
+    if (lb.hidden) return;
+    lb.hidden = true; lbClip = null; document.body.classList.remove("lb-open");
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+  }
   function openClipLink(str) {
     var c = readClip(str), s = c && byId[c.s];
-    bandClip = c;
-    if (!c) showBand('<span class="blab">clip</span><b>This clip can no longer be played.</b><span class="bsub">its episode has left the show\'s feed</span>');
-    else showBand('<span class="blab">clip · ' + clock(c.b - c.a) + '</span><b>' + esc(s.name) + '</b><span class="bsub">' + esc(c.ep) + ' · from ' + clock(c.a) + '</span>' +
-      '<button class="btn sm" type="button" data-b="play">► play clip</button>');
-    window.scrollTo(0, 0);
+    lbClip = c; lbState = "idle";
+    if (!c) {
+      lb.innerHTML = '<div class="lbcard" role="dialog" aria-modal="true" aria-label="Clip"><span class="lab lbk">clip</span><h2>This clip can no longer be played.</h2>' +
+        '<p class="lbep">Its episode has left the show\'s feed.</p><button class="btn y" type="button" data-l="x" id="lbplay">look around squelch ›</button></div>';
+    } else {
+      var img = safeUrl(c.image) || safeUrl(s.image);
+      lb.innerHTML = '<div class="lbcard" role="dialog" aria-modal="true" aria-labelledby="lbshow">' +
+        '<button class="pclose lbx" type="button" data-l="x" aria-label="Close">✕</button>' +
+        '<div class="lbart">' + (img ? '<img class="art" alt="" src="' + esc(img) + '">' : '<div class="art" aria-hidden="true">' + esc(initials(s.name)) + '</div>') + '</div>' +
+        '<span class="lab lbk">clip · ' + clock(c.b - c.a) + '</span><h2 id="lbshow">' + esc(s.name) + '</h2>' +
+        '<p class="lbep">' + esc(c.ep) + dot(c.date) + ' · from ' + clock(c.a) + '</p>' +
+        '<div class="lbbar" aria-hidden="true"><i id="lbfill"></i></div><div class="lbtime"><span id="lbnow">0:00</span><span>' + clock(c.b - c.a) + '</span></div>' +
+        '<button class="btn y" type="button" data-l="play" id="lbplay">► play clip</button>' +
+        '<button class="btn sm" type="button" data-l="keep" id="lbkeep">hear the whole episode from here ›</button>' +
+        '<button class="btn sm" type="button" data-l="show">more from ' + esc(s.name) + ' ›</button>' +
+        '<p class="lab lbfoot">shared from squelch: same story, different shows. <button class="linkbtn" type="button" data-l="x">look around ›</button></p></div>';
+    }
+    lb.hidden = false; document.body.classList.add("lb-open");
+    syncLb();
+    try { $("lbplay").focus(); } catch (e) {}
   }
+  lb.addEventListener("click", function (ev) {
+    if (ev.target === lb) return closeLb();                       // the dark area around the card
+    var b = ev.target.closest ? ev.target.closest("[data-l]") : null, c = lbClip;
+    if (!b) return;
+    var what = b.getAttribute("data-l");
+    if (what === "x" || !c) return closeLb();
+    if (what === "play") {
+      if (lbState === "playing") { if (aud.paused) { var pr = aud.play(); if (pr && pr.catch) pr.catch(function () {}); } else aud.pause(); }
+      else { track("clip-play", c.s); lbState = "playing"; playClip(c); }
+      return syncLb();
+    }
+    if (what === "keep") {                                          // carry on with the episode in the normal player
+      var s = byId[c.s] || { name: c.s };
+      track("clip-keep", c.s);
+      if (lbState === "idle") { setTour(null); play({ audio: c.u, t: c.a, title: s.name, sub: c.ep, image: c.image || s.image, show: c.s, ep: c.ep }); }
+      else { setTour(null); var p2 = aud.play(); if (p2 && p2.catch) p2.catch(function () {}); $("psub").textContent = c.ep; }
+      return closeLb();
+    }
+    if (what === "show") { closeLb(); track("show", c.s); openSheet(c.s); }
+  });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") closeLb(); });
+  ["timeupdate", "playing", "pause"].forEach(function (n) { aud.addEventListener(n, syncLb); });
   function closeClipper() { $("clipper").hidden = true; clip = null; $("pclip").setAttribute("aria-pressed", "false"); }
   function drawClipper(msg) {
     var row = function (k, name) {
