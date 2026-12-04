@@ -26,6 +26,15 @@ jobs:
           python-version: "3.12"
       - name: Read every show's feed
         run: python tools/update.py
+      - name: Keep the run's working data for tuning
+        uses: actions/upload-artifact@v4
+        with:
+          name: squelch-data
+          retention-days: 3
+          path: |
+            site/data/feed-data.json
+            site/data/report.json
+            tools/cache/corpus.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
