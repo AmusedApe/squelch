@@ -357,3 +357,5 @@ button.feedlink{background:none;border:0;padding:0;font:inherit;color:var(--y);t
 a.linkbtn{display:inline-flex;align-items:center}
 .tlist button .c{text-align:right}
 .tlist button .c small{display:block;font-size:11px;margin-top:2px}
+.next li{align-items:center}
+.next li.now time{align-self:center;white-space:nowrap;padding:3px 8px;line-height:1.3;letter-spacing:.08em}

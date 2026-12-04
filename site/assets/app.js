@@ -287,10 +287,9 @@
   var upcoming = events.filter(function (e) { return e.start > now; }).slice(0, liveNow ? 3 : 4), rows = "";
   if (liveNow) {
     // Send listeners to where the show streams: the stream's own page, or the show's site. Squelch doesn't carry the stream.
-    var sure = liveNow.kind === "feedlive";
     var lhost = liveNow.item && /voidzero/i.test(liveNow.item.stream || "") ? safeUrl(SITE.stream_page) : "";
     var lto = safeUrl(liveNow.show.live_page) || lhost || safeUrl(liveNow.show.website) || safeUrl(SITE.stream_page);
-    rows += '<li class="now"><time>' + (sure ? "on now" : "due now") + '</time><span>' + esc(liveNow.show.name) +
+    rows += '<li class="now"><time>now</time><span>' + esc(liveNow.show.name) +
       (lto ? ' <a class="linkbtn" href="' + esc(lto) + '" target="_blank" rel="noopener">listen live ›</a>' : "") + '</span></li>';
   }
   rows += upcoming.map(function (e) {
@@ -316,7 +315,7 @@
         var note = e.kind === "live" ? e.label : (e.slotLabel || "");        // a feed's own title is usually the show name again
         html += '<div class="slot' + (on ? " on" : "") + '"><time datetime="' + new Date(e.start).toISOString() + '">' + hhmm(new Date(e.start)) + '</time>' +
           '<a href="#show-' + esc(e.show.id) + '">' + esc(e.show.name) + (note ? '<small>' + esc(note) + '</small>' : "") + '</a>' +
-          (on ? '<span class="tag now">' + (e.kind === "feedlive" ? "on now" : "due now") + '</span>' : "") + '</div>';
+          (on ? '<span class="tag now">' + "now" + '</span>' : "") + '</div>';
       });
       html += '</div></div>';
     }
