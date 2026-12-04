@@ -287,8 +287,10 @@
   var upcoming = events.filter(function (e) { return e.start > now; }).slice(0, liveNow ? 3 : 4), rows = "";
   if (liveNow) {
     // Send listeners to where the show streams: the stream's own page, or the show's site. Squelch doesn't carry the stream.
-    var lhost = liveNow.item && /voidzero/i.test(liveNow.item.stream || "") ? safeUrl(SITE.stream_page) : "";
-    var lto = safeUrl(liveNow.show.live_page) || lhost || safeUrl(liveNow.show.website) || safeUrl(SITE.stream_page);
+    // Where to hear it: the show's own live page if we know one; its own site if its feed names a stream of its own;
+    // otherwise the Voidzero stream page, where most of these shows go out.
+    var own = liveNow.item && liveNow.item.stream && !/voidzero/i.test(liveNow.item.stream);
+    var lto = safeUrl(liveNow.show.live_page) || (own ? safeUrl(liveNow.show.website) : "") || safeUrl(SITE.stream_page) || safeUrl(liveNow.show.website);
     rows += '<li class="now"><time>now</time><span>' + esc(liveNow.show.name) +
       (lto ? ' <a class="linkbtn" href="' + esc(lto) + '" target="_blank" rel="noopener">listen live ›</a>' : "") + '</span></li>';
   }
