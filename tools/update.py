@@ -445,18 +445,62 @@ def update_archive(path, topics):
         cur = {"week": wk, "from": monday, "topics": []}
         weeks.append(cur)
     seen = {t["label"]: t for t in cur["topics"]}
+    weeks.sort(key=lambda x: x["week"])
+    at = weeks.index(cur)
+    before = {t["label"]: t for t in weeks[at - 1]["topics"]} if at > 0 else {}
+    for t in cur["topics"]:                              # records from before first-seen times were kept
+        t.setdefault("first", cur["from"] + "T00:00:00+00:00")
     for t in topics:
         old = seen.get(t["label"])
         if old:
             old["count"] = max(old["count"], t["count"])
-        else:
-            cur["topics"].append({"label": t["label"], "count": t["count"]})
+        else:                                            # a story carried over from last week keeps its first-seen time
+            first = before.get(t["label"], {}).get("first") or NOW.isoformat()
+            cur["topics"].append({"label": t["label"], "count": t["count"], "first": first})
+    for t in topics:                                     # when it first showed up, and for how many weeks running
+        t["first"] = next(x["first"] for x in cur["topics"] if x["label"] == t["label"])
+        run = 0
+        for w in reversed(weeks[:at + 1]):
+            if not any(x["label"] == t["label"] for x in w["topics"]):
+                break
+            run += 1
+        t["weeks"] = run
     cur["topics"].sort(key=lambda t: -t["count"])
     cur["topics"] = cur["topics"][:20]
     weeks = sorted(weeks, key=lambda x: x["week"])[-26:]
     with open(path, "w", encoding="utf-8") as f:
         json.dump(weeks, f, ensure_ascii=False)
     return weeks
+
+
+# ---------- crosstalk as a feed ----------
+def build_feed(site, topics, shows):
+    """An RSS feed with one entry per Crosstalk topic, dated from when the topic first appeared."""
+    from email.utils import format_datetime
+    names = {s["id"]: s["name"] for s in shows}
+    base = (site.get("url") or "").rstrip("/")
+    x = lambda v: html.escape(str(v), quote=False)
+    items = []
+    for t in sorted(topics, key=lambda t: t.get("first", ""), reverse=True):
+        who = []
+        for g in t["segments"]:
+            n = names.get(g["show"], g["show"])
+            if n not in who:
+                who.append(n)
+        lines = ["%d shows got into this: %s." % (len(who), ", ".join(who))]
+        for g in t["segments"]:
+            if g.get("quote"):
+                lines.append("%s: \u201c%s\u201d" % (names.get(g["show"], g["show"]), g["quote"]))
+        first = parse_iso(t.get("first", "")) or NOW
+        link = "%s/t/%s/" % (base, t["slug"])
+        items.append("<item><title>%s: same story, %d shows</title><link>%s</link><guid isPermaLink=\"false\">%s#%s</guid>"
+                     "<pubDate>%s</pubDate><description>%s</description></item>" % (
+                         x(t["label"]), len(who), x(link), x(link), x(t.get("first", "")[:10]),
+                         format_datetime(first), x("<p>" + "</p><p>".join(html.escape(l) for l in lines) + "</p>")))
+    return ("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\"><channel><title>Squelch Crosstalk</title>"
+            "<link>%s/</link><description>Same story, different shows: the topics more than one independent show got into.</description>"
+            "<language>en</language><lastBuildDate>%s</lastBuildDate>\n%s\n</channel></rss>\n" % (
+                x(base), format_datetime(NOW), "\n".join(items)))
 
 
 # ---------- calendar ----------
@@ -606,6 +650,8 @@ def main():
         f.write("window.SQUELCH_DATA=" + blob.replace("</", "<\\/") + ";\n")
     with open(os.path.join(a.out, "data", "report.json"), "w", encoding="utf-8") as f:
         json.dump({"generated": NOW.isoformat(), "shows": report}, f, indent=1, ensure_ascii=False)
+    with open(os.path.join(a.out, "crosstalk.xml"), "w", encoding="utf-8") as f:
+        f.write(build_feed(site, topic_list, out_shows))
     with open(os.path.join(a.out, "squelch.ics"), "w", encoding="utf-8", newline="") as f:
         f.write(build_ics(out_shows, site))
     good = sum(1 for r in report if r["ok"])
