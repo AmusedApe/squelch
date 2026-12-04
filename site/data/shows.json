@@ -170,7 +170,6 @@
   {
    "id": "homegrown-hits",
    "name": "Homegrown Hits",
-   "verify": true,
    "schedule": [
     {
      "day": "thu",
@@ -179,7 +178,9 @@
      "hours": 2
     }
    ],
-   "transcribe": false
+   "transcribe": false,
+   "feed": "https://feed.homegrownhits.xyz/feed.xml",
+   "website": "https://homegrownhits.xyz"
   },
   {
    "id": "unrelenting",
