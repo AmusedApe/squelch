@@ -1,0 +1,54 @@
+name: Make transcripts for shows without one
+
+on:
+  schedule:
+    - cron: "23 */4 * * *"      # every four hours; does nothing when no episode is waiting
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Show ids to do, comma-separated (blank = all)"
+        default: ""
+      max_episodes:
+        description: "Most episodes to do in this run"
+        default: "20"
+      model:
+        description: "Speech model (base.en is faster, small.en is better with names)"
+        default: "small.en"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: transcribe
+  cancel-in-progress: false
+
+jobs:
+  transcribe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/transcribe-requirements.txt
+      - run: pip install -q -r tools/transcribe-requirements.txt
+      - name: Fetch transcripts made so far
+        run: |
+          git clone -q --depth 1 --branch transcripts "$REMOTE" transcripts || {
+            mkdir -p transcripts && cd transcripts && git init -q -b transcripts && git remote add origin "$REMOTE"
+          }
+      - name: Transcribe
+        run: |
+          python tools/transcribe.py --out transcripts \
+            --only "${{ inputs.only }}" --max-episodes "${{ inputs.max_episodes || '20' }}" --model "${{ inputs.model || 'small.en' }}" \
+            --budget-minutes 290 \
+            --after-each 'cd transcripts && git add -A && git -c user.name=squelch-updater -c user.email=noreply@github.com commit -q -m "Add transcript" && git push -q origin transcripts'
+      - name: Refresh the site with the new transcripts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run update.yml --ref main

@@ -126,6 +126,27 @@ def resolve_feed(show, use_itunes=True):
     return None, "none", {}
 
 
+# ---------- transcripts Squelch made itself (see transcribe.py) ----------
+MADE_DIR = os.path.join(ROOT, "transcripts")
+try:
+    MADE = json.load(open(os.path.join(MADE_DIR, "index.json"), encoding="utf-8"))
+except Exception:
+    MADE = {}
+
+
+def made_transcript(audio_url):
+    import hashlib
+    key = hashlib.sha1(audio_url.split("?")[0].encode("utf-8")).hexdigest()[:16]
+    entry = MADE.get(key)
+    if not entry:
+        return []
+    try:
+        data = json.load(open(os.path.join(MADE_DIR, entry["file"]), encoding="utf-8"))
+        return [(float(t), txt) for t, txt in data.get("segments", [])]
+    except Exception:
+        return []
+
+
 # ---------- reading a feed ----------
 def parse_chapters(url):
     try:
@@ -316,6 +337,12 @@ def parse_feed(xml_bytes, deep=True):
                     ep["_windows"] = windows(cues)
                     ep["stops"] = sentence_stops(cues)
                     break
+            if not ep["_windows"] and ep["audio"]:
+                cues = made_transcript(ep["audio"])
+                if len(cues) > 20:
+                    ep["_windows"] = windows(cues)
+                    ep["stops"] = sentence_stops(cues)
+                    ep["made_transcript"] = True
         info["episodes"].append(ep)
     return info
 
@@ -561,6 +588,7 @@ def main():
         s["has"] = {"chapters": any(e.get("chapter_source") == "chapters" for e in eps),
                     "timestamps": any(e.get("chapter_source") == "notes" for e in eps),
                     "transcript": any(e.get("windows") for e in eps),
+                    "made": any(e.get("made_transcript") for e in s.get("episodes", [])),
                     "live": bool(s.get("live")), "support": bool(s.get("support"))}
     os.makedirs(os.path.join(a.out, "data"), exist_ok=True)
     with open(os.path.join(a.out, "data", "search.json"), "w", encoding="utf-8") as f:

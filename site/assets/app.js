@@ -459,7 +459,7 @@
     if (!s) return;
     var slots = slotsOf(s), has = s.has || {}, c = s.cadence;
     var inTopics = topics.map(function (tp, i) { return tp.segments.some(function (g) { return g.show === id; }) ? '<a class="chip" href="#crosstalk" data-i="' + i + '">' + esc(tp.label) + '</a>' : ""; }).join("");
-    var CHECK = [["chapters", "chapters file"], ["timestamps", "timestamps in notes"], ["transcript", "transcript"], ["live", "live announcements"], ["support", "support link"]];
+    var CHECK = [["chapters", "chapters file"], ["timestamps", "timestamps in notes"], ["transcript", has.made ? "transcript (made by squelch)" : "transcript"], ["live", "live announcements"], ["support", "support link"]];
     $("sheetbody").innerHTML = '<button class="backlink" type="button" id="sback">‹ all shows</button><div class="shead">' + artOf(s) + '<div><h2>' + esc(s.name) + '</h2><span class="when">' +
       esc(slots.length ? "live " + slots.join(" · ") + " · your time" : (c && c.usual_day ? "usually out on " + c.usual_day : (s.note || "no fixed slot"))) + '</span></div>' +
       star(s) + '<button class="pclose" type="button" id="sclose" aria-label="Close">✕</button></div>' +
