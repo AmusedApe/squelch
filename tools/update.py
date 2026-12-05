@@ -443,7 +443,6 @@ CLIP_PAGE = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} | Squelch</title>
 <meta name="description" content="{desc}">
-<meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Squelch">
 <meta property="og:title" content="{title}">
