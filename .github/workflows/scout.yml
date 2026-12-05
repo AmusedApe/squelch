@@ -1,0 +1,41 @@
+name: Scout for new shows
+
+# Searches the Podcast Index's public list for active, ad-free, value-for-value news and commentary shows
+# and writes candidates/scout.md. Run by hand when a fresh list is wanted.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["tools/scout.py", ".github/workflows/scout.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scout
+  cancel-in-progress: true
+
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Get the Podcast Index list
+        run: |
+          mkdir -p /tmp/pi && cd /tmp/pi
+          curl -sSL --retry 3 https://public.podcastindex.org/podcastindex_feeds.db.tgz | tar xz
+          ls -la /tmp/pi
+      - run: python tools/scout.py "$(ls /tmp/pi/*.db | head -1)"
+      - name: Save the report
+        run: |
+          git add candidates/scout.md
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git -c user.name="squelch-updater" -c user.email="noreply@github.com" commit -q -m "Update the scouting report"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
