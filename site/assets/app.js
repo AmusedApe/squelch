@@ -4,7 +4,7 @@
   var D = window.SQUELCH_DATA;
   var $ = function (id) { return document.getElementById(id); };
   if (!D || !D.shows) {
-    $("trendline").textContent = "no data yet: run the updater (see the readme)";
+    $("tlist").innerHTML = '<p class="lab">no data yet: run the updater (see the readme)</p>';
     return;
   }
   var SITE = D.site || {};
@@ -465,7 +465,6 @@
     }); });
     showTopic(0, true);
     // The hero's one button: play the top story's takes back to back, and say which story that is.
-    $("trendline").textContent = "trending now: " + topics[0].label + " · " + topics[0].count + " shows";
     $("herotrend").addEventListener("click", function () {
       track("hero-trending", topics[0].slug);
       showTopic(0, true);
