@@ -753,14 +753,45 @@
     play({ audio: c.u, t: c.a, title: s.name, sub: "clip · " + clock(c.b - c.a) + " · " + c.ep, image: s.image, show: c.s, ep: c.ep, btn: btn });
   }
   // A shared clip opens in its own card over the page, with the show's artwork.
-  var lb = $("lb"), lbClip = null, lbState = "idle";
+  var lb = $("lb"), lbClip = null, lbState = "idle", lbMode = "got", lbUrl = "";
   function syncLb() {
     if (!lbClip || lb.hidden) return;
     var c = lbClip, len = c.b - c.a, at = lbState === "idle" ? 0 : lbState === "ended" ? len : Math.min(len, Math.max(0, aud.currentTime - c.a));
     $("lbfill").style.width = (100 * at / len) + "%";
     $("lbnow").textContent = clock(at);
     $("lbplay").textContent = lbState === "idle" ? "► play clip" : lbState === "ended" ? "↻ play it again" : aud.paused ? "► carry on" : "❚❚ pause";
-    $("lbkeep").textContent = lbState === "ended" ? "keep listening from here ›" : "hear the whole episode from here ›";
+    if (lbMode === "made") $("lbplay").textContent = lbState === "idle" ? "► Listen to your clip" : lbState === "ended" ? "↻ Listen again" : aud.paused ? "► Carry on" : "❚❚ Pause";
+    if ($("lbkeep")) $("lbkeep").textContent = lbState === "ended" ? "keep listening from here ›" : "hear the whole episode from here ›";
+  }
+  // The window shown to the person who just made a clip: check it, then share it.
+  function openMade(c) {
+    var s = byId[c.s] || { name: c.s }, url = clipLink(c);
+    var ep = (s.episodes || []).filter(function (e) { return e.audio && hashOf(e.audio) === hashOf(c.u); })[0] || {};
+    var img = safeUrl(ep.image) || safeUrl(s.image);
+    var canShare = typeof navigator.share === "function";
+    lbClip = { s: c.s, a: c.a, b: c.b, u: c.u, ep: c.ep || ep.title || "", date: ep.date || "", image: ep.image || "" };
+    lbState = "idle"; lbMode = "made"; lbUrl = url;
+    var big = function (act, label, cls) { return '<button class="btn ' + (cls || "") + '" type="button" data-l="' + act + '">' + label + '</button>'; };
+    lb.innerHTML = '<div class="lbcard made" role="dialog" aria-modal="true" aria-labelledby="lbshow">' +
+      '<button class="pclose lbx" type="button" data-l="x" aria-label="Close and go back to the site">✕</button>' +
+      '<div class="lbart">' + (img ? '<img class="art" alt="" src="' + esc(img) + '">' : '<div class="art" aria-hidden="true">' + esc(initials(s.name)) + '</div>') + '</div>' +
+      '<span class="lab lbk">your clip is ready · ' + clock(c.b - c.a) + '</span><h2 id="lbshow">' + esc(s.name) + '</h2>' +
+      '<p class="lbep">' + esc(lbClip.ep) + dot(lbClip.date) + ' · from ' + clock(c.a) + ' to ' + clock(c.b) + '</p>' +
+      '<div class="lbbar" aria-hidden="true"><i id="lbfill"></i></div><div class="lbtime"><span id="lbnow">0:00</span><span>' + clock(c.b - c.a) + '</span></div>' +
+      '<button class="btn" type="button" data-l="play" id="lbplay">► Listen to your clip</button>' +
+      '<p class="lbstep">Send it to someone</p>' +
+      (canShare ? big("share", "Share…", "y")
+        : '<a class="btn y" target="_blank" rel="noopener" data-l="xpost" href="https://x.com/intent/post?text=' + encodeURIComponent("Listen to this, from " + s.name + ":") + '&url=' + encodeURIComponent(url) + '">Post on X</a>' +
+          '<a class="btn" data-l="mailto" href="mailto:?subject=' + encodeURIComponent("A clip from " + s.name) + '&body=' + encodeURIComponent("Listen to this, from " + s.name + (lbClip.ep ? " (" + lbClip.ep + ")" : "") + ":\n\n" + url + "\n") + '">Send by email</a>') +
+      big("copy", "Copy the link") +
+      '<input class="lblink" id="lblink" type="text" readonly value="' + esc(url) + '" aria-label="The link to your clip">' +
+      '<p class="lbsay" id="lbsay" role="status" aria-live="polite">Anyone who opens the link hears just this part.</p>' +
+      '<p class="lbstep">Or keep it</p>' +
+      big("save", "Save to my clips") + big("edit", "✎ Change where it starts or ends") +
+      big("x", "Done · back to the site", "q") + '</div>';
+    lb.hidden = false; document.body.classList.add("lb-open");
+    syncLb(); track("clip-made", c.s);
+    try { $("lbplay").focus(); } catch (e) {}
   }
   function closeLb() {
     if (lb.hidden) return;
@@ -769,7 +800,7 @@
   }
   function openClipLink(str) {
     var c = readClip(str), s = c && byId[c.s];
-    lbClip = c; lbState = "idle";
+    lbClip = c; lbState = "idle"; lbMode = "got";
     if (!c) {
       lb.innerHTML = '<div class="lbcard" role="dialog" aria-modal="true" aria-label="Clip"><span class="lab lbk">clip</span><h2>This clip can no longer be played.</h2>' +
         '<p class="lbep">Its episode has left the show\'s feed.</p><button class="btn y" type="button" data-l="x" id="lbplay">look around squelch ›</button></div>';
@@ -808,7 +839,35 @@
       else { setTour(null); var p2 = aud.play(); if (p2 && p2.catch) p2.catch(function () {}); $("psub").textContent = c.ep; }
       return closeLb();
     }
-    if (what === "show") { closeLb(); track("show", c.s); openSheet(c.s); }
+    if (what === "show") { closeLb(); track("show", c.s); return openSheet(c.s); }
+
+    // the rest belong to the "your clip is ready" window
+    var s2 = byId[c.s] || { name: c.s }, say = function (t) { if ($("lbsay")) $("lbsay").textContent = t; };
+    if (what === "share") {
+      track("clip-share", c.s);
+      try { navigator.share({ title: "A clip from " + s2.name, text: "Listen to this, from " + s2.name + ":", url: lbUrl }).catch(function () {}); } catch (e) { say("Sharing isn't available here. Copy the link instead."); }
+    }
+    if (what === "xpost") { track("clip-x", c.s); say("X is opening in a new tab with your link filled in."); }
+    if (what === "mailto") { track("clip-mail", c.s); say("Your email is opening with the link filled in."); }
+    if (what === "copy") {
+      track("clip-link", c.s);
+      var ok = function () { say("Link copied. Paste it into a post, a message or an email."); b.textContent = "✓ Link copied"; };
+      var no = function () { try { $("lblink").focus(); $("lblink").select(); } catch (e) {} say("Press and hold the link above, then choose Copy."); };
+      try { navigator.clipboard.writeText(lbUrl).then(ok, no); } catch (e) { no(); }
+    }
+    if (what === "save") {
+      if (!clips.some(function (k) { return k.u === c.u && k.a === c.a && k.b === c.b; })) {
+        clips.unshift({ s: c.s, u: c.u, ep: c.ep, a: c.a, b: c.b, made: Date.now() });
+        clips = clips.slice(0, 100); saveClips(); renderClips();
+      }
+      track("clip-save", c.s); b.textContent = "✓ Saved to my clips";
+      say("Saved on this device. Find it under “My clips”, below Crosstalk.");
+    }
+    if (what === "edit") {                                          // back to the trimming tool, with the clip as it was
+      if (!aud.paused) aud.pause();
+      setTour(null); closeLb();
+      $("clipper").hidden = false; $("pclip").setAttribute("aria-pressed", "true"); if (clip) drawClipper();
+    }
   });
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") closeLb(); });
   ["timeupdate", "playing", "pause"].forEach(function (n) { aud.addEventListener(n, syncLb); });
@@ -821,9 +880,8 @@
     };
     $("clipper").innerHTML = '<div class="cl clhead"><span class="lab">clip from ' + esc((byId[clip.s] || {}).name || "") + ' · ' + clock(clip.b - clip.a) + ' long</span>' +
       '<button class="pclose" type="button" data-c="x" aria-label="Close the clip tool">✕</button></div>' + row("a", "starts") + row("b", "ends") +
-      '<div class="cl"><button class="btn sm" type="button" data-c="p">► preview</button><button class="btn sm y" type="button" data-c="l">copy link</button>' +
-      '<button class="btn sm" type="button" data-c="s">save</button></div>' +
-      '<p class="lab" id="clmsg" aria-live="polite">' + esc(msg || "plays from the show's own file, so the show gets the listen. five minutes at most. each nudge plays the edge you moved.") + '</p>';
+      '<div class="cl"><button class="btn sm" type="button" data-c="p">► preview</button><button class="btn sm y" type="button" data-c="m">make clip ›</button></div>' +
+      '<p class="lab" id="clmsg" aria-live="polite">' + esc(msg || "plays from the show's own file, so the show gets the listen. five minutes at most. each nudge plays the edge you moved. press “make clip” when it sounds right.") + '</p>';
   }
   function openClipper() {
     if (!nowMeta || !nowMeta.show) return;
@@ -852,17 +910,11 @@
       var pr = aud.play(); if (pr && pr.catch) pr.catch(function () {});
       if (step) msg = side === "a" ? "playing from the new start." : "playing the last three seconds before the new end.";
     }
-    if (c === "s") {
-      clips.unshift({ s: clip.s, u: clip.u, ep: clip.ep, a: clip.a, b: clip.b, made: Date.now() });
-      clips = clips.slice(0, 100); saveClips(); renderClips(); track("clip-save", clip.s);
-      msg = "saved. find it under “my clips”, below crosstalk.";
-    }
-    if (c === "l") {
-      var url = clipLink(clip), kept = clip;
-      track("clip-link", clip.s);
-      var done = function (ok) { if (clip === kept) drawClipper(ok ? "link copied. anyone who opens it hears just this stretch." : "copy this link: " + url); };
-      try { navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
-      return;
+    if (c === "m") {                                   // done trimming: show the finished clip and the ways to share it
+      if (!aud.paused) aud.pause();
+      setTour(null);
+      $("clipper").hidden = true;
+      return openMade(clip);
     }
     drawClipper(msg);
   });
