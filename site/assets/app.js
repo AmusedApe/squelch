@@ -940,6 +940,63 @@
     });
   })();
 
+  // ---------- open mic: record a voice note and send it for review ----------
+  // Shown only when shows.json names the program that receives notes. Nothing is published from here:
+  // every note waits on a private review page.
+  (function () {
+    var to = safeUrl(SITE.notes_url);
+    if (!to) return;
+    $("openmic").hidden = false;
+    var LIMIT = 90, rec = null, stream = null, chunks = [], blob = null, began = 0, tick = null, took = 0;
+    var show = function (which) { ["idle", "live", "form"].forEach(function (k) { $("mic-" + k).hidden = k !== which; }); };
+    var say = function (t) { $("mic-msg").textContent = t || ""; };
+    function stopTracks() { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+    function finish() {
+      clearInterval(tick); stopTracks();
+      took = Math.min(LIMIT, Math.round((Date.now() - began) / 1000));
+      blob = new Blob(chunks, { type: (rec && rec.mimeType) || "audio/webm" });
+      if (blob.size < 2000 || took < 2) { show("idle"); return say("That was too short to keep. Try again."); }
+      $("mic-play").src = URL.createObjectURL(blob);
+      show("form"); say("");
+    }
+    $("mic-rec").addEventListener("click", function () {
+      if (!navigator.mediaDevices || !window.MediaRecorder) return say("This browser can't record here. Try Safari or Chrome on your phone.");
+      say("");
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (s) {
+        stream = s; chunks = [];
+        var type = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0];
+        rec = new MediaRecorder(s, type ? { mimeType: type, audioBitsPerSecond: 64000 } : undefined);
+        rec.addEventListener("dataavailable", function (e) { if (e.data && e.data.size) chunks.push(e.data); });
+        rec.addEventListener("stop", finish);
+        if (!aud.paused) aud.pause();                          // don't record the player over the voice
+        rec.start(); began = Date.now(); show("live"); track("mic-record");
+        $("mic-time").textContent = clock(LIMIT);
+        tick = setInterval(function () {
+          var left = LIMIT - (Date.now() - began) / 1000;
+          $("mic-time").textContent = clock(Math.max(0, Math.ceil(left)));
+          if (left <= 0 && rec.state === "recording") rec.stop();
+        }, 250);
+      }).catch(function () { say("The microphone is blocked. Allow it for this site in your browser, then try again."); });
+    });
+    $("mic-stop").addEventListener("click", function () { if (rec && rec.state === "recording") rec.stop(); });
+    $("mic-redo").addEventListener("click", function () { blob = null; $("mic-play").removeAttribute("src"); show("idle"); say(""); });
+    $("mic-form").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (!blob) return;
+      var f = new FormData();
+      f.append("audio", blob, "note." + (/mp4/.test(blob.type) ? "m4a" : "webm"));
+      f.append("name", $("mic-name").value); f.append("handle", $("mic-handle").value); f.append("about", $("mic-about").value);
+      f.append("seconds", String(took)); f.append("consent", $("mic-ok").checked ? "yes" : "no");
+      $("mic-send").disabled = true; say("sending…");
+      fetch(to.replace(/\/$/, "") + "/note", { method: "POST", body: f }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || !d.ok) throw new Error(d.error || "It didn't go through. Try again in a minute."); });
+      }).then(function () {
+        track("mic-sent"); blob = null; $("mic-form").reset(); $("mic-play").removeAttribute("src"); show("idle");
+        say("Got it. Thank you. If it makes the cut you'll hear it in a listeners' edition.");
+      }).catch(function (e) { say(e.message); }).then(function () { $("mic-send").disabled = false; });
+    });
+  })();
+
   // ---------- odds and ends ----------
   if (D.sample) $("samplenote").hidden = false;
   if (safeUrl(SITE.support_url)) { $("supportbtn").href = safeUrl(SITE.support_url); $("supportbtn").hidden = false; }

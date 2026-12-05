@@ -171,6 +171,37 @@
   </div>
 </section>
 
+<section class="blk" id="openmic" hidden>
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">open mic</span><h2>Break squelch.</h2></div>
+      <p>Got something to say? Leave a voice note, up to 90 seconds, about anything. The best ones go into a listeners' edition.</p>
+    </div>
+    <div class="mic" id="mic">
+      <div id="mic-idle">
+        <button class="btn y" type="button" id="mic-rec">● record a voice note</button>
+        <p class="lab">nothing is sent until you press send. you can listen back first.</p>
+      </div>
+      <div id="mic-live" hidden>
+        <div class="mictime" id="mic-time" aria-live="off">1:30</div>
+        <button class="btn y" type="button" id="mic-stop">■ stop</button>
+        <p class="lab">recording… it stops by itself at 90 seconds.</p>
+      </div>
+      <form id="mic-form" hidden>
+        <audio id="mic-play" controls preload="metadata"></audio>
+        <div class="micgrid">
+          <label>name or call sign<input id="mic-name" type="text" maxlength="40" required autocomplete="nickname"></label>
+          <label>X handle <span class="opt">(optional)</span><input id="mic-handle" type="text" maxlength="40" autocomplete="off" placeholder="@"></label>
+          <label class="wide">what's it about? <span class="opt">(optional)</span><input id="mic-about" type="text" maxlength="120" autocomplete="off"></label>
+        </div>
+        <label class="micok"><input id="mic-ok" type="checkbox" required> <span>I'm 18 or older, and I agree Squelch may edit and publish this recording, in whole or in part, on the site and in its podcast.</span></label>
+        <div class="acts2"><button class="btn y" type="submit" id="mic-send">send it</button><button class="btn" type="button" id="mic-redo">start over</button></div>
+      </form>
+      <p class="micmsg" id="mic-msg" role="status"></p>
+    </div>
+  </div>
+</section>
+
 <section class="blk" id="support">
   <div class="wrap">
     <div class="head">

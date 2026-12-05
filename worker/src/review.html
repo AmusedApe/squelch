@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Squelch · voice notes review</title>
+<style>
+:root{--k:#0A0A0A;--k2:#141414;--w:#F5F5F0;--y:#DFEF17;--g:#B4B4AE;--line:#2E2E2E;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--k);color:var(--w);font:16px/1.45 system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px 96px}
+h1{font-size:34px;letter-spacing:-.03em;margin:0 0 4px}
+.lab{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--g);text-transform:lowercase}
+button,input{font:inherit}
+.btn{min-height:44px;padding:0 16px;background:none;border:1px solid var(--w);color:var(--w);font-family:var(--mono);font-size:13px;cursor:pointer}
+.btn:hover{background:var(--w);color:var(--k)}
+.btn.y{background:var(--y);border-color:var(--y);color:var(--k);font-weight:700}
+.btn.q{border-color:var(--line);color:var(--g)}
+.btn[disabled]{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+#gate{margin-top:40px;display:grid;gap:12px;max-width:420px}
+#gate input{min-height:48px;background:var(--k2);border:1px solid var(--line);color:var(--w);padding:0 12px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 8px}
+.tabs .btn[aria-pressed="true"]{background:var(--w);color:var(--k)}
+.sum{margin:8px 0 16px}
+.note{border-top:1px solid var(--line);padding:18px 0;display:grid;gap:10px}
+.note:last-child{border-bottom:1px solid var(--line)}
+.head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.head b{font-size:20px;letter-spacing:-.01em}
+.about{color:var(--y)}
+.text{color:var(--g);white-space:pre-wrap}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+audio{width:100%;height:40px}
+.msg{color:var(--y);min-height:22px}
+.empty{color:var(--g);padding:32px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="lab">squelch · private</span>
+  <h1>Voice notes.</h1>
+  <p class="lab">only you can see this page. nothing here is public until you publish an edition.</p>
+
+  <form id="gate">
+    <label class="lab" for="pw">review password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button class="btn y" type="submit">open</button>
+    <p class="msg" id="gatemsg" role="status"></p>
+  </form>
+
+  <div id="app" hidden>
+    <div class="tabs" id="tabs"></div>
+    <p class="lab sum" id="sum"></p>
+    <p class="msg" id="msg" role="status"></p>
+    <div id="list"></div>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var key = "", notes = [], tab = "new", urls = {};
+  try { key = sessionStorage.getItem("squelch.review") || ""; } catch (e) {}
+
+  function api(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({ authorization: "Bearer " + key }, opts.headers || {});
+    return fetch(path, opts).then(function (r) {
+      if (r.status === 401) throw new Error("Wrong password.");
+      if (!r.ok) throw new Error("Something went wrong (" + r.status + ").");
+      return r;
+    });
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function clock(s) { s = Math.round(s || 0); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+  function when(iso) { var d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
+  function say(t) { $("msg").textContent = t || ""; }
+
+  function load() {
+    return api("/api/notes").then(function (r) { return r.json(); }).then(function (d) {
+      notes = d.notes || [];
+      $("gate").hidden = true; $("app").hidden = false;
+      try { sessionStorage.setItem("squelch.review", key); } catch (e) {}
+      draw();
+    });
+  }
+  function of(status) {
+    var list = notes.filter(function (n) { return n.status === status; });
+    if (status === "approved") list.sort(function (a, b) { return (a.order - b.order) || (a.at < b.at ? -1 : 1); });
+    return list;
+  }
+  function save(n, change) {
+    say("saving…");
+    return api("/api/notes/" + n.id, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(change) })
+      .then(function (r) { return r.json(); }).then(function (d) { Object.assign(n, d.note); say(""); draw(); })
+      .catch(function (e) { say(e.message); });
+  }
+  function reorder(list) {                          // running order is 1, 2, 3… down the approved list
+    return list.reduce(function (p, n, i) { return n.order === i + 1 ? p : p.then(function () { return save(n, { order: i + 1 }); }); }, Promise.resolve());
+  }
+  function listen(n, box, btn) {
+    btn.disabled = true; btn.textContent = "loading…";
+    (urls[n.id] ? Promise.resolve(urls[n.id]) : api("/api/audio/" + n.id).then(function (r) { return r.blob(); }).then(function (b) { return (urls[n.id] = URL.createObjectURL(b)); }))
+      .then(function (u) {
+        var a = el("audio"); a.controls = true; a.src = u; box.replaceChild(a, btn);
+        var p = a.play(); if (p && p.catch) p.catch(function () {});
+      }).catch(function (e) { btn.disabled = false; btn.textContent = "► listen"; say(e.message); });
+  }
+
+  function draw() {
+    var tabs = $("tabs"); tabs.textContent = "";
+    [["new", "to review"], ["approved", "approved"], ["rejected", "rejected"]].forEach(function (t) {
+      var b = el("button", "btn", t[1] + " · " + of(t[0]).length);
+      b.type = "button"; b.setAttribute("aria-pressed", tab === t[0] ? "true" : "false");
+      b.addEventListener("click", function () { tab = t[0]; draw(); });
+      tabs.appendChild(b);
+    });
+    var list = of(tab), box = $("list"); box.textContent = "";
+    var total = list.reduce(function (s, n) { return s + (n.seconds || 0); }, 0);
+    $("sum").textContent = tab === "approved"
+      ? list.length + " approved · " + clock(total) + " of audio · this is the running order of the next edition"
+      : list.length + (tab === "new" ? " waiting for you" : " rejected (kept until you delete them)");
+    if (!list.length) { box.appendChild(el("p", "empty", tab === "new" ? "Nothing waiting. New notes appear here as they arrive." : "Nothing here.")); return; }
+
+    list.forEach(function (n, i) {
+      var row = el("div", "note"), head = el("div", "head");
+      head.appendChild(el("b", "", (tab === "approved" ? (i + 1) + ". " : "") + n.name));
+      if (n.handle) head.appendChild(el("span", "lab", "@" + n.handle));
+      head.appendChild(el("span", "lab", clock(n.seconds) + " · " + when(n.at)));
+      row.appendChild(head);
+      if (n.about) row.appendChild(el("div", "about", n.about));
+      row.appendChild(el("div", "text", n.text ? "“" + n.text + "”" : "(no transcript yet: listen to check it)"));
+
+      var play = el("div"), pb = el("button", "btn", "► listen"); pb.type = "button";
+      pb.addEventListener("click", function () { listen(n, play, pb); });
+      play.appendChild(pb); row.appendChild(play);
+
+      var acts = el("div", "acts");
+      function act(label, cls, fn) { var b = el("button", "btn " + (cls || ""), label); b.type = "button"; b.addEventListener("click", function () { fn(b); }); acts.appendChild(b); return b; }
+      if (tab !== "approved") act("✓ approve", "y", function () { save(n, { status: "approved", order: of("approved").length + 1 }); });
+      if (tab === "approved") {
+        act("↑ earlier", "", function () { if (i > 0) { list.splice(i - 1, 0, list.splice(i, 1)[0]); reorder(list); } }).disabled = i === 0;
+        act("↓ later", "", function () { if (i < list.length - 1) { list.splice(i + 1, 0, list.splice(i, 1)[0]); reorder(list); } }).disabled = i === list.length - 1;
+        act("back to review", "q", function () { save(n, { status: "new" }); });
+      }
+      if (tab === "new") act("✕ reject", "", function () { save(n, { status: "rejected" }); });
+      if (tab === "rejected") {
+        act("back to review", "q", function () { save(n, { status: "new" }); });
+        act("delete for good", "q", function (b) {
+          if (b.getAttribute("data-sure") !== "1") { b.setAttribute("data-sure", "1"); b.textContent = "sure? press again"; return; }
+          api("/api/notes/" + n.id, { method: "DELETE" }).then(function () { notes = notes.filter(function (x) { return x !== n; }); draw(); }).catch(function (e) { say(e.message); });
+        });
+      }
+      row.appendChild(acts);
+      box.appendChild(row);
+    });
+  }
+
+  $("gate").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    key = $("pw").value; $("gatemsg").textContent = "checking…";
+    load().catch(function (e) { $("gatemsg").textContent = e.message; });
+  });
+  if (key) load().catch(function () { key = ""; });
+})();
+</script>
+</body>
+</html>

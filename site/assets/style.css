@@ -365,3 +365,18 @@ a.linkbtn{display:inline-flex;align-items:center}
 .slot.on:has(.maybe) time,.slot.on:has(.maybe) a{color:var(--w)}
 .cutacts{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 @media (max-width:820px){.cutacts{align-items:flex-start}}
+/* open mic */
+.mic{border:1px solid var(--line);background:var(--k2);padding:24px;max-width:760px;display:grid;gap:14px}
+.mic .lab{display:block;margin-top:10px}
+.mictime{font-family:var(--mono);font-size:56px;font-weight:700;color:var(--y);line-height:1;margin-bottom:14px}
+.mic audio{width:100%}
+.micgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.micgrid label{display:grid;gap:6px;font-family:var(--mono);font-size:12px;color:var(--g);letter-spacing:.04em}
+.micgrid label.wide{grid-column:1/-1}
+.micgrid input{min-height:46px;background:var(--k);border:1px solid var(--line);color:var(--w);font:inherit;font-size:16px;padding:0 12px}
+.micgrid .opt{opacity:.7}
+.micok{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;font-size:14px;color:var(--g);margin-bottom:14px;cursor:pointer}
+.micok input{width:22px;height:22px;accent-color:var(--y);margin:0}
+.micmsg{color:var(--y);min-height:24px}
+.mic .acts2{display:flex;flex-wrap:wrap;gap:10px}
+@media (max-width:820px){.micgrid{grid-template-columns:minmax(0,1fr)}.mic{padding:18px}}

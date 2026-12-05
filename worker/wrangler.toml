@@ -1,0 +1,18 @@
+# The small program on Cloudflare that receives listeners' voice notes and serves the private review page.
+name = "squelch-notes"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "NOTES"
+id = "81379f3de81c4e8cb434ad1ef8d8a7e2"
+
+[ai]
+binding = "AI"
+
+# lets the program include the review page's HTML file
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
