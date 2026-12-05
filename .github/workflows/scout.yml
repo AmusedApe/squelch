@@ -29,7 +29,9 @@ jobs:
       - name: Get the Podcast Index list
         run: |
           mkdir -p /tmp/pi && cd /tmp/pi
-          curl -sSL --retry 3 https://public.podcastindex.org/podcastindex_feeds.db.tgz | tar xz
+          curl -sSL --retry 3 -A "squelch.guide scout" -o feeds.tgz -w "status %{http_code}, %{size_download} bytes, %{content_type}\n" https://public.podcastindex.org/podcastindex_feeds.db.tgz
+          head -c 300 feeds.tgz | strings | head -5
+          tar xzf feeds.tgz && rm feeds.tgz
           ls -la /tmp/pi
       - run: python tools/scout.py "$(ls /tmp/pi/*.db | head -1)"
       - name: Save the report
