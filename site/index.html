@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Squelch — cut the noise, hear the signal</title>
-<meta name="description" content="One guide to independent, listener-supported shows: what's live, what's new and where to tune in.">
+<meta name="description" content="A free guide to independent, listener-funded podcasts on news, media, politics and tech. Pick a story and hear what each show made of it.">
 <meta property="og:title" content="Squelch — cut the noise, hear the signal">
-<meta property="og:description" content="What's live, what's new and where to tune in.">
+<meta property="og:description" content="Independent, listener-funded podcasts on one dial. Pick a story and hear what each show made of it.">
 <meta property="og:image" content="https://squelch.guide/assets/hero.jpg">
 <link rel="icon" type="image/svg+xml" href="assets/eye.svg">
 <link rel="alternate" type="text/calendar" title="Squelch live shows" href="squelch.ics">
@@ -48,14 +48,13 @@
   <div class="wrap">
     <div>
       <h1>Cut the noise.<br>Hear the <em>signal.</em></h1>
-      <p class="sub">Same story, different shows. Hear how the independent, listener-supported shows each took on what's in the news.</p>
+      <p class="sub">The independent podcasts that pick the news apart, all on one dial. Choose a story and hear what each host made of it.</p>
       <div class="lead">
-        <span class="lab">trending in crosstalk</span>
-        <div class="chips" id="chips"></div>
         <div class="acts">
-          <a class="btn y" href="#crosstalk">► hear the takes</a>
-          <a class="btn" href="#dial">turn the dial</a>
+          <a class="btn y" href="#crosstalk" id="herotrend">► hear what's trending</a>
+          <a class="btn" href="#dial">spin the dial</a>
         </div>
+        <p class="lab trendline" id="trendline"></p>
       </div>
     </div>
     <aside class="next" aria-label="Live next">
@@ -66,11 +65,22 @@
   </div>
 </section>
 
+<section class="spec" aria-label="What you'll find here">
+  <div class="wrap">
+    <dl>
+      <div><dt>what's here</dt><dd><span id="nshows">19</span> independent podcasts, talk and music</dd></div>
+      <div><dt>what they cover</dt><dd>News, media, politics, tech, money and the stories nobody else runs</dd></div>
+      <div><dt>advertisers</dt><dd>None. Nobody to keep happy</dd></div>
+      <div><dt>paid for by</dt><dd>Listeners. It's called value for value, or V4V</dd></div>
+    </dl>
+  </div>
+</section>
+
 <section class="blk" id="crosstalk">
   <div class="wrap">
     <div class="head">
       <div><span class="num">01 / crosstalk</span><h2>Same story.<br>Different shows.</h2></div>
-      <p>The people, places and stories more than one show got into lately. Pick one and hear each show's take, starting where it comes up.</p>
+      <p>The stories several shows got into this week. Pick one and hear each host's take, back to back, from the moment they bring it up.</p>
     </div>
     <form class="search" id="searchform" role="search">
       <label class="lab" for="q">or search everything that was said</label>
@@ -113,8 +123,8 @@
 <section class="blk" id="dial">
   <div class="wrap">
     <div class="head">
-      <div><span class="num">02 / the dial</span><h2>Don't pick…<br>Spin.</h2></div>
-      <p>Spin the knob and drop into the middle of one of the shows. It counts down to the next one, unless you choose to stay.</p>
+      <div><span class="num">02 / the dial</span><h2>Find your next<br>V4V podcast.</h2></div>
+      <p>Don't know these shows yet? Spin the dial and land in the middle of one. Stay if it grabs you, spin again if it doesn't. V4V is value for value: no ads, just listeners paying what a show is worth to them.</p>
     </div>
     <div class="rig" id="rig">
       <div class="knobside">
@@ -164,7 +174,7 @@
   <div class="wrap">
     <div class="head">
       <div><span class="num">04 / shows</span><h2>Every show,<br>one page.</h2></div>
-      <p>Latest episode, where to subscribe and how to support each one. Tap ☆ to follow a show: your picks are kept on this device only.</p>
+      <p>New here? Start with any card: the latest episode, where to subscribe and how to support the show. Tap ☆ to follow one. Your picks stay on this device.</p>
     </div>
     <div class="sheet" id="sheet" hidden><div id="sheetbody"></div></div>
     <div class="cards" id="cards"></div>
@@ -207,7 +217,7 @@
     <div class="head">
       <div><span class="num">06 / support</span><h2>Value for value.</h2></div>
       <div>
-        <p>Support the shows first. Every listing links to that show's own donation page. If this guide is useful to you, a little helps keep it running.</p>
+        <p>Value for value means you pay what a show is worth to you, straight to the people who make it. No middleman, no ad breaks. Every listing here links to that show's own support page.</p>
         <a class="btn y" id="supportbtn" href="#support" hidden style="margin-top:18px">support squelch</a>
       </div>
     </div>

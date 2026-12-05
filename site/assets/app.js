@@ -4,7 +4,7 @@
   var D = window.SQUELCH_DATA;
   var $ = function (id) { return document.getElementById(id); };
   if (!D || !D.shows) {
-    $("chips").innerHTML = '<span class="lab">no data yet: run the updater (see the readme)</span>';
+    $("trendline").textContent = "no data yet: run the updater (see the readme)";
     return;
   }
   var SITE = D.site || {};
@@ -464,11 +464,13 @@
       }
     }); });
     showTopic(0, true);
-    $("chips").innerHTML = topics.slice(0, 6).map(function (tp, i) {
-      return '<a class="chip" href="#crosstalk" data-i="' + i + '">' + esc(tp.label) + '<span>' + tp.count + '</span></a>';
-    }).join("");
-    Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"), function (c) {
-      c.addEventListener("click", function () { showTopic(+c.getAttribute("data-i")); });
+    // The hero's one button: play the top story's takes back to back, and say which story that is.
+    $("trendline").textContent = "trending now: " + topics[0].label + " · " + topics[0].count + " shows";
+    $("herotrend").addEventListener("click", function () {
+      track("hero-trending", topics[0].slug);
+      showTopic(0, true);
+      var pa = $("playall");
+      if (pa) pa.click();
     });
   } else {
     $("tlist").innerHTML = '<p class="empty">no shared topics found in the last two weeks.</p>';
@@ -1050,6 +1052,7 @@
   })();
 
   // ---------- odds and ends ----------
+  if ($("nshows")) $("nshows").textContent = D.shows.length;
   if (D.sample) $("samplenote").hidden = false;
   if (safeUrl(SITE.support_url)) { $("supportbtn").href = safeUrl(SITE.support_url); $("supportbtn").hidden = false; }
   if (D.generated) $("updated").textContent = "Listings updated " + new Date(D.generated).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) + ".";

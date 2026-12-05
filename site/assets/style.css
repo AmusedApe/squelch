@@ -391,3 +391,13 @@ a.linkbtn{display:inline-flex;align-items:center}
 .lblink{width:100%;min-height:44px;background:var(--k);border:1px solid var(--line);color:var(--g);font-family:var(--mono);font-size:12px;padding:0 10px}
 .lbsay{font-size:15px;color:var(--w);overflow-wrap:anywhere}.lbsay:empty{display:none}
 #clmsg:empty{display:none}
+/* hero: the brand and one thing to do */
+.trendline{margin-top:14px;color:var(--w)}
+/* what you'll find here: a spec plate under the hero */
+.spec{border-bottom:1px solid var(--line);background:var(--k2)}
+.spec dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0}
+.spec dl>div{padding:22px 24px 24px 0;border-right:1px solid var(--line);margin-right:24px}
+.spec dl>div:last-child{border-right:0;margin-right:0}
+.spec dt{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:lowercase;color:var(--y);margin-bottom:8px}
+.spec dd{margin:0;font-size:17px;line-height:1.3;font-weight:500}
+@media (max-width:900px){.spec dl{grid-template-columns:repeat(2,minmax(0,1fr))}.spec dl>div{border-right:0;margin-right:0;padding:16px 16px 16px 0;border-bottom:1px solid var(--line)}.spec dl>div:nth-last-child(-n+2){border-bottom:0}.spec dd{font-size:15px}}
