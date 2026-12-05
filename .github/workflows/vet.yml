@@ -1,0 +1,37 @@
+name: Check candidate shows
+
+# Reads the feed of every show in candidates/candidates.json and writes candidates/report.md:
+# is it still publishing, does it take listener support, does it have chapters or transcripts, any signs of ads.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "19 6 * * 1"        # Monday mornings
+  push:
+    branches: [main]
+    paths: ["candidates/candidates.json", "tools/vet.py", ".github/workflows/vet.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vet
+  cancel-in-progress: false
+
+jobs:
+  vet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/vet.py
+      - name: Save the report
+        run: |
+          git add candidates/report.md
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git -c user.name="squelch-updater" -c user.email="noreply@github.com" commit -q -m "Update the candidate shows report"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main

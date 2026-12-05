@@ -1,0 +1,18 @@
+{
+ "_help": "Shows being considered for Squelch. Add an entry with a name, and an apple_id or feed if known. The 'Check candidate shows' job reads each feed and writes report.md here. Nothing in this file appears on the site.",
+ "candidates": [
+  {"name": "Grumpy Old Bens", "apple_id": "1469485620"},
+  {"name": "Moe Factz with Adam Curry"},
+  {"name": "Mere Mortals Book Reviews", "apple_id": "1553609495"},
+  {"name": "Mere Mortals"},
+  {"name": "Value 4 Value"},
+  {"name": "The Grimerica Show"},
+  {"name": "Grimerica Outlawed"},
+  {"name": "Curry and The Keeper"},
+  {"name": "Disaffected"},
+  {"name": "AMERICAPLUS"},
+  {"name": "The Mike Neumann Show"},
+  {"name": "Point and Click News"},
+  {"name": "Sir Gene Speaks"}
+ ]
+}
