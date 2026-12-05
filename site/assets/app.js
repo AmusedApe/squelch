@@ -779,16 +779,12 @@
       '<p class="lbep">' + esc(lbClip.ep) + dot(lbClip.date) + ' · from ' + clock(c.a) + ' to ' + clock(c.b) + '</p>' +
       '<div class="lbbar" aria-hidden="true"><i id="lbfill"></i></div><div class="lbtime"><span id="lbnow">0:00</span><span>' + clock(c.b - c.a) + '</span></div>' +
       '<button class="btn" type="button" data-l="play" id="lbplay">► Listen to your clip</button>' +
-      '<p class="lbstep">Send it to someone</p>' +
       (canShare ? big("share", "Share…", "y")
         : '<a class="btn y" target="_blank" rel="noopener" data-l="xpost" href="https://x.com/intent/post?text=' + encodeURIComponent("Listen to this, from " + s.name + ":") + '&url=' + encodeURIComponent(url) + '">Post on X</a>' +
           '<a class="btn" data-l="mailto" href="mailto:?subject=' + encodeURIComponent("A clip from " + s.name) + '&body=' + encodeURIComponent("Listen to this, from " + s.name + (lbClip.ep ? " (" + lbClip.ep + ")" : "") + ":\n\n" + url + "\n") + '">Send by email</a>') +
       big("copy", "Copy the link") +
-      '<input class="lblink" id="lblink" type="text" readonly value="' + esc(url) + '" aria-label="The link to your clip">' +
-      '<p class="lbsay" id="lbsay" role="status" aria-live="polite">Anyone who opens the link hears just this part.</p>' +
-      '<p class="lbstep">Or keep it</p>' +
-      big("save", "Save to my clips") + big("edit", "✎ Change where it starts or ends") +
-      big("x", "Done · back to the site", "q") + '</div>';
+      big("save", "Save to my clips") + big("edit", "✎ Edit clip") +
+      '<p class="lbsay" id="lbsay" role="status" aria-live="polite"></p></div>';
     lb.hidden = false; document.body.classList.add("lb-open");
     syncLb(); track("clip-made", c.s);
     try { $("lbplay").focus(); } catch (e) {}
@@ -852,7 +848,7 @@
     if (what === "copy") {
       track("clip-link", c.s);
       var ok = function () { say("Link copied. Paste it into a post, a message or an email."); b.textContent = "✓ Link copied"; };
-      var no = function () { try { $("lblink").focus(); $("lblink").select(); } catch (e) {} say("Press and hold the link above, then choose Copy."); };
+      var no = function () { say("Couldn't copy it for you. Here is the link: " + lbUrl); };
       try { navigator.clipboard.writeText(lbUrl).then(ok, no); } catch (e) { no(); }
     }
     if (what === "save") {
@@ -881,7 +877,7 @@
     $("clipper").innerHTML = '<div class="cl clhead"><span class="lab">clip from ' + esc((byId[clip.s] || {}).name || "") + ' · ' + clock(clip.b - clip.a) + ' long</span>' +
       '<button class="pclose" type="button" data-c="x" aria-label="Close the clip tool">✕</button></div>' + row("a", "starts") + row("b", "ends") +
       '<div class="cl"><button class="btn sm" type="button" data-c="p">► preview</button><button class="btn sm y" type="button" data-c="m">make clip ›</button></div>' +
-      '<p class="lab" id="clmsg" aria-live="polite">' + esc(msg || "plays from the show's own file, so the show gets the listen. five minutes at most. each nudge plays the edge you moved. press “make clip” when it sounds right.") + '</p>';
+      '<p class="lab" id="clmsg" aria-live="polite">' + esc(msg || "") + '</p>';
   }
   function openClipper() {
     if (!nowMeta || !nowMeta.show) return;

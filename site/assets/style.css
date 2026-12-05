@@ -389,4 +389,5 @@ a.linkbtn{display:inline-flex;align-items:center}
 .lbcard.made .btn.q:hover{background:var(--line);color:var(--w)}
 .lbstep{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:lowercase;color:var(--y);margin-top:12px}
 .lblink{width:100%;min-height:44px;background:var(--k);border:1px solid var(--line);color:var(--g);font-family:var(--mono);font-size:12px;padding:0 10px}
-.lbsay{font-size:15px;color:var(--w);min-height:22px}
+.lbsay{font-size:15px;color:var(--w);overflow-wrap:anywhere}.lbsay:empty{display:none}
+#clmsg:empty{display:none}
