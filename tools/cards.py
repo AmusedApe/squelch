@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Makes the picture X and other apps show when someone shares a clip: one 1200x630 card per show,
-built from the show's own artwork. Saved to site/cards/<show id>.png.
+built from the show's own artwork. Saved to site/cards/<show id>.jpg.
 
 Needs:  pip install pillow
 Run:    python3 tools/cards.py feed-data.json            (the data file the updater writes)
@@ -116,7 +116,7 @@ def main():
         except Exception as e:
             print("no artwork for %-28s (%s): using initials" % (s["name"], e))
             art = initials_art(s["name"])
-        make_card(art, s["name"]).save(os.path.join(a.out, s["id"] + ".png"), optimize=True)
+        make_card(art, s["name"]).save(os.path.join(a.out, s["id"] + ".jpg"), quality=88, optimize=True, progressive=True)
         made += 1
         print("card  %s" % s["name"])
     print("%d card(s) in %s" % (made, a.out))

@@ -506,7 +506,7 @@ def write_clip_pages(out, site, shows, offline=False):
     entries = sorted((e for e in known.values() if e["s"] in names), key=lambda e: e.get("d", ""), reverse=True)[:4000]
     for e in entries:
         name, sid = names[e["s"]], e["s"]
-        card = "%s/cards/%s.png" % (base, sid) if os.path.exists(os.path.join(out, "cards", sid + ".png")) else base + "/assets/hero.jpg"
+        card = "%s/cards/%s.jpg" % (base, sid) if os.path.exists(os.path.join(out, "cards", sid + ".jpg")) else base + "/assets/hero.jpg"
         d = os.path.join(out, "c", sid, e["k"])
         os.makedirs(d, exist_ok=True)
         title = "Clip · %s: %s" % (name, e["t"]) if e.get("t") else "Clip · %s" % name
