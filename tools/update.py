@@ -437,6 +437,90 @@ def write_share_pages(out, site, topics, shows):
                                       desc=html.escape(desc), base=base, slug=t["slug"]))
 
 
+# ---------- clip pages: a shared clip gets a card with the show's artwork ----------
+CLIP_PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} | Squelch</title>
+<meta name="description" content="{desc}">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Squelch">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:image" content="{image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{alt}">
+<meta property="og:url" content="{base}/c/{show}/{key}/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{image}">
+<style>body{{background:#0A0A0A;color:#F5F5F0;font:18px system-ui,sans-serif;padding:40px 20px}}a{{color:#DFEF17}}</style>
+<script>
+(function () {{
+  var q = new URLSearchParams(location.search), a = parseInt(q.get("a"), 10), b = parseInt(q.get("b"), 10);
+  var show = {show_js}, key = {key_js}, audio = {audio_js}, home = "../../../";
+  var code = "";
+  try {{ code = btoa(encodeURI(audio)).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/, ""); }} catch (e) {{}}
+  location.replace(a >= 0 && b > a ? home + "#clip=" + [show, a, b, key, code].join("~") : home + "#show-" + show);
+}})();
+</script>
+</head><body><p>Opening the clip. <a href="../../../#show-{show}">{name} on Squelch</a></p></body></html>
+"""
+
+
+def clip_key(url):
+    """The short code the page's script makes for an episode from its audio address. Must match hashOf() in app.js."""
+    h = 5381
+    for ch in (url or "").split("?")[0]:
+        h = ((h << 5) + h + ord(ch)) & 0xFFFFFFFF
+    digits, out = "0123456789abcdefghijklmnopqrstuvwxyz", ""
+    while True:
+        h, r = divmod(h, 36)
+        out = digits[r] + out
+        if not h:
+            return out
+
+
+def write_clip_pages(out, site, shows, offline=False):
+    """One small page per episode. A clip link points at it (with the start and end on the end of the address), so
+    X and other apps show the show's own card; the page then opens the clip. Pages for episodes that have left a
+    show's feed are kept, by reading the list this site published last time."""
+    base = (site.get("url") or "").rstrip("/")
+    known = {}
+    if base and not offline:
+        try:                                               # what was published last time
+            for e in json.loads(fetch(base + "/data/clips.json")):
+                if isinstance(e, dict) and e.get("s") and e.get("k") and e.get("u"):
+                    known[(e["s"], e["k"])] = e
+        except Exception as e:
+            print("  (no earlier list of clip pages: %s)" % e)
+    names = {s["id"]: s["name"] for s in shows}
+    for s in shows:
+        for ep in s.get("episodes", []):
+            if ep.get("audio"):
+                known[(s["id"], clip_key(ep["audio"]))] = {"s": s["id"], "k": clip_key(ep["audio"]), "t": ep.get("title", ""),
+                                                           "d": ep.get("date", ""), "u": ep["audio"]}
+    entries = sorted((e for e in known.values() if e["s"] in names), key=lambda e: e.get("d", ""), reverse=True)[:4000]
+    for e in entries:
+        name, sid = names[e["s"]], e["s"]
+        card = "%s/cards/%s.png" % (base, sid) if os.path.exists(os.path.join(out, "cards", sid + ".png")) else base + "/assets/hero.jpg"
+        d = os.path.join(out, "c", sid, e["k"])
+        os.makedirs(d, exist_ok=True)
+        title = "Clip · %s: %s" % (name, e["t"]) if e.get("t") else "Clip · %s" % name
+        with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
+            f.write(CLIP_PAGE.format(
+                title=html.escape(title[:140]), name=html.escape(name), show=sid, key=e["k"], base=base, image=card,
+                desc=html.escape("Hear this moment from %s on Squelch, then what the other shows said." % name),
+                alt=html.escape("A clip from %s" % name),
+                show_js=json.dumps(sid), key_js=json.dumps(e["k"]), audio_js=json.dumps(e["u"]).replace("</", "<\\/")))
+    with open(os.path.join(out, "data", "clips.json"), "w", encoding="utf-8") as f:
+        json.dump(entries, f, ensure_ascii=False, separators=(",", ":"))
+    return len(entries)
+
+
 def update_archive(path, topics):
     """Keeps a short record of each week's topics. The file is carried between runs by the workflow."""
     try:
@@ -644,6 +728,7 @@ def main():
     with open(os.path.join(a.out, "data", "search.json"), "w", encoding="utf-8") as f:
         json.dump(build_search(corpus, out_shows), f, ensure_ascii=False, separators=(",", ":"))
     write_share_pages(a.out, site, topic_list, out_shows)
+    n_clip_pages = write_clip_pages(a.out, site, out_shows, offline=bool(a.offline))
     archive = update_archive(os.path.join(a.out, "data", "archive.json"), topic_list)
     data = {"generated": when if a.offline else NOW.isoformat(), "site": site, "shows": out_shows,
             "topics": topic_list, "outliers": outliers, "archive": archive,

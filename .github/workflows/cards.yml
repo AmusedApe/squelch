@@ -1,0 +1,55 @@
+name: Make the clip cards
+
+# Draws the picture X and other apps show when someone shares a clip: one per show, from the show's own artwork.
+# The pictures are saved in site/cards/. Runs when the show list changes, or by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Show ids to redo, comma-separated (blank = all)"
+        default: ""
+  push:
+    branches: [main]
+    paths: ["tools/cards.py", "tools/fonts/**", "site/data/shows.json", ".github/workflows/cards.yml"]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: cards
+  cancel-in-progress: false
+
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Let the site update finish first, so a new show's artwork is known
+        if: github.event_name == 'push'
+        run: sleep 240
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pillow
+      - name: Draw the cards
+        run: |
+          git fetch -q --depth 1 origin run-data
+          git show FETCH_HEAD:feed-data.json > /tmp/feed-data.json
+          python tools/cards.py /tmp/feed-data.json --only "${{ inputs.only }}"
+      - name: Save any that changed
+        id: save
+        run: |
+          git add site/cards
+          if git diff --cached --quiet; then echo "changed=no" >> "$GITHUB_OUTPUT"; echo "No card changed."; exit 0; fi
+          git -c user.name="squelch-updater" -c user.email="noreply@github.com" commit -q -m "Update clip cards"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
+          echo "changed=yes" >> "$GITHUB_OUTPUT"
+      - name: Republish the site with the new cards
+        if: steps.save.outputs.changed == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run update.yml --ref main

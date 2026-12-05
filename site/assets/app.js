@@ -724,7 +724,11 @@
   function hostOf(u) { try { return new URL(u).hostname; } catch (e) { return ""; } }
   function clipLink(c) {
     var base = (safeUrl(SITE.url) || location.href.split(/[?#]/)[0]).replace(/\/$/, "");
-    return base + "/#clip=" + [c.s, Math.round(c.a), Math.round(c.b), hashOf(c.u), b64(c.u)].join("~");
+    var s = byId[c.s], key = hashOf(c.u);
+    // An episode the site lists has its own small page, so the link shows that show's card when shared.
+    var listed = s && (s.episodes || []).some(function (e) { return e.audio && hashOf(e.audio) === key; });
+    if (listed && /^[a-z0-9-]+$/.test(c.s)) return base + "/c/" + c.s + "/" + key + "/?a=" + Math.round(c.a) + "&b=" + Math.round(c.b);
+    return base + "/#clip=" + [c.s, Math.round(c.a), Math.round(c.b), key, b64(c.u)].join("~");
   }
   function readClip(str) {
     var p = String(str).split("~"), s = byId[p[0]], a = +p[1], b = +p[2];
