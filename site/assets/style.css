@@ -430,3 +430,6 @@ a.linkbtn{display:inline-flex;align-items:center}
 @media (prefers-reduced-motion:reduce){.clband,.clh{transition:none}}
 @media (max-width:480px){.clcell{gap:2px;padding:4px}.clcell b{min-width:54px;font-size:17px}.clstrip{margin-left:16px;margin-right:16px}}
 #clmsg:empty{display:none}
+.clwords{margin:2px 0 0;font:400 14px/1.45 var(--disp);color:var(--g);text-wrap:pretty}
+.clwords i{font-style:normal;color:var(--y);font-weight:700;padding:0 2px}
+.clhead{flex-wrap:nowrap}.clhead .lab{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

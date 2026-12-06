@@ -908,7 +908,41 @@
     $("clhb").setAttribute("aria-valuenow", clip.b); $("clhb").setAttribute("aria-valuetext", clock(clip.b));
     $("clta").textContent = clock(clip.a); $("cltb").textContent = clock(clip.b); $("cllen").textContent = clock(clip.b - clip.a) + " long";
     if (msg !== undefined) $("clmsg").textContent = msg || (clipUsed ? "" : "Drag the yellow handles to set where your clip starts and ends.");
+    paintWords();
     paintHead();
+  }
+  // ---- what the clip says: its opening and closing words, from the episode's transcript when there is one ----
+  var wordsBy = {}, wordsKey = "";
+  function loadWords() {
+    if (!clip) return;
+    var u = clip.u, key = hashOf(u), s = byId[clip.s] || {};
+    var ep = (s.episodes || []).filter(function (e) { return e.audio === u; })[0];
+    if (!ep || !ep.words || wordsBy[key] !== undefined) return paintWords();
+    wordsBy[key] = null;
+    fetch("data/words/" + key + ".json").then(function (r) { return r.ok ? r.json() : null; }).then(function (rows) {
+      if (!rows || !rows.length) return;
+      var out = [], i, j, w, t0, t1;
+      for (i = 0; i < rows.length; i++) {              // spread each line's words evenly across the time it covers
+        w = String(rows[i][1]).split(/\s+/).filter(Boolean); t0 = +rows[i][0]; t1 = i + 1 < rows.length ? +rows[i + 1][0] : t0 + 6;
+        if (t1 - t0 > 15) t1 = t0 + 15;
+        for (j = 0; j < w.length; j++) out.push([t0 + (t1 - t0) * j / w.length, w[j]]);
+      }
+      wordsBy[key] = out; wordsKey = ""; paintWords();
+    }).catch(function () {});
+  }
+  function paintWords() {
+    var el = $("clwords"); if (!el || !clip) return;
+    var ws = wordsBy[hashOf(clip.u)], key = clip.a + "~" + clip.b;
+    if (!ws) { el.hidden = true; return; }
+    if (key === wordsKey && !el.hidden) return;
+    wordsKey = key;
+    var lo = 0, hi = ws.length, m, i, got = [], n = window.innerWidth < 600 ? 9 : 15;
+    while (lo < hi) { m = (lo + hi) >> 1; if (ws[m][0] < clip.a) lo = m + 1; else hi = m; }
+    for (i = lo; i < ws.length && ws[i][0] < clip.b; i++) got.push(ws[i][1]);
+    if (!got.length) { el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = got.length <= n * 2 + 2 ? "“" + esc(got.join(" ")) + "”"
+      : "“" + esc(got.slice(0, n).join(" ")) + ' <i>…</i> ' + esc(got.slice(-n).join(" ")) + "”";
   }
   function paintHead() {
     var ph = $("clph"); if (!ph || !view || !clip) return;
@@ -927,9 +961,10 @@
       '<div class="clread">' + cell("a", "start") + cell("b", "end") + '</div>' +
       '<div class="clstrip" id="clstrip"><div class="clticks" id="clticks" aria-hidden="true"></div><div class="clband" id="clband" data-h="m" title="Drag to slide the whole clip"></div>' +
       '<div class="clph" id="clph" aria-hidden="true" hidden></div>' + grip("a", "start") + grip("b", "end") + '</div>' +
+      '<p class="clwords" id="clwords" hidden></p>' +
       '<div class="cl clgo"><button class="btn sm" type="button" data-c="p">► preview</button><button class="btn sm y" type="button" data-c="m">make clip ›</button></div>' +
       '<p class="lab" id="clmsg" aria-live="polite"></p>';
-    fitView(); paintClip(msg || "");
+    fitView(); paintClip(msg || ""); loadWords();
   }
   (function () {                                       // dragging: a handle moves one end, the yellow band slides the whole clip
     var box = $("clipper"), lastX = 0, raf = 0;

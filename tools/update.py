@@ -342,12 +342,14 @@ def parse_feed(xml_bytes, deep=True):
                 if len(cues) > 20:
                     ep["_windows"] = windows(cues)
                     ep["stops"] = sentence_stops(cues)
+                    ep["_cues"] = cues
                     break
             if not ep["_windows"] and ep["audio"]:
                 cues = made_transcript(ep["audio"])
                 if len(cues) > 20:
                     ep["_windows"] = windows(cues)
                     ep["stops"] = sentence_stops(cues)
+                    ep["_cues"] = cues
                     ep["made_transcript"] = True
         info["episodes"].append(ep)
     return info
@@ -468,6 +470,19 @@ CLIP_PAGE = """<!doctype html>
 </script>
 </head><body><p>Opening the clip. <a href="../../../#show-{show}">{name} on Squelch</a></p></body></html>
 """
+
+
+def write_words(out, ep):
+    """The words of an episode with their times, as a small file the clip tool reads to show what a clip says."""
+    cues = ep.pop("_cues", None)
+    if not cues or not ep.get("audio"):
+        return
+    rows = [[round(float(c[0]), 1), " ".join(str(c[1]).split())] for c in cues if str(c[1]).strip()]
+    d = os.path.join(out, "data", "words")
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, clip_key(ep["audio"]) + ".json"), "w", encoding="utf-8") as f:
+        json.dump(rows, f, ensure_ascii=False, separators=(",", ":"))
+    ep["words"] = True
 
 
 def clip_key(url):
@@ -711,6 +726,7 @@ def main():
     for s in out_shows:                                  # working text stays out of the published data
         for e in s["episodes"]:
             e.pop("_notes", None); e.pop("_windows", None)
+            write_words(a.out, e)
     when = corpus.get("generated") if a.offline else NOW.isoformat()
     topic_list, outliers = crosstalk.build_topics(corpus, now_iso=when, window_days=TOPIC_WINDOW_DAYS, extras=True,
                                                   ignore=cfg.get("crosstalk", {}).get("ignore", []),
