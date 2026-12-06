@@ -180,7 +180,14 @@
      "time": "20:00",
      "tz": "America/New_York",
      "hours": 2
-    }
+    },
+  {
+   "id": "randumb-thoughts",
+   "name": "Randumb Thoughts",
+   "feed": "https://randumbthoughts.com/feed/podcast/",
+   "website": "https://randumbthoughts.com",
+   "schedule": []
+  }
    ],
    "transcribe": false,
    "feed": "https://feed.homegrownhits.xyz/feed.xml",

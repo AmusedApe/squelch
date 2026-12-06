@@ -1,18 +1,26 @@
 {
  "_help": "Shows being considered for Squelch. Add an entry with a name, and an apple_id or feed if known. The 'Check candidate shows' job reads each feed and writes report.md here. Nothing in this file appears on the site.",
- "candidates": [
-  {"name": "Grumpy Old Bens", "apple_id": "1469485620"},
-  {"name": "Moe Factz with Adam Curry"},
-  {"name": "Mere Mortals Book Reviews", "apple_id": "1553609495"},
-  {"name": "Mere Mortals"},
-  {"name": "Value 4 Value"},
-  {"name": "The Grimerica Show"},
-  {"name": "Grimerica Outlawed"},
-  {"name": "Curry and The Keeper"},
-  {"name": "Disaffected"},
-  {"name": "AMERICAPLUS"},
-  {"name": "The Mike Neumann Show"},
-  {"name": "Point and Click News"},
-  {"name": "Sir Gene Speaks"}
+ "candidates": [],
+ "rules": [
+  "Published recently for its own pace (never more than 75 days ago) and at least three episodes in four months.",
+  "No ads or sponsors.",
+  "Free to hear, no part behind a paywall.",
+  "US shows only, for now.",
+  "Not about books. News, media, politics, tech, money, culture; under-reported and fringe subjects are fine if they deal with current events."
+ ],
+ "passed_on": [
+  "Mere Mortals Book Reviews (books)",
+  "The Grimerica Show",
+  "Grimerica Outlawed (skipped for now)",
+  "Disaffected (ads)",
+  "DeProgram with Ted Rall and Jamarl Thomas",
+  "World Ablaze with George Fontes",
+  "Government Secrets",
+  "Paul English Live",
+  "The Shelley Tasker Show",
+  "Sunday Roast",
+  "The Vance Crowe Podcast",
+  "Grumpy Old Bens (dormant)",
+  "Moe Factz (ended)"
  ]
 }
