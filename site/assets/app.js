@@ -247,10 +247,12 @@
     var p = prevSpot;
     if (!p) return;
     track("go-back");
-    setTour(null);
+    var dial = tour && tour.kind === "dial" ? tour : null;           // stay on the dial, so "next show" is still there
+    if (!dial) setTour(null);
     var m = {}; for (var k in p.meta) m[k] = p.meta[k];
     m.t = Math.max(0, p.t - 3); m.t0 = null; m.btn = null;
     play(m);
+    if (dial) setLocked(true);
   }
   // ---- the player's own controls. Two faces: a set of takes that moves on by itself, or one whole episode. ----
   var pSig = "", scrub = null;
