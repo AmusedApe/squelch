@@ -194,7 +194,8 @@
   function setLocked(v) {
     locked = v;
     $("pstay").setAttribute("aria-pressed", v ? "true" : "false");
-    $("pstay").textContent = v ? "✓ staying" : "stay here";
+    $("pstay").textContent = v ? "✓ staying" : "stay";
+    if (v) $("pcount").hidden = true;
     $("keep").setAttribute("aria-pressed", v ? "true" : "false");
     $("keep").textContent = v ? "✓ staying on this episode" : "► keep listening";
   }
@@ -202,7 +203,7 @@
     tour = t;
     $("pstay").hidden = !t;
     $("pnext").hidden = !t || t.kind === "clip";
-    $("pnext").textContent = "next ›";
+    $("pcount").hidden = true; $("pcount").textContent = "";
     if (!t || t.kind !== "dial") $("rig").classList.remove("playing-dial");
     if (!t) setLocked(false);
   }
@@ -260,7 +261,8 @@
   aud.addEventListener("timeupdate", function () {
     if (tour && tour.kind !== "clip") {                               // say how long until it moves on
       var left = tour.end && nowMeta && aud.currentTime >= (nowMeta.t || 0) - 2 ? tour.end - aud.currentTime : 0;
-      $("pnext").textContent = !locked && left > 0 ? "next in " + clock(left) + " ›" : "next ›";
+      var show = !locked && left > 0;
+      $("pcount").hidden = !show; if (show) $("pcount").textContent = "next in " + clock(left);
     }
     if (tour && !locked && tour.end && aud.currentTime >= tour.end) advance();
   });
