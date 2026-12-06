@@ -543,7 +543,7 @@ body.playing{padding-bottom:100px}
   .ptxt b{font-size:18px}.ptxt span{font-size:13px}
   .pbar{grid-column:1/-1;grid-row:auto}
   .pbtns{grid-column:1/-1;grid-row:auto;flex-wrap:wrap}
-  #pclip{flex:none;margin-left:auto}
+  #pclip{flex:1 1 0;min-width:0;margin-left:0;justify-content:center}
   #pstay{flex:1 0 100%;margin-left:0;justify-content:center}
   .pmore{flex:1 0 100%;text-align:left;padding-left:0}
   body.playing{padding-bottom:250px}
