@@ -549,3 +549,10 @@ body.playing{padding-bottom:100px}
   body.playing{padding-bottom:250px}
 }
 @media (max-width:360px){.pib{width:46px}.pplay{width:56px}}
+
+/* naming clips */
+.clren{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.clname{flex:1 0 100%;width:100%;min-width:0;font:700 17px var(--disp);min-height:44px;padding:0 12px;background:#E7E4D8;color:var(--k);border:2px solid var(--k);border-radius:0}
+.clname:focus{outline:3px solid var(--k);outline-offset:1px}
+#myclips .clren .btn.sm{background:var(--k);color:var(--y);border-color:var(--k)}
+#myclips .clacts{flex-wrap:wrap;gap:4px 16px}

@@ -500,10 +500,10 @@
         go(pos - 1, from);
         if (over) setLocked(true);
       } });
-      play({ audio: g.audio, t: at || g.t, t0: g.t, title: sh.name, sub: tp.label + " · take " + (pos + 1) + " of " + timed.length, image: sh.image, show: g.show, ep: g.episode, btn: btnOf });
+      play({ audio: g.audio, t: at || g.t, t0: g.t, title: sh.name, sub: tp.label + " · take " + (pos + 1) + " of " + timed.length, image: sh.image, show: g.show, ep: g.episode, topic: tp.label, btn: btnOf });
     } else {
       setTour(null);
-      play({ audio: g.audio, t: g.t, title: sh.name, sub: tp.label + " · " + g.episode, image: sh.image, show: g.show, ep: g.episode, btn: btnOf });
+      play({ audio: g.audio, t: g.t, title: sh.name, sub: tp.label + " · " + g.episode, image: sh.image, show: g.show, ep: g.episode, topic: tp.label, btn: btnOf });
     }
     Array.prototype.forEach.call(document.querySelectorAll("#segs .seg"), function (el) { el.classList.toggle("on", !!btnOf && el.contains(btnOf)); });
   }
@@ -950,7 +950,7 @@
     }
     if (what === "save") {
       if (!clips.some(function (k) { return k.u === c.u && k.a === c.a && k.b === c.b; })) {
-        clips.unshift({ s: c.s, u: c.u, ep: c.ep, a: c.a, b: c.b, made: Date.now() });
+        clips.unshift({ s: c.s, u: c.u, ep: c.ep, a: c.a, b: c.b, made: Date.now(), n: clipName(c) });
         clips = clips.slice(0, 500); saveClips(); renderClips();
       }
       track("clip-save", c.s); b.textContent = "✓ Saved to my clips";
@@ -1111,7 +1111,7 @@
   function openClipper() {
     if (!nowMeta || !nowMeta.show) return;
     var t = Math.floor(aud.currentTime || nowMeta.t || 0);
-    clip = { s: nowMeta.show, u: nowMeta.audio, ep: nowMeta.ep || "", a: Math.max(0, t - 5), b: Math.max(0, t - 5) + 60 };
+    clip = { s: nowMeta.show, u: nowMeta.audio, ep: nowMeta.ep || "", a: Math.max(0, t - 5), b: Math.max(0, t - 5) + 60, topic: nowMeta.topic || "" };
     $("clipper").hidden = false; clipBtn(true);
     drawClipper(); track("clip-tool");
   }
@@ -1133,7 +1133,14 @@
     }
     fitView(); paintClip(msg);
   });
-  var clipShown = 8, clipArmed = -1;
+  var clipShown = 8, clipArmed = -1, clipEdit = -1;
+  // A name for a clip nobody has named: the segment it falls in, else the topic it was heard under, else the show and the time.
+  function clipName(c) {
+    if (c.n) return c.n;
+    var s = byId[c.s] || { name: c.s }, ep = (s.episodes || []).filter(function (e) { return e.audio === c.u; })[0], ch = "";
+    ((ep && ep.chapters) || []).forEach(function (x) { if (x.t <= c.a + 2 && x.title && !SKIP.test(x.title)) ch = x.title; });
+    return (ch || c.topic || s.name + " at " + clock(c.a)).slice(0, 80);
+  }
   function renderClips() {
     var n = clips.length, q = ($("clipq").value || "").toLowerCase().trim(), only = $("clipshow").value, names = {}, order = [];
     clips.forEach(function (c) { if (!names[c.s]) { names[c.s] = (byId[c.s] || {}).name || c.s; order.push(c.s); } });
@@ -1146,7 +1153,7 @@
     var hits = [];
     clips.forEach(function (c, j) {
       if (only && c.s !== only) return;
-      if (q && ((names[c.s] || "") + " " + (c.ep || "")).toLowerCase().indexOf(q) < 0) return;
+      if (q && (clipName(c) + " " + (names[c.s] || "") + " " + (c.ep || "")).toLowerCase().indexOf(q) < 0) return;
       hits.push(j);
     });
     $("clipcount").textContent = !n ? "" : (q || only) ? hits.length + " of " + n + (n === 1 ? " clip" : " clips")
@@ -1154,11 +1161,16 @@
     var canShare = typeof navigator.share === "function";
     $("cliplist").innerHTML = hits.slice(0, clipShown).map(function (j) {
       var c = clips[j], s = byId[c.s] || { name: c.s }, when = c.made ? new Date(c.made).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "";
-      return '<div class="seg"><button class="playbtn" type="button" data-j="' + j + '" aria-label="Play this ' + esc(s.name) + ' clip">' + PLAY + '</button><div><b>' + esc(s.name) + '</b>' +
-        '<small>' + clock(c.b - c.a) + ' · ' + esc(c.ep) + (when ? ' · saved ' + when : '') + '</small>' +
-        '<span class="clacts">' + (canShare ? '<button class="linkbtn" type="button" data-share="' + j + '">share</button>' : '') +
+      var nm = clipName(c), editing = clipEdit === j;
+      return '<div class="seg"><button class="playbtn" type="button" data-j="' + j + '" aria-label="Play the clip ' + esc(nm) + '">' + PLAY + '</button><div>' +
+        (editing ? '<span class="clren"><input class="clname" id="clname" type="text" maxlength="80" value="' + esc(nm) + '" aria-label="Name for this clip">' +
+            '<button class="btn sm" type="button" data-rensave="' + j + '">save</button><button class="linkbtn" type="button" data-rencancel="1">cancel</button></span>'
+          : '<b>' + esc(nm) + '</b>') +
+        '<small>' + esc(s.name) + ' · ' + clock(c.b - c.a) + ' · ' + esc(c.ep) + (when ? ' · saved ' + when : '') + '</small>' +
+        (editing ? '' : '<span class="clacts">' + (canShare ? '<button class="linkbtn" type="button" data-share="' + j + '">share</button>' : '') +
         '<button class="linkbtn" type="button" data-copy="' + j + '">copy link</button>' +
-        '<button class="linkbtn" type="button" data-del="' + j + '">' + (clipArmed === j ? "tap again to remove" : "remove") + '</button></span></div></div>';
+        '<button class="linkbtn" type="button" data-ren="' + j + '">rename</button>' +
+        '<button class="linkbtn" type="button" data-del="' + j + '">' + (clipArmed === j ? "tap again to remove" : "remove") + '</button></span>') + '</div></div>';
     }).join("") || (n ? '<p class="clipnone">No clips match that. Try a show name or a word from the episode title.</p>' : "");
     var left = hits.length - clipShown;
     $("clipmore").hidden = left <= 0; if (left > 0) $("clipmore").textContent = "show " + Math.min(8, left) + " more";
@@ -1167,6 +1179,9 @@
     var t = ev.target.closest ? ev.target.closest("button") : null;
     if (!t) return;
     if (t.hasAttribute("data-j")) { var c = clips[+t.getAttribute("data-j")]; if (c) playClip(c, t); }
+    else if (t.hasAttribute("data-ren")) { clipEdit = +t.getAttribute("data-ren"); clipArmed = -1; renderClips(); var f = $("clname"); if (f) { f.focus(); f.select(); } }
+    else if (t.hasAttribute("data-rensave")) renameClip(+t.getAttribute("data-rensave"));
+    else if (t.hasAttribute("data-rencancel")) { clipEdit = -1; renderClips(); }
     else if (t.hasAttribute("data-del")) {                       // two taps, so a slip of the thumb doesn't lose a clip
       var d = +t.getAttribute("data-del");
       if (clipArmed === d) { clips.splice(d, 1); clipArmed = -1; saveClips(); track("clip-remove"); } else clipArmed = d;
@@ -1183,7 +1198,17 @@
       try { navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
     }
   });
-  $("clipq").addEventListener("input", function () { clipShown = 8; clipArmed = -1; renderClips(); });
+  function renameClip(j) {
+    var f = $("clname"), v = f ? f.value.replace(/\s+/g, " ").trim().slice(0, 80) : "";
+    if (clips[j] && v) { clips[j].n = v; saveClips(); track("clip-rename"); }
+    clipEdit = -1; renderClips();
+  }
+  $("cliplist").addEventListener("keydown", function (ev) {
+    if (!ev.target || ev.target.id !== "clname") return;
+    if (ev.key === "Enter") { ev.preventDefault(); renameClip(clipEdit); }
+    else if (ev.key === "Escape") { clipEdit = -1; renderClips(); }
+  });
+  $("clipq").addEventListener("input", function () { clipShown = 8; clipArmed = -1; clipEdit = -1; renderClips(); });
   $("clipshow").addEventListener("change", function () { clipShown = 8; clipArmed = -1; renderClips(); });
   $("clipmore").addEventListener("click", function () { clipShown += 8; renderClips(); });
   $("clipstart").addEventListener("click", function () { var b = $("herotrend"); if (b) b.click(); track("clip-start"); });
