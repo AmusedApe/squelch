@@ -304,7 +304,7 @@
   $("pplay").addEventListener("click", function () {
     if (aud.paused) { var pr = aud.play(); if (pr && pr.catch) pr.catch(function () {}); } else aud.pause();
   });
-  $("pnext").addEventListener("click", function () { track("next"); advance(); });
+  $("pnext").addEventListener("click", function () { track("next"); if (tour && tour.kind === "dial") tuneSound(); advance(); });
   $("pprev").addEventListener("click", function () { if (tour && tour.back) { track("prev"); tour.back(); } else goBack(); });
   $("pstay").addEventListener("click", function () {
     track("keep-listening", tour ? tour.kind : "");
@@ -476,8 +476,28 @@
     dialFace(face);
     play({ audio: ep.audio, t: from, title: s.name, sub: ep.title, image: ep.image || s.image, show: s.id, ep: ep.title, dial: face });
   }
-  $("knob").addEventListener("click", function () { track("dial"); spin(); });
-  $("spin").addEventListener("click", function () { track("dial"); spin(); });
+  // The sound of the dial: a short tune-in, played only when a listener turns it by hand.
+  var tuneCtx = null, tuneBuf = null, tuneAsked = false;
+  function tuneSound() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      if (!tuneCtx) tuneCtx = new AC();
+      if (tuneCtx.state === "suspended") tuneCtx.resume();
+      var go = function () {
+        if (!tuneBuf) return;
+        var src = tuneCtx.createBufferSource(), g = tuneCtx.createGain();
+        src.buffer = tuneBuf; g.gain.value = 0.8; src.connect(g); g.connect(tuneCtx.destination); src.start();
+      };
+      if (tuneBuf) return go();
+      if (tuneAsked) return;
+      tuneAsked = true;
+      fetch("assets/tune.wav").then(function (r) { return r.arrayBuffer(); }).then(function (b) {
+        tuneCtx.decodeAudioData(b, function (buf) { tuneBuf = buf; go(); }, function () {});
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  $("knob").addEventListener("click", function () { track("dial"); tuneSound(); spin(); });
+  $("spin").addEventListener("click", function () { track("dial"); tuneSound(); spin(); });
   $("keep").addEventListener("click", function () { setLocked(!locked); });
   if (pool.length) $("freq").textContent = "ch -- / " + ("0" + pool.length).slice(-2);
 
