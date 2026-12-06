@@ -201,11 +201,12 @@
   </div>
 </section>
 
-<section class="blk" id="myclips">
+<section class="cuts" id="myclips">
   <div class="wrap">
-    <div class="head">
-      <div><span class="num">06 / my clips</span><h2>My<br>clips.</h2></div>
+    <div class="cutshead">
+      <div><span class="num">06 / my clips</span><h2>My clips.</h2></div>
       <p>Your best bits, kept in one place. Every clip you share sends a new listener straight to the show it came from.</p>
+      <div class="cutacts"><span class="num" id="clipcount"></span></div>
     </div>
     <div class="clipempty" id="clipempty">
       <h3>Nothing saved yet.</h3>
@@ -216,16 +217,13 @@
       </ol>
       <button class="btn y" type="button" id="clipstart">► start listening</button>
     </div>
-    <div class="cliptools" id="cliptools" hidden>
-      <span class="num" id="clipcount"></span>
-      <div class="clipfind" id="clipfind" hidden>
-        <input id="clipq" type="search" placeholder="search your clips…" autocomplete="off" aria-label="Search your clips">
-        <select id="clipshow" aria-label="Show only clips from one show"></select>
-      </div>
+    <div class="clipfind" id="clipfind" hidden>
+      <input id="clipq" type="search" placeholder="search your clips…" autocomplete="off" aria-label="Search your clips">
+      <select id="clipshow" aria-label="Show only clips from one show"></select>
     </div>
     <div id="cliplist"></div>
     <button class="btn" type="button" id="clipmore" hidden>show more</button>
-    <p class="lab clipnote" id="clipnote" hidden>Saved on this device only. They won't follow you to another phone or computer.</p>
+    <p class="clipnote" id="clipnote" hidden>Saved on this device only. They won't follow you to another phone or computer.</p>
   </div>
 </section>
 
@@ -253,7 +251,7 @@
       <li><span class="lab">03</span><h3>Publish a transcript</h3><p>With a transcript in your feed (VTT or SRT), Squelch can find a topic even when it isn't in a chapter title, and start a few seconds before it comes up. If your feed has none, Squelch makes its own from your latest episode so it can be searched. It's machine-made and never published as text.</p></li>
       <li><span class="lab">04</span><h3>Announce live shows</h3><p>A live item in your feed puts one-off live episodes on the schedule and marks you “live now” while you're on air.</p></li>
       <li><span class="lab">05</span><h3>Add a support link</h3><p>A funding tag in your feed becomes the “support” link on your listing. Your website link and artwork come from the feed too.</p></li>
-      <li><span class="lab">06</span><h3>Join in, fix or opt out</h3><p>Want your show considered, a detail corrected or your listing removed? DM <a href="https://x.com/moonmatterai">@moonmatterai on X</a>.</p></li>
+      <li><span class="lab">06</span><h3>Join in, fix or opt out</h3><p>Want your show considered, a detail corrected or your listing removed? Message <a href="https://x.com/moonmatterai" rel="noopener">Scaramanga on X</a>.</p></li>
     </ol>
   </div>
 </section>
@@ -261,7 +259,17 @@
 
 <footer>
   <div class="wrap">
-    <p class="fine">Squelch is an independent, fan-made guide built by Scaramanga. It is not affiliated with any show listed or with Voidzero Community Radio. Every show belongs to its hosts, and audio plays from each show's own feed. Artwork by Scaramanga. <span id="updated"></span></p>
+    <div class="me">
+      <img src="assets/scaramanga.jpg" alt="Scaramanga" width="96" height="96" loading="lazy">
+      <div><span class="num">a note from scaramanga</span><h2>Why I built this.</h2></div>
+    </div>
+    <div class="fnote">
+      <p>The best shows I know have no network behind them, no ad budget and no algorithm doing them favors. They have a microphone, something to say and listeners who keep them on the air. That also makes them hard to find.</p>
+      <p>Squelch is my fix. One place to tune in, hear what they're all talking about and pass the good bits on. It's free, it sells nothing and it answers to nobody. Call it a gift to the shows and to everyone who listens.</p>
+      <p>If it sent you somewhere good, tell a friend. If something's missing or broken, tell me.</p>
+      <p class="sig">Scaramanga <a href="https://x.com/moonmatterai" rel="noopener">find me on X ›</a></p>
+    </div>
+    <p class="fine">Squelch is an independent guide. It is not affiliated with any show listed or with Voidzero Community Radio. Every show's name, artwork and audio belong to the people who make it, and audio plays from each show's own feed. Site design and artwork © 2026 Moon Matter Media. <span id="updated"></span></p>
   </div>
 </footer>
 

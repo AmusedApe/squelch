@@ -1043,7 +1043,7 @@
     var n = clips.length, q = ($("clipq").value || "").toLowerCase().trim(), only = $("clipshow").value, names = {}, order = [];
     clips.forEach(function (c) { if (!names[c.s]) { names[c.s] = (byId[c.s] || {}).name || c.s; order.push(c.s); } });
     $("navclips").textContent = n ? n : "";
-    $("clipempty").hidden = !!n; $("cliptools").hidden = !n; $("clipnote").hidden = !n;
+    $("clipempty").hidden = !!n; $("clipnote").hidden = !n;
     $("clipfind").hidden = n < 5; $("clipshow").hidden = order.length < 2;
     if (only && !names[only]) only = "";
     $("clipshow").innerHTML = '<option value="">all shows</option>' + order.sort(function (x, y) { return names[x] < names[y] ? -1 : 1; }).map(function (id) {
