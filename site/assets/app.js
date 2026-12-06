@@ -870,17 +870,110 @@
   ["timeupdate", "playing", "pause"].forEach(function (n) { aud.addEventListener(n, syncLb); });
   function clipBtn(on) { var b = $("pclip"); b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "\u2715 cancel clip" : "clip this"; }
   function closeClipper() { $("clipper").hidden = true; clip = null; clipBtn(false); }
-  function drawClipper(msg) {
-    var row = function (k, name) {
-      var nb = function (d, lab) { return '<button class="btn sm nb" type="button" data-c="' + k + d + '" aria-label="Move the ' + (k === "a" ? "start " : "end ") + lab + ' seconds">' + lab + '</button>'; };
-      return '<div class="cl">' + nb("-5", "−5") + nb("-1", "−1") + '<b><small>' + name + '</small>' + clock(clip[k]) + '</b>' + nb("+1", "+1") + nb("+5", "+5") +
-        '<button class="btn sm nb" type="button" data-c="' + k + '=" aria-label="Set to where it is playing now">now</button></div>';
-    };
-    $("clipper").innerHTML = '<div class="cl clhead"><span class="lab">clip from ' + esc((byId[clip.s] || {}).name || "") + ' · ' + clock(clip.b - clip.a) + ' long</span>' +
-      '<button class="pclose" type="button" data-c="x" aria-label="Close the clip tool">✕</button></div>' + row("a", "starts") + row("b", "ends") +
-      '<div class="cl"><button class="btn sm" type="button" data-c="p">► preview</button><button class="btn sm y" type="button" data-c="m">make clip ›</button></div>' +
-      '<p class="lab" id="clmsg" aria-live="polite">' + esc(msg || "") + '</p>';
+  // ---- the trimming strip: a ruler of the episode around the clip, with a handle to drag at each end ----
+  var view = null, drag = null, keyT = 0;
+  function clipDur() { var d = aud.duration; return (isFinite(d) && d > 0) ? Math.floor(d) : Math.max(clip.b + 900, 14400); }
+  function fitView() {                                 // show the clip with room either side
+    var len = clip.b - clip.a, pad = Math.max(45, Math.round(len * 0.6)), a = clip.a - pad, b = clip.b + pad, d = clipDur();
+    if (a < 0) { b -= a; a = 0; }
+    if (b > d) { a = Math.max(0, a - (b - d)); b = d; }
+    view = { a: a, b: b };
   }
+  function setEdge(side, t) {                          // move one end (or "m": the whole clip), inside the rules. Returns a note if a limit was hit.
+    var d = clipDur(), len = clip.b - clip.a, note = "";
+    t = Math.round(t);
+    if (side === "a") { if (t < clip.b - MAXCLIP) note = "clips top out at five minutes."; clip.a = Math.min(clip.b - 3, Math.max(0, clip.b - MAXCLIP, t)); }
+    else if (side === "b") { if (t > clip.a + MAXCLIP) note = "clips top out at five minutes."; clip.b = Math.max(clip.a + 3, Math.min(d, clip.a + MAXCLIP, t)); }
+    else { clip.a = Math.min(Math.max(0, d - len), Math.max(0, t)); clip.b = clip.a + len; }
+    return note;
+  }
+  function audition(side) {                            // let the edge that just moved be heard
+    setLocked(false);
+    setTour({ kind: "clip", end: clip.b, next: function () { aud.pause(); setTour(null); } });
+    $("pstay").textContent = "keep listening";
+    seekTo(side === "b" ? Math.max(clip.a, clip.b - 3) : clip.a);
+    var pr = aud.play(); if (pr && pr.catch) pr.catch(function () {});
+    return side === "b" ? "playing the end of your clip." : side === "a" ? "playing the start of your clip." : "";
+  }
+  function paintClip(msg) {
+    if (!clip || !view || !$("clstrip")) return;
+    var span = view.b - view.a, pc = function (t) { return ((t - view.a) / span * 100).toFixed(3) + "%"; };
+    var steps = [5, 10, 15, 30, 60, 120, 300, 600], step = 600, k, t, h = "";
+    for (k = 0; k < steps.length; k++) if (span / steps[k] <= 13) { step = steps[k]; break; }
+    for (t = Math.ceil(view.a / step) * step; t <= view.b; t += step) h += '<i class="tk' + ((t / step) % 2 ? "" : " mj") + '" style="left:' + pc(t) + '">' + ((t / step) % 2 ? "" : "<s>" + clock(t) + "</s>") + '</i>';
+    $("clticks").innerHTML = h;
+    $("clband").style.left = pc(clip.a); $("clband").style.width = ((clip.b - clip.a) / span * 100).toFixed(3) + "%";
+    $("clha").style.left = pc(clip.a); $("clhb").style.left = pc(clip.b);
+    $("clha").setAttribute("aria-valuenow", clip.a); $("clha").setAttribute("aria-valuetext", clock(clip.a));
+    $("clhb").setAttribute("aria-valuenow", clip.b); $("clhb").setAttribute("aria-valuetext", clock(clip.b));
+    $("clta").textContent = clock(clip.a); $("cltb").textContent = clock(clip.b); $("cllen").textContent = clock(clip.b - clip.a) + " long";
+    if (msg !== undefined) $("clmsg").textContent = msg || "Drag the yellow handles to set where your clip starts and ends.";
+    paintHead();
+  }
+  function paintHead() {
+    var ph = $("clph"); if (!ph || !view || !clip) return;
+    var t = aud.currentTime || 0, on = t >= view.a && t <= view.b && nowMeta && nowMeta.audio === clip.u;
+    ph.hidden = !on; if (on) ph.style.left = ((t - view.a) / (view.b - view.a) * 100).toFixed(3) + "%";
+  }
+  aud.addEventListener("timeupdate", function () { if (clip && !$("clipper").hidden) paintHead(); });
+  function drawClipper(msg) {
+    var cell = function (k, name) {
+      var nb = function (d, lab, say) { return '<button class="btn sm nb" type="button" data-c="' + k + d + '" aria-label="Move the ' + name + ' one second ' + say + '">' + lab + '</button>'; };
+      return '<div class="clcell">' + nb("-1", "−1", "earlier") + '<b><small>' + name + 's</small><span id="clt' + k + '"></span></b>' + nb("+1", "+1", "later") + '</div>';
+    };
+    var grip = function (k, name) { return '<button class="clh clh' + k + '" id="clh' + k + '" type="button" data-h="' + k + '" role="slider" aria-label="Clip ' + name + '. Drag, or use the arrow keys." aria-valuemin="0"><i></i></button>'; };
+    $("clipper").innerHTML = '<div class="cl clhead"><span class="lab">clip from ' + esc((byId[clip.s] || {}).name || "") + ' · <span id="cllen"></span></span>' +
+      '<button class="pclose" type="button" data-c="x" aria-label="Close the clip tool">✕</button></div>' +
+      '<div class="clread">' + cell("a", "start") + cell("b", "end") + '</div>' +
+      '<div class="clstrip" id="clstrip"><div class="clticks" id="clticks" aria-hidden="true"></div><div class="clband" id="clband" data-h="m" title="Drag to slide the whole clip"></div>' +
+      '<div class="clph" id="clph" aria-hidden="true" hidden></div>' + grip("a", "start") + grip("b", "end") + '</div>' +
+      '<div class="cl clgo"><button class="btn sm" type="button" data-c="p">► preview</button><button class="btn sm y" type="button" data-c="m">make clip ›</button></div>' +
+      '<p class="lab" id="clmsg" aria-live="polite"></p>';
+    fitView(); paintClip(msg || "");
+  }
+  (function () {                                       // dragging: a handle moves one end, the yellow band slides the whole clip
+    var box = $("clipper"), lastX = 0, raf = 0;
+    function timeAt(x) { var r = $("clstrip").getBoundingClientRect(); return view.a + (x - r.left) / r.width * (view.b - view.a); }
+    function loop() {
+      if (!drag) return;
+      var r = $("clstrip").getBoundingClientRect(), span = view.b - view.a, sh = 0;
+      if (lastX < r.left + 26 && view.a > 0) sh = -Math.min(view.a, span * 0.012);                 // near an edge: the ruler rolls along
+      else if (lastX > r.right - 26 && view.b < clipDur()) sh = Math.min(clipDur() - view.b, span * 0.012);
+      if (sh) { view.a += sh; view.b += sh; }
+      drag.note = setEdge(drag.side, timeAt(lastX) - drag.off) || drag.note;
+      paintClip(drag.note || (drag.side === "m" ? "sliding the whole clip." : "let go to hear it."));
+      raf = requestAnimationFrame(loop);
+    }
+    box.addEventListener("pointerdown", function (ev) {
+      var h = ev.target.closest ? ev.target.closest("[data-h]") : null;
+      if (!h || !clip || (ev.button !== undefined && ev.button > 0)) return;
+      ev.preventDefault();
+      var side = h.getAttribute("data-h");
+      lastX = ev.clientX;
+      drag = { side: side, id: ev.pointerId, off: timeAt(ev.clientX) - (side === "b" ? clip.b : clip.a), note: "", el: h };
+      try { h.setPointerCapture(ev.pointerId); } catch (e) {}
+      if (!aud.paused) aud.pause();
+      $("clstrip").classList.add("drag"); h.classList.add("on");
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+    });
+    box.addEventListener("pointermove", function (ev) { if (drag && ev.pointerId === drag.id) lastX = ev.clientX; });
+    function drop(ev) {
+      if (!drag || (ev && ev.pointerId !== drag.id)) return;
+      var side = drag.side, el = drag.el; cancelAnimationFrame(raf); drag = null;
+      el.classList.remove("on"); if ($("clstrip")) $("clstrip").classList.remove("drag");
+      if (!clip) return;
+      fitView(); paintClip(audition(side === "b" ? "b" : "a")); track("clip-drag", side);
+    }
+    box.addEventListener("pointerup", drop); box.addEventListener("pointercancel", drop);
+    box.addEventListener("keydown", function (ev) {
+      var h = ev.target.closest ? ev.target.closest(".clh") : null; if (!h || !clip) return;
+      var by = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -5, PageUp: 5 }[ev.key]; if (!by) return;
+      ev.preventDefault();
+      var side = h.getAttribute("data-h"), note = setEdge(side, clip[side] + by * (ev.shiftKey ? 5 : 1));
+      fitView(); paintClip(note || "");
+      clearTimeout(keyT); keyT = setTimeout(function () { if (clip) paintClip(audition(side)); }, 600);
+    });
+  })();
   function openClipper() {
     if (!nowMeta || !nowMeta.show) return;
     var t = Math.floor(aud.currentTime || nowMeta.t || 0);
@@ -895,26 +988,16 @@
     var c = b.getAttribute("data-c"), side = c.charAt(0), nowT = Math.floor(aud.currentTime || 0), msg = "";
     if (c === "x") return closeClipper();
     var step = /^[ab][+-]\d$/.test(c) ? +c.slice(1) : 0;
-    if (step) clip[side] += step;
-    if (c === "a=" || c === "b=") clip[side] = nowT;
-    clip.a = Math.max(0, clip.a);
-    if (clip.b < clip.a + 3) { if (side === "a") clip.b = clip.a + 30; else clip.b = clip.a + 3; }
-    if (clip.b - clip.a > MAXCLIP) { if (side === "a") clip.a = clip.b - MAXCLIP; else clip.b = clip.a + MAXCLIP; msg = "clips top out at five minutes."; }
-    if (c === "p" || step) {             // preview the whole clip, or let the edge just moved be heard
-      setLocked(false);
-      setTour({ kind: "clip", end: clip.b, next: function () { aud.pause(); setTour(null); } });
-      $("pstay").textContent = "keep listening";
-      seekTo((step && side === "b") ? Math.max(clip.a, clip.b - 3) : clip.a);
-      var pr = aud.play(); if (pr && pr.catch) pr.catch(function () {});
-      if (step) msg = side === "a" ? "playing from the new start." : "playing the last three seconds before the new end.";
-    }
+    if (step) msg = setEdge(side, clip[side] + step);
+    if (step) { var heard = audition(side); msg = msg || heard; }
+    if (c === "p") { audition("a"); msg = "playing your clip."; }
     if (c === "m") {                                   // done trimming: show the finished clip and the ways to share it
       if (!aud.paused) aud.pause();
       setTour(null);
       $("clipper").hidden = true; clipBtn(false);
       return openMade(clip);
     }
-    drawClipper(msg);
+    fitView(); paintClip(msg);
   });
   function renderClips() {
     $("myclips").hidden = !clips.length;
