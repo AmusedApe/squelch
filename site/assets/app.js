@@ -206,6 +206,7 @@
     var url = safeUrl(meta.audio);
     if (!url) return;
     nowMeta = meta;
+    if (!meta.dial) dialIdle();                           // something else is playing now: the dial's display mustn't claim it
     if (!advancing) prevSpot = null;
     setCur(meta.btn || pendingBtn);
     syncCur(true);
@@ -252,7 +253,7 @@
     var m = {}; for (var k in p.meta) m[k] = p.meta[k];
     m.t = Math.max(0, p.t - 3); m.t0 = null; m.btn = null;
     play(m);
-    if (dial) setLocked(true);
+    if (dial) { setLocked(true); if (m.dial) dialFace(m.dial, "back where you were · " + clock(m.t)); }
   }
   // ---- the player's own controls. Two faces: a set of takes that moves on by itself, or one whole episode. ----
   var pSig = "", scrub = null;
@@ -425,6 +426,27 @@
   // ---------- the dial ----------
   var pool = D.shows.filter(function (s) { return (s.episodes || []).some(function (e) { return safeUrl(e.audio); }); });
   var turn = 0, cur = -1, HOP = 150, SKIP = /^(intro|outro|open|close|credits|donations?|end of show|pre-?show|start)\b/i;
+  function dialFace(f, where) {                       // what the dial's display says: always the show that is playing
+    var s = f.s, ep = f.ep;
+    $("needle").style.left = (6 + f.n * (88 / Math.max(1, pool.length - 1))) + "%";
+    $("freq").textContent = "ch " + ("0" + (f.n + 1)).slice(-2) + " / " + ("0" + pool.length).slice(-2);
+    $("dshow").textContent = s.name;
+    $("dep").textContent = ep.title + dot(ep.date);
+    $("dch").textContent = where || f.where;
+    var L = [];
+    if (safeUrl(s.website)) L.push('<a href="' + esc(safeUrl(s.website)) + '">show website</a>');
+    if (safeUrl(s.apple)) L.push('<a href="' + esc(safeUrl(s.apple)) + '">apple podcasts</a>');
+    if (safeUrl(s.support)) L.push('<a href="' + esc(safeUrl(s.support)) + '">support this show</a>');
+    L.push('<a href="#show-' + esc(s.id) + '">more</a>');
+    $("dlinks").innerHTML = L.join("");
+    cur = f.n;
+  }
+  function dialIdle() {
+    if (cur < 0) return;
+    cur = -1;
+    $("dshow").textContent = "Ready when you are"; $("dep").textContent = "Turn the dial to start."; $("dch").textContent = ""; $("dlinks").innerHTML = "";
+    $("freq").textContent = "ch -- / " + ("0" + pool.length).slice(-2);
+  }
   function spin() {
     if (!pool.length) { $("dshow").textContent = "No episodes yet"; $("dep").textContent = "Run the updater to load the shows."; return; }
     var mine = pool.filter(shown), use = mine.length ? mine : pool;
@@ -450,18 +472,9 @@
     setTour({ kind: "dial", end: end, next: spin });
     turn += 140 + Math.random() * 260;
     $("knob").style.transform = "rotate(" + turn + "deg)";
-    $("needle").style.left = (6 + n * (88 / Math.max(1, pool.length - 1))) + "%";
-    $("freq").textContent = "ch " + ("0" + (n + 1)).slice(-2) + " / " + ("0" + pool.length).slice(-2);
-    $("dshow").textContent = s.name;
-    $("dep").textContent = ep.title + dot(ep.date);
-    $("dch").textContent = where;
-    var L = [];
-    if (safeUrl(s.website)) L.push('<a href="' + esc(safeUrl(s.website)) + '">show website</a>');
-    if (safeUrl(s.apple)) L.push('<a href="' + esc(safeUrl(s.apple)) + '">apple podcasts</a>');
-    if (safeUrl(s.support)) L.push('<a href="' + esc(safeUrl(s.support)) + '">support this show</a>');
-    L.push('<a href="#show-' + esc(s.id) + '">more</a>');
-    $("dlinks").innerHTML = L.join("");
-    play({ audio: ep.audio, t: from, title: s.name, sub: ep.title, image: ep.image || s.image, show: s.id, ep: ep.title });
+    var face = { n: n, s: s, ep: ep, where: where };
+    dialFace(face);
+    play({ audio: ep.audio, t: from, title: s.name, sub: ep.title, image: ep.image || s.image, show: s.id, ep: ep.title, dial: face });
   }
   $("knob").addEventListener("click", function () { track("dial"); spin(); });
   $("spin").addEventListener("click", function () { track("dial"); spin(); });
