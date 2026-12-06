@@ -163,7 +163,7 @@
     if (tour.kind !== "clip" && nowMeta && !nowMeta.live) prevSpot = { meta: nowMeta, t: aud.currentTime };
     advancing = true;
     try { tour.next(); } finally { advancing = false; }
-    $("pback").hidden = !prevSpot;
+    drawPlayer();
   }
   // The round button that started what's playing turns into a pause button.
   function syncCur(playing) {
@@ -193,25 +193,20 @@
   }, true);
   function setLocked(v) {
     locked = v;
-    $("pstay").setAttribute("aria-pressed", v ? "true" : "false");
-    $("pstay").textContent = v ? "✓ staying" : "stay";
-    if (v) $("pcount").hidden = true;
     $("keep").setAttribute("aria-pressed", v ? "true" : "false");
     $("keep").textContent = v ? "✓ staying on this episode" : "► keep listening";
+    drawPlayer();
   }
   function setTour(t) {
     tour = t;
-    $("pstay").hidden = !t;
-    $("pnext").hidden = !t || t.kind === "clip";
-    $("pcount").hidden = true; $("pcount").textContent = "";
     if (!t || t.kind !== "dial") $("rig").classList.remove("playing-dial");
-    if (!t) setLocked(false);
+    if (!t) setLocked(false); else drawPlayer();
   }
   function play(meta) {
     var url = safeUrl(meta.audio);
     if (!url) return;
     nowMeta = meta;
-    if (!advancing) { prevSpot = null; $("pback").hidden = true; }
+    if (!advancing) prevSpot = null;
     setCur(meta.btn || pendingBtn);
     syncCur(true);
     $("pclip").hidden = !(meta.show && !meta.live);
@@ -222,6 +217,7 @@
     $("psub").textContent = meta.sub || "";
     player.hidden = false;
     document.body.classList.add("playing");
+    drawPlayer();
     if (meta.t) aud.addEventListener("loadedmetadata", function seek() {   // some servers ignore #t=
       aud.removeEventListener("loadedmetadata", seek);
       if (Math.abs(aud.currentTime - meta.t) > 2) { try { aud.currentTime = meta.t; } catch (e) {} }
@@ -245,27 +241,106 @@
   $("pclose").addEventListener("click", function () {
     aud.pause(); aud.removeAttribute("src"); aud.load();
     player.hidden = true; document.body.classList.remove("playing");
-    setTour(null); setCur(null); closeClipper(); nowMeta = null; prevSpot = null; $("pback").hidden = true;
+    setTour(null); setCur(null); closeClipper(); nowMeta = null; prevSpot = null;
   });
-  $("pnext").addEventListener("click", advance);
-  $("pback").addEventListener("click", function () {                 // back to the show it moved on from, and stay there
+  function goBack() {                                                // back to the show it moved on from, and stay there
     var p = prevSpot;
     if (!p) return;
     track("go-back");
     setTour(null);
     var m = {}; for (var k in p.meta) m[k] = p.meta[k];
-    m.t = Math.max(0, p.t - 3); m.btn = null;
+    m.t = Math.max(0, p.t - 3); m.t0 = null; m.btn = null;
     play(m);
-  });
-  $("pstay").addEventListener("click", function () { setLocked(!locked); });
-  aud.addEventListener("timeupdate", function () {
-    if (tour && tour.kind !== "clip") {                               // say how long until it moves on
-      var left = tour.end && nowMeta && aud.currentTime >= (nowMeta.t || 0) - 2 ? tour.end - aud.currentTime : 0;
-      var show = !locked && left > 0;
-      $("pcount").hidden = !show; if (show) $("pcount").textContent = "next in " + clock(left);
+  }
+  // ---- the player's own controls. Two faces: a set of takes that moves on by itself, or one whole episode. ----
+  var pSig = "", scrub = null;
+  function takeMode() { return !!tour && !locked; }
+  function drawPlayer() {
+    var tm = takeMode(), k = tour ? tour.kind : "", word = k === "dial" ? "show" : "take";
+    player.classList.toggle("takes", tm);
+    $("pprev").hidden = !(tm && ((k === "takes" && tour.pos > 0) || (k === "dial" && prevSpot)));
+    $("pnext").hidden = !(tm && k !== "clip");
+    $("prw").hidden = tm; $("pff").hidden = tm;
+    $("pprev").setAttribute("aria-label", "Previous " + word); $("pnext").setAttribute("aria-label", "Next " + word);
+    $("pstay").hidden = !tm;
+    $("pmore").hidden = !(tour && locked && k !== "clip");
+    $("pmore").textContent = "next " + word + " ›";
+    var n = tm ? (k === "takes" ? tour.n : 1) : 0, pos = tm && k === "takes" ? tour.pos : 0, sig = tm ? k + n + "/" + pos : "full", h = "", i;
+    if (sig !== pSig) {
+      pSig = sig;
+      if (tm) for (i = 0; i < n; i++) h += k === "takes" && i !== pos
+        ? '<button class="sg' + (i < pos ? " d" : "") + '" type="button" data-i="' + i + '" aria-label="Go to take ' + (i + 1) + ' of ' + n + '"><i></i></button>'
+        : '<span class="sg c"><i></i></span>';
+      else h = '<div class="pfull" id="pfull" role="slider" tabindex="0" aria-label="Position in the episode" aria-valuemin="0"><i id="pfill"></i><b id="pknob"></b></div>';
+      $("psegs").innerHTML = h;
     }
+    tickPlayer(); syncPlay();
+  }
+  function tickPlayer() {
+    if (player.hidden) return;
+    var t = aud.currentTime || 0;
+    if (takeMode()) {
+      var s0 = nowMeta ? (nowMeta.t0 != null ? nowMeta.t0 : nowMeta.t || 0) : 0, e = tour.end, on = t >= s0 - 2, len = e ? e - s0 : 0;
+      var el = on ? Math.max(0, t - s0) : 0, left = e ? (on ? Math.max(0, e - t) : len) : 0, k = tour.kind;
+      var cur = $("psegs").querySelector(".sg.c i"); if (cur) cur.style.width = (len > 0 ? Math.min(100, el / len * 100) : 0).toFixed(2) + "%";
+      $("pnow").textContent = clock(el);
+      $("pcount").textContent = !e ? "" : (k === "clip" ? "clip ends in " : k === "dial" ? "next show in " : tour.pos + 1 >= tour.n ? "last take · ends in " : "next take in ") + clock(left);
+    } else {
+      var d = aud.duration, ok = isFinite(d) && d > 0, at = scrub != null ? scrub : t, pc = ok ? Math.min(100, at / d * 100).toFixed(2) + "%" : "0%", f = $("pfull");
+      if (!f) return;
+      $("pfill").style.width = pc; $("pknob").style.left = pc;
+      f.setAttribute("aria-valuemax", ok ? Math.floor(d) : 0); f.setAttribute("aria-valuenow", Math.floor(at)); f.setAttribute("aria-valuetext", clock(at));
+      $("pnow").textContent = clock(at);
+      $("pcount").textContent = ok ? "−" + clock(d - at) : "";
+    }
+  }
+  function syncPlay() {
+    var on = !aud.paused && !aud.ended;
+    $("pplay").innerHTML = on ? PAUSE : PLAY; $("pplay").setAttribute("aria-label", on ? "Pause" : "Play");
+  }
+  $("pplay").addEventListener("click", function () {
+    if (aud.paused) { var pr = aud.play(); if (pr && pr.catch) pr.catch(function () {}); } else aud.pause();
+  });
+  $("pnext").addEventListener("click", function () { track("next"); advance(); });
+  $("pprev").addEventListener("click", function () { if (tour && tour.back) { track("prev"); tour.back(); } else goBack(); });
+  $("pstay").addEventListener("click", function () {
+    track("keep-listening", tour ? tour.kind : "");
+    if (tour && tour.kind === "takes" && nowMeta && nowMeta.ep) $("psub").textContent = nowMeta.ep;   // it's the episode now, not a take
+    setLocked(true);
+  });
+  $("pmore").addEventListener("click", function () { setLocked(false); advance(); });
+  $("prw").addEventListener("click", function () { aud.currentTime = Math.max(0, aud.currentTime - 15); });
+  $("pff").addEventListener("click", function () { var d = aud.duration; aud.currentTime = isFinite(d) && d > 0 ? Math.min(d - 1, aud.currentTime + 15) : aud.currentTime + 15; });
+  (function () {                                                     // tap a bar to jump to that take; drag the long bar to move through an episode
+    var box = $("psegs");
+    function at(x) { var r = $("pfull").getBoundingClientRect(); return Math.min(1, Math.max(0, (x - r.left) / r.width)) * aud.duration; }
+    box.addEventListener("click", function (ev) {
+      var b = ev.target.closest ? ev.target.closest("button.sg") : null;
+      if (b && tour && tour.go) { track("take-jump"); tour.go(+b.getAttribute("data-i")); }
+    });
+    box.addEventListener("pointerdown", function (ev) {
+      var f = ev.target.closest ? ev.target.closest(".pfull") : null;
+      if (!f || !(isFinite(aud.duration) && aud.duration > 0)) return;
+      ev.preventDefault(); try { f.setPointerCapture(ev.pointerId); } catch (e) {}
+      f.classList.add("on"); scrub = at(ev.clientX); tickPlayer();
+    });
+    box.addEventListener("pointermove", function (ev) { if (scrub != null) { scrub = at(ev.clientX); tickPlayer(); } });
+    function drop() { if (scrub == null) return; var t = scrub; scrub = null; var f = $("pfull"); if (f) f.classList.remove("on"); try { aud.currentTime = t; } catch (e) {} tickPlayer(); }
+    box.addEventListener("pointerup", drop); box.addEventListener("pointercancel", drop);
+    box.addEventListener("keydown", function (ev) {
+      if (!(ev.target.closest && ev.target.closest(".pfull"))) return;
+      var by = { ArrowLeft: -15, ArrowDown: -15, ArrowRight: 15, ArrowUp: 15, PageDown: -60, PageUp: 60 }[ev.key]; if (!by) return;
+      ev.preventDefault(); aud.currentTime = Math.max(0, aud.currentTime + by);
+    });
+  })();
+  aud.addEventListener("timeupdate", function () {
+    tickPlayer();
     if (tour && !locked && tour.end && aud.currentTime >= tour.end) advance();
   });
+  ["durationchange", "loadedmetadata", "seeked"].forEach(function (n) { aud.addEventListener(n, tickPlayer); });
+  ["play", "pause", "playing", "ended", "emptied"].forEach(function (n) { aud.addEventListener(n, syncPlay); });
+  aud.addEventListener("waiting", function () { $("pplay").classList.add("wait"); });
+  ["playing", "pause", "canplay"].forEach(function (n) { aud.addEventListener(n, function () { $("pplay").classList.remove("wait"); }); });
   aud.addEventListener("ended", function () { if (tour && !locked) advance(); });
   // Moving the timeline by hand means "I want this one": stop the countdown instead of jumping to the next show.
   aud.addEventListener("seeking", function () {
@@ -394,18 +469,23 @@
   // ---------- crosstalk ----------
   var byId = {}; D.shows.forEach(function (s) { byId[s.id] = s; });
   var topics = D.topics || [];
-  function playTake(tp, k, touring) {
+  function playTake(tp, k, touring, at) {
     var g = tp.segments[k], sh = byId[g.show] || { name: g.show };
     var timed = tp.segments.filter(function (x) { return x.timed; });
     var btnOf = topics[current] === tp ? document.querySelector('#segs .playbtn[data-k="' + k + '"]') : null;
     if (touring) {
       var pos = timed.indexOf(g);
-      setTour({ kind: "takes", end: g.end || g.t + 150, next: function () {
-        var nxt = timed[(pos + 1) % timed.length];
+      var go = function (i, from) { playTake(tp, tp.segments.indexOf(timed[i]), true, from); };
+      setTour({ kind: "takes", end: g.end || g.t + 150, pos: pos, n: timed.length, go: go, next: function () {
         if (pos + 1 >= timed.length) { setTour(null); $("psub").textContent = "that was every take on " + tp.label; return; }
-        playTake(tp, tp.segments.indexOf(nxt), true);
+        go(pos + 1);
+      }, back: function () {                    // the take before: from where they left it if they were part-way, else from its start
+        var pg = timed[pos - 1], p = prevSpot; if (!pg) return;
+        var from = p && p.meta.audio === pg.audio && p.t > pg.t + 5 ? p.t - 3 : 0, over = from && from >= (pg.end || pg.t + 150) - 6;
+        go(pos - 1, from);
+        if (over) setLocked(true);
       } });
-      play({ audio: g.audio, t: g.t, title: sh.name, sub: tp.label + " · take " + (pos + 1) + " of " + timed.length, image: sh.image, show: g.show, ep: g.episode, btn: btnOf });
+      play({ audio: g.audio, t: at || g.t, t0: g.t, title: sh.name, sub: tp.label + " · take " + (pos + 1) + " of " + timed.length, image: sh.image, show: g.show, ep: g.episode, btn: btnOf });
     } else {
       setTour(null);
       play({ audio: g.audio, t: g.t, title: sh.name, sub: tp.label + " · " + g.episode, image: sh.image, show: g.show, ep: g.episode, btn: btnOf });
@@ -752,7 +832,6 @@
       aud.pause(); setTour(null); $("psub").textContent = "end of clip · press play to keep listening";
       if (lbClip === c) { lbState = "ended"; syncLb(); }
     } });
-    $("pstay").textContent = "keep listening";
     play({ audio: c.u, t: c.a, title: s.name, sub: "clip · " + clock(c.b - c.a) + " · " + c.ep, image: s.image, show: c.s, ep: c.ep, btn: btn });
   }
   // A shared clip opens in its own card over the page, with the show's artwork.
@@ -892,7 +971,6 @@
   function audition(side) {                            // let the edge that just moved be heard
     setLocked(false);
     setTour({ kind: "clip", end: clip.b, next: function () { aud.pause(); setTour(null); } });
-    $("pstay").textContent = "keep listening";
     seekTo(side === "b" ? Math.max(clip.a, clip.b - 3) : clip.a);
     var pr = aud.play(); if (pr && pr.catch) pr.catch(function () {});
     clipUsed = true; return "";
