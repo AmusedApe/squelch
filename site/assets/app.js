@@ -871,7 +871,7 @@
   function clipBtn(on) { var b = $("pclip"); b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "\u2715 cancel clip" : "clip this"; }
   function closeClipper() { $("clipper").hidden = true; clip = null; clipBtn(false); }
   // ---- the trimming strip: a ruler of the episode around the clip, with a handle to drag at each end ----
-  var view = null, drag = null, keyT = 0;
+  var view = null, drag = null, keyT = 0, clipUsed = false;
   function clipDur() { var d = aud.duration; return (isFinite(d) && d > 0) ? Math.floor(d) : Math.max(clip.b + 900, 14400); }
   function fitView() {                                 // show the clip with room either side
     var len = clip.b - clip.a, pad = Math.max(45, Math.round(len * 0.6)), a = clip.a - pad, b = clip.b + pad, d = clipDur();
@@ -893,7 +893,7 @@
     $("pstay").textContent = "keep listening";
     seekTo(side === "b" ? Math.max(clip.a, clip.b - 3) : clip.a);
     var pr = aud.play(); if (pr && pr.catch) pr.catch(function () {});
-    return side === "b" ? "playing the end of your clip." : side === "a" ? "playing the start of your clip." : "";
+    clipUsed = true; return "";
   }
   function paintClip(msg) {
     if (!clip || !view || !$("clstrip")) return;
@@ -907,7 +907,7 @@
     $("clha").setAttribute("aria-valuenow", clip.a); $("clha").setAttribute("aria-valuetext", clock(clip.a));
     $("clhb").setAttribute("aria-valuenow", clip.b); $("clhb").setAttribute("aria-valuetext", clock(clip.b));
     $("clta").textContent = clock(clip.a); $("cltb").textContent = clock(clip.b); $("cllen").textContent = clock(clip.b - clip.a) + " long";
-    if (msg !== undefined) $("clmsg").textContent = msg || "Drag the yellow handles to set where your clip starts and ends.";
+    if (msg !== undefined) $("clmsg").textContent = msg || (clipUsed ? "" : "Drag the yellow handles to set where your clip starts and ends.");
     paintHead();
   }
   function paintHead() {
@@ -941,7 +941,7 @@
       else if (lastX > r.right - 26 && view.b < clipDur()) sh = Math.min(clipDur() - view.b, span * 0.012);
       if (sh) { view.a += sh; view.b += sh; }
       drag.note = setEdge(drag.side, timeAt(lastX) - drag.off) || drag.note;
-      paintClip(drag.note || (drag.side === "m" ? "sliding the whole clip." : "let go to hear it."));
+      clipUsed = true; paintClip(drag.note || "");
       raf = requestAnimationFrame(loop);
     }
     box.addEventListener("pointerdown", function (ev) {
@@ -990,7 +990,7 @@
     var step = /^[ab][+-]\d$/.test(c) ? +c.slice(1) : 0;
     if (step) msg = setEdge(side, clip[side] + step);
     if (step) { var heard = audition(side); msg = msg || heard; }
-    if (c === "p") { audition("a"); msg = "playing your clip."; }
+    if (c === "p") audition("a");
     if (c === "m") {                                   // done trimming: show the finished clip and the ways to share it
       if (!aud.paused) aud.pause();
       setTour(null);

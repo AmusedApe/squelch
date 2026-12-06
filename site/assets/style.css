@@ -429,3 +429,4 @@ a.linkbtn{display:inline-flex;align-items:center}
 .clgo .btn{flex:1;justify-content:center;min-height:44px}
 @media (prefers-reduced-motion:reduce){.clband,.clh{transition:none}}
 @media (max-width:480px){.clcell{gap:2px;padding:4px}.clcell b{min-width:54px;font-size:17px}.clstrip{margin-left:16px;margin-right:16px}}
+#clmsg:empty{display:none}
