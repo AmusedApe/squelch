@@ -863,12 +863,13 @@
     if (what === "edit") {                                          // back to the trimming tool, with the clip as it was
       if (!aud.paused) aud.pause();
       setTour(null); closeLb();
-      $("clipper").hidden = false; $("pclip").setAttribute("aria-pressed", "true"); if (clip) drawClipper();
+      $("clipper").hidden = false; clipBtn(true); if (clip) drawClipper();
     }
   });
   document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") closeLb(); });
   ["timeupdate", "playing", "pause"].forEach(function (n) { aud.addEventListener(n, syncLb); });
-  function closeClipper() { $("clipper").hidden = true; clip = null; $("pclip").setAttribute("aria-pressed", "false"); }
+  function clipBtn(on) { var b = $("pclip"); b.setAttribute("aria-pressed", on ? "true" : "false"); b.textContent = on ? "\u2715 cancel clip" : "clip this"; }
+  function closeClipper() { $("clipper").hidden = true; clip = null; clipBtn(false); }
   function drawClipper(msg) {
     var row = function (k, name) {
       var nb = function (d, lab) { return '<button class="btn sm nb" type="button" data-c="' + k + d + '" aria-label="Move the ' + (k === "a" ? "start " : "end ") + lab + ' seconds">' + lab + '</button>'; };
@@ -884,10 +885,10 @@
     if (!nowMeta || !nowMeta.show) return;
     var t = Math.floor(aud.currentTime || nowMeta.t || 0);
     clip = { s: nowMeta.show, u: nowMeta.audio, ep: nowMeta.ep || "", a: Math.max(0, t - 5), b: Math.max(0, t - 5) + 60 };
-    $("clipper").hidden = false; $("pclip").setAttribute("aria-pressed", "true");
+    $("clipper").hidden = false; clipBtn(true);
     drawClipper(); track("clip-tool");
   }
-  $("pclip").addEventListener("click", function () { if (clip) closeClipper(); else openClipper(); });
+  $("pclip").addEventListener("click", function () { if (!$("clipper").hidden) closeClipper(); else openClipper(); });
   $("clipper").addEventListener("click", function (ev) {
     var b = ev.target.closest ? ev.target.closest("[data-c]") : null;
     if (!b || !clip) return;
@@ -910,7 +911,7 @@
     if (c === "m") {                                   // done trimming: show the finished clip and the ways to share it
       if (!aud.paused) aud.pause();
       setTour(null);
-      $("clipper").hidden = true;
+      $("clipper").hidden = true; clipBtn(false);
       return openMade(clip);
     }
     drawClipper(msg);
