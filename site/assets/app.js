@@ -950,7 +950,7 @@
     }
     if (what === "save") {
       if (!clips.some(function (k) { return k.u === c.u && k.a === c.a && k.b === c.b; })) {
-        clips.unshift({ s: c.s, u: c.u, ep: c.ep, a: c.a, b: c.b, made: Date.now(), w: clipText(c, 12) });
+        clips.unshift({ s: c.s, u: c.u, ep: c.ep, a: c.a, b: c.b, made: Date.now() });
         clips = clips.slice(0, 500); saveClips(); renderClips();
       }
       track("clip-save", c.s); b.textContent = "✓ Saved to my clips";
@@ -1063,7 +1063,7 @@
       '<p class="clwords" id="clwords" hidden></p>' +
       '<div class="cl clgo"><button class="btn sm" type="button" data-c="p">► preview</button><button class="btn sm y" type="button" data-c="m">make clip ›</button></div>' +
       '<p class="lab" id="clmsg" aria-live="polite"></p>';
-    fitView(); paintClip(msg || ""); loadWords();
+    fitView(); paintClip(msg || "");
   }
   (function () {                                       // dragging: a handle moves one end, the yellow band slides the whole clip
     var box = $("clipper"), lastX = 0, raf = 0;
@@ -1146,7 +1146,7 @@
     var hits = [];
     clips.forEach(function (c, j) {
       if (only && c.s !== only) return;
-      if (q && ((names[c.s] || "") + " " + (c.ep || "") + " " + (c.w || "")).toLowerCase().indexOf(q) < 0) return;
+      if (q && ((names[c.s] || "") + " " + (c.ep || "")).toLowerCase().indexOf(q) < 0) return;
       hits.push(j);
     });
     $("clipcount").textContent = !n ? "" : (q || only) ? hits.length + " of " + n + (n === 1 ? " clip" : " clips")
@@ -1155,7 +1155,6 @@
     $("cliplist").innerHTML = hits.slice(0, clipShown).map(function (j) {
       var c = clips[j], s = byId[c.s] || { name: c.s }, when = c.made ? new Date(c.made).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "";
       return '<div class="seg"><button class="playbtn" type="button" data-j="' + j + '" aria-label="Play this ' + esc(s.name) + ' clip">' + PLAY + '</button><div><b>' + esc(s.name) + '</b>' +
-        (c.w ? '<q>' + esc(c.w) + '</q>' : '') +
         '<small>' + clock(c.b - c.a) + ' · ' + esc(c.ep) + (when ? ' · saved ' + when : '') + '</small>' +
         '<span class="clacts">' + (canShare ? '<button class="linkbtn" type="button" data-share="' + j + '">share</button>' : '') +
         '<button class="linkbtn" type="button" data-copy="' + j + '">copy link</button>' +
