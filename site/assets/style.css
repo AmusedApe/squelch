@@ -433,3 +433,22 @@ a.linkbtn{display:inline-flex;align-items:center}
 .clwords{margin:2px 0 0;font:400 14px/1.45 var(--disp);color:var(--g);text-wrap:pretty}
 .clwords i{font-style:normal;color:var(--y);font-weight:700;padding:0 2px}
 .clhead{flex-wrap:nowrap}.clhead .lab{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* my clips */
+.top nav a b{color:var(--k);background:var(--y);font-weight:700;font-size:11px;min-width:18px;height:18px;line-height:18px;text-align:center;border-radius:9px;padding:0 5px;margin-left:6px}
+.top nav a b:empty{display:none}
+.clipempty{border:1px solid var(--line);padding:22px;max-width:640px}
+.clipempty h3{margin:0 0 14px;font-size:22px}
+.clipsteps{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:12px}
+.clipsteps li{display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:center;font-size:17px}
+.clipsteps span{font:700 14px/32px var(--mono);width:32px;height:32px;text-align:center;border:1px solid var(--y);color:var(--y)}
+.cliptools{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.clipfind{display:flex;flex-wrap:wrap;gap:10px;flex:1;justify-content:flex-end}
+.clipfind input,.clipfind select{font:400 16px var(--mono);min-height:48px;padding:0 14px;background:var(--k2);color:var(--w);border:1px solid var(--line);border-radius:0;max-width:100%}
+.clipfind input{flex:1;min-width:200px;max-width:360px}
+.clipfind input:focus,.clipfind select:focus{outline:2px solid var(--y);outline-offset:0}
+.clipnone{color:var(--g);padding:18px 0;border-top:1px solid var(--line);margin:0}
+#clipmore{margin-top:16px}
+.clipnote{margin-top:18px;color:var(--g)}
+#myclips .seg{align-items:start}
+@media (max-width:600px){.clipfind{justify-content:stretch}.clipfind input{max-width:none}.clipfind select{flex:1}}

@@ -28,7 +28,7 @@
       <a href="#schedule"><span>03</span>schedule</a>
       <a href="#shows"><span>04</span>shows</a>
       <a href="https://voidzero.stream/" id="navstream"><span>05</span>voidzero stream</a>
-      <a href="#support"><span>06</span>support</a>
+      <a href="#myclips"><span>06</span>my clips<b id="navclips"></b></a>
       <button class="feedicon" type="button" id="feedbtn" aria-expanded="false" aria-controls="feedbox" aria-label="Follow Crosstalk as a feed" title="Follow Crosstalk as a feed">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.6"/><path d="M3 10.5v3.4a7.1 7.1 0 0 1 7.1 7.1h3.4C13.5 15.2 8.8 10.5 3 10.5z"/><path d="M3 3.5v3.4c7.8 0 14.1 6.3 14.1 14.1h3.4C20.5 11.3 12.7 3.5 3 3.5z"/></svg>
       </button>
@@ -106,16 +106,6 @@
       <div class="cutacts"><button class="btn" type="button" id="recut" hidden>↻ another set</button><span class="num" id="cutcount"></span></div>
     </div>
     <ul id="only"></ul>
-  </div>
-</section>
-
-<section class="blk" id="myclips" hidden>
-  <div class="wrap">
-    <div class="head">
-      <div><span class="num">my clips</span><h2>Saved clips.</h2></div>
-      <p>Kept in this browser only, so they won't follow you to another device. Copy a link to share one.</p>
-    </div>
-    <div id="cliplist"></div>
   </div>
 </section>
 
@@ -211,10 +201,38 @@
   </div>
 </section>
 
+<section class="blk" id="myclips">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">06 / my clips</span><h2>My<br>clips.</h2></div>
+      <p>Your best bits, kept in one place. Every clip you share sends a new listener straight to the show it came from.</p>
+    </div>
+    <div class="clipempty" id="clipempty">
+      <h3>Nothing saved yet.</h3>
+      <ol class="clipsteps">
+        <li><span>1</span>Play any show.</li>
+        <li><span>2</span>Tap “clip this” in the player when you hear something good.</li>
+        <li><span>3</span>Drag the yellow handles to trim it, then save or share.</li>
+      </ol>
+      <button class="btn y" type="button" id="clipstart">► start listening</button>
+    </div>
+    <div class="cliptools" id="cliptools" hidden>
+      <span class="num" id="clipcount"></span>
+      <div class="clipfind" id="clipfind" hidden>
+        <input id="clipq" type="search" placeholder="search your clips…" autocomplete="off" aria-label="Search your clips">
+        <select id="clipshow" aria-label="Show only clips from one show"></select>
+      </div>
+    </div>
+    <div id="cliplist"></div>
+    <button class="btn" type="button" id="clipmore" hidden>show more</button>
+    <p class="lab clipnote" id="clipnote" hidden>Saved on this device only. They won't follow you to another phone or computer.</p>
+  </div>
+</section>
+
 <section class="blk" id="support">
   <div class="wrap">
     <div class="head">
-      <div><span class="num">06 / support</span><h2>Value for value.</h2></div>
+      <div><span class="num">support</span><h2>Value for value.</h2></div>
       <div>
         <p>Every show here is free to hear. Value for value means that if one's worth something to you, you give back what you think it's worth, straight to the people who make it. Give a lot, a little or nothing. Every listing links to that show's own support page.</p>
         <a class="btn y" id="supportbtn" href="#support" hidden style="margin-top:18px">support squelch</a>

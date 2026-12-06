@@ -854,11 +854,11 @@
     }
     if (what === "save") {
       if (!clips.some(function (k) { return k.u === c.u && k.a === c.a && k.b === c.b; })) {
-        clips.unshift({ s: c.s, u: c.u, ep: c.ep, a: c.a, b: c.b, made: Date.now() });
-        clips = clips.slice(0, 100); saveClips(); renderClips();
+        clips.unshift({ s: c.s, u: c.u, ep: c.ep, a: c.a, b: c.b, made: Date.now(), w: clipText(c, 12) });
+        clips = clips.slice(0, 500); saveClips(); renderClips();
       }
       track("clip-save", c.s); b.textContent = "✓ Saved to my clips";
-      say("Saved on this device. Find it under “My clips”, below Crosstalk.");
+      say("Saved on this device. Find it under “my clips” in the menu.");
     }
     if (what === "edit") {                                          // back to the trimming tool, with the clip as it was
       if (!aud.paused) aud.pause();
@@ -930,19 +930,23 @@
       wordsBy[key] = out; wordsKey = ""; paintWords();
     }).catch(function () {});
   }
+  function clipText(c, n) {                            // the clip's opening and closing words, as plain text ("" if no transcript)
+    var ws = wordsBy[hashOf(c.u)]; if (!ws) return "";
+    var lo = 0, hi = ws.length, m, i, got = [];
+    while (lo < hi) { m = (lo + hi) >> 1; if (ws[m][0] < c.a) lo = m + 1; else hi = m; }
+    for (i = lo; i < ws.length && ws[i][0] < c.b; i++) got.push(ws[i][1]);
+    return !got.length ? "" : got.length <= n * 2 + 2 ? got.join(" ") : got.slice(0, n).join(" ") + " \u2026 " + got.slice(-n).join(" ");
+  }
   function paintWords() {
     var el = $("clwords"); if (!el || !clip) return;
-    var ws = wordsBy[hashOf(clip.u)], key = clip.a + "~" + clip.b;
-    if (!ws) { el.hidden = true; return; }
+    var key = clip.a + "~" + clip.b;
+    if (!wordsBy[hashOf(clip.u)]) { el.hidden = true; return; }
     if (key === wordsKey && !el.hidden) return;
     wordsKey = key;
-    var lo = 0, hi = ws.length, m, i, got = [], n = window.innerWidth < 600 ? 9 : 15;
-    while (lo < hi) { m = (lo + hi) >> 1; if (ws[m][0] < clip.a) lo = m + 1; else hi = m; }
-    for (i = lo; i < ws.length && ws[i][0] < clip.b; i++) got.push(ws[i][1]);
-    if (!got.length) { el.hidden = true; return; }
+    var txt = clipText(clip, window.innerWidth < 600 ? 9 : 15);
+    if (!txt) { el.hidden = true; return; }
     el.hidden = false;
-    el.innerHTML = got.length <= n * 2 + 2 ? "“" + esc(got.join(" ")) + "”"
-      : "“" + esc(got.slice(0, n).join(" ")) + ' <i>…</i> ' + esc(got.slice(-n).join(" ")) + "”";
+    el.innerHTML = "\u201C" + esc(txt).replace(" \u2026 ", " <i>\u2026</i> ") + "\u201D";
   }
   function paintHead() {
     var ph = $("clph"); if (!ph || !view || !clip) return;
@@ -1034,26 +1038,61 @@
     }
     fitView(); paintClip(msg);
   });
+  var clipShown = 8, clipArmed = -1;
   function renderClips() {
-    $("myclips").hidden = !clips.length;
-    $("cliplist").innerHTML = clips.map(function (c, j) {
-      var s = byId[c.s] || { name: c.s };
+    var n = clips.length, q = ($("clipq").value || "").toLowerCase().trim(), only = $("clipshow").value, names = {}, order = [];
+    clips.forEach(function (c) { if (!names[c.s]) { names[c.s] = (byId[c.s] || {}).name || c.s; order.push(c.s); } });
+    $("navclips").textContent = n ? n : "";
+    $("clipempty").hidden = !!n; $("cliptools").hidden = !n; $("clipnote").hidden = !n;
+    $("clipfind").hidden = n < 5; $("clipshow").hidden = order.length < 2;
+    if (only && !names[only]) only = "";
+    $("clipshow").innerHTML = '<option value="">all shows</option>' + order.sort(function (x, y) { return names[x] < names[y] ? -1 : 1; }).map(function (id) {
+      return '<option value="' + esc(id) + '"' + (id === only ? " selected" : "") + '>' + esc(names[id]) + '</option>'; }).join("");
+    var hits = [];
+    clips.forEach(function (c, j) {
+      if (only && c.s !== only) return;
+      if (q && ((names[c.s] || "") + " " + (c.ep || "") + " " + (c.w || "")).toLowerCase().indexOf(q) < 0) return;
+      hits.push(j);
+    });
+    $("clipcount").textContent = !n ? "" : (q || only) ? hits.length + " of " + n + (n === 1 ? " clip" : " clips")
+      : n + (n === 1 ? " clip" : " clips") + (order.length > 1 ? " from " + order.length + " shows" : "");
+    var canShare = typeof navigator.share === "function";
+    $("cliplist").innerHTML = hits.slice(0, clipShown).map(function (j) {
+      var c = clips[j], s = byId[c.s] || { name: c.s }, when = c.made ? new Date(c.made).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "";
       return '<div class="seg"><button class="playbtn" type="button" data-j="' + j + '" aria-label="Play this ' + esc(s.name) + ' clip">' + PLAY + '</button><div><b>' + esc(s.name) + '</b>' +
-        '<small>' + clock(c.b - c.a) + ' · from ' + clock(c.a) + ' · ' + esc(c.ep) + '</small>' +
-        '<span class="clacts"><button class="linkbtn" type="button" data-copy="' + j + '">copy link</button><button class="linkbtn" type="button" data-del="' + j + '">remove</button></span></div></div>';
-    }).join("");
+        (c.w ? '<q>' + esc(c.w) + '</q>' : '') +
+        '<small>' + clock(c.b - c.a) + ' · ' + esc(c.ep) + (when ? ' · saved ' + when : '') + '</small>' +
+        '<span class="clacts">' + (canShare ? '<button class="linkbtn" type="button" data-share="' + j + '">share</button>' : '') +
+        '<button class="linkbtn" type="button" data-copy="' + j + '">copy link</button>' +
+        '<button class="linkbtn" type="button" data-del="' + j + '">' + (clipArmed === j ? "tap again to remove" : "remove") + '</button></span></div></div>';
+    }).join("") || (n ? '<p class="clipnone">No clips match that. Try a show name or a word from the episode title.</p>' : "");
+    var left = hits.length - clipShown;
+    $("clipmore").hidden = left <= 0; if (left > 0) $("clipmore").textContent = "show " + Math.min(8, left) + " more";
   }
   $("cliplist").addEventListener("click", function (ev) {
     var t = ev.target.closest ? ev.target.closest("button") : null;
     if (!t) return;
     if (t.hasAttribute("data-j")) { var c = clips[+t.getAttribute("data-j")]; if (c) playClip(c, t); }
-    else if (t.hasAttribute("data-del")) { clips.splice(+t.getAttribute("data-del"), 1); saveClips(); renderClips(); }
+    else if (t.hasAttribute("data-del")) {                       // two taps, so a slip of the thumb doesn't lose a clip
+      var d = +t.getAttribute("data-del");
+      if (clipArmed === d) { clips.splice(d, 1); clipArmed = -1; saveClips(); track("clip-remove"); } else clipArmed = d;
+      renderClips();
+    }
+    else if (t.hasAttribute("data-share")) {
+      var sc = clips[+t.getAttribute("data-share")], sn = (byId[sc.s] || {}).name || sc.s;
+      try { navigator.share({ title: "A clip from " + sn, text: "Listen to this, from " + sn + ":", url: clipLink(sc) }).catch(function () {}); } catch (e) {}
+      track("clip-share", sc.s);
+    }
     else if (t.hasAttribute("data-copy")) {
       var url = clipLink(clips[+t.getAttribute("data-copy")]);
       var done = function (ok) { t.textContent = ok ? "copied" : "copy failed"; setTimeout(function () { t.textContent = "copy link"; }, 1600); };
       try { navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
     }
   });
+  $("clipq").addEventListener("input", function () { clipShown = 8; clipArmed = -1; renderClips(); });
+  $("clipshow").addEventListener("change", function () { clipShown = 8; clipArmed = -1; renderClips(); });
+  $("clipmore").addEventListener("click", function () { clipShown += 8; renderClips(); });
+  $("clipstart").addEventListener("click", function () { var b = $("herotrend"); if (b) b.click(); track("clip-start"); });
   renderClips();
 
   // ---------- links that open a topic, a show or a clip ----------
