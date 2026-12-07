@@ -578,10 +578,11 @@ body.playing{padding-bottom:100px}
 .fbdone h3{margin:0 0 6px;font-size:24px}.fbdone p{color:var(--g);margin:0 0 16px}
 footer .fnote a{color:var(--y)}
 
-/* hero: three equal buttons */
-.acts.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:660px}
-.acts.three .btn{justify-content:center;text-align:center;min-height:56px;padding:0 10px;white-space:normal;line-height:1.2}
-@media (max-width:520px){.acts.three{gap:6px}.acts.three .btn{font-size:12px;padding:0 6px;letter-spacing:0}}
+/* hero: two equal buttons, yellow outline */
+.acts.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:520px}
+.acts.two .btn{justify-content:center;text-align:center;min-height:56px;padding:0 10px;background:transparent;color:var(--y);border:2px solid var(--y);white-space:normal;line-height:1.2}
+.acts.two .btn:hover{background:var(--y);color:var(--k)}
+@media (max-width:360px){.acts.two .btn{font-size:12px;padding:0 6px}}
 /* topic search stands out */
 #q{border:1px solid var(--y)}
 /* feedback topics: four on one line */

@@ -511,14 +511,8 @@
     } catch (e) {}
   }
   $("knob").addEventListener("click", function () { track("dial"); tuneSound(); spin(); });
-  // the hero's other two buttons: each starts something playing and takes you to where it lives
+  // the hero's dial button: starts the dial and takes you to it
   $("herospin").addEventListener("click", function () { track("hero-dial"); $("dial").scrollIntoView(); tuneSound(); spin(); });
-  $("herocuts").addEventListener("click", function () {
-    track("hero-cuts");
-    var sec = $("deepcuts"), b = sec && !sec.hidden ? sec.querySelector("#only .playbtn") : null;
-    if (!b) { $("herotrend").click(); return; }          // no deep cuts this week: play what's trending instead
-    sec.scrollIntoView(); b.click();
-  });
   $("spin").addEventListener("click", function () { track("dial"); tuneSound(); spin(); });
   $("keep").addEventListener("click", function () { setLocked(!locked); });
   if (pool.length) $("freq").textContent = "ch -- / " + ("0" + pool.length).slice(-2);
