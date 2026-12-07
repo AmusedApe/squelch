@@ -66,6 +66,9 @@ paypal patreon venmo bitcoin lightning fountain nostr podverse castamatic curioc
 website email emails voicemail voicemails feedback rss feed chapters transcript intro outro credits music song songs
 jingle jingles segment clip clips break news update updates story stories listener listeners audience chat chatroom
 troll trolls studio microphone audio video live livestream recorded recording grok chatgpt
+caller callers calling callin hotline phones phone voicemailers dialin
+ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy
+eighty ninety hundred hundreds thousand thousands million millions billion billions trillion foreign
 january february march april june july august september october november december monday tuesday wednesday thursday
 friday saturday sunday thanksgiving christmas halloween easter holiday holidays birthday weekend
 john adam dave mike michael larry darren jimmy gene nick scott mark paul james robert david chris steve brian kevin
