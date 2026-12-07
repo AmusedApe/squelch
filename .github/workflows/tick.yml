@@ -26,6 +26,8 @@ jobs:
         run: |
           # once per cycle (about every five hours), also look for new episodes that need a transcript
           gh workflow run transcribe.yml -R "$REPO" --ref main || true
+          # until the feedback box is switched on, try once per cycle: it goes live by itself once the Cloudflare token is added
+          curl -fsSL "https://raw.githubusercontent.com/$REPO/main/site/data/shows.json" | grep -q '"feedback_url": "http' || gh workflow run feedback.yml -R "$REPO" --ref main || true
           for i in $(seq 1 11); do
             sleep 1740
             gh workflow run update.yml -R "$REPO" --ref main || true

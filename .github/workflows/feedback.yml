@@ -25,11 +25,13 @@ jobs:
         with:
           node-version: 22
       - name: Check the Cloudflare token is here
+        id: tok
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::error::No CLOUDFLARE_API_TOKEN secret yet. Add it under Settings > Secrets and variables > Actions, then run this again."; exit 1; fi
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::notice::No CLOUDFLARE_API_TOKEN secret yet, so there is nothing to do. Add it under Settings > Secrets and variables > Actions."; echo "have=no" >> "$GITHUB_OUTPUT"; else echo "have=yes" >> "$GITHUB_OUTPUT"; fi
       - name: Publish the program
+        if: steps.tok.outputs.have == 'yes'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         working-directory: feedback
@@ -39,6 +41,7 @@ jobs:
           if [ -z "$url" ]; then echo "::error::Published, but couldn't read the program's address from the output."; exit 1; fi
           echo "FEEDBACK=$url" >> "$GITHUB_ENV"
       - name: Check it answers
+        if: steps.tok.outputs.have == 'yes'
         run: |
           for i in 1 2 3 4 5 6; do
             if curl -fsS "$FEEDBACK/health" | grep -q '"ok":true'; then echo "It answers."; exit 0; fi
@@ -46,6 +49,7 @@ jobs:
           done
           echo "::error::The program was published but isn't answering at $FEEDBACK/health."; exit 1
       - name: Switch the box on
+        if: steps.tok.outputs.have == 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
