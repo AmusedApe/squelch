@@ -56,3 +56,21 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Tell search engines which pages are new
+        continue-on-error: true
+        run: |
+          sleep 20
+          curl -sf --max-time 20 https://squelch.guide/data/new-pages.json -o new.json || exit 0
+          python3 - <<'PY'
+          import json, urllib.request
+          urls = json.load(open("new.json"))
+          if urls:
+              body = json.dumps({"host": "squelch.guide", "key": "91a64a100b1f732768803dd830e6349c", "keyLocation": "https://squelch.guide/91a64a100b1f732768803dd830e6349c.txt", "urlList": urls}).encode()
+              req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, headers={"Content-Type": "application/json; charset=utf-8"})
+              try:
+                  print("told search engines about", len(urls), "pages:", urllib.request.urlopen(req, timeout=20).status)
+              except Exception as e:
+                  print("could not tell search engines this time:", e)
+          else:
+              print("no new pages this run")
+          PY

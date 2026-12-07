@@ -630,3 +630,33 @@ html{overflow-x:clip}
 .cards{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
 .card .when{display:block}
 .cpage{display:inline-flex;align-items:center;min-height:32px;font:400 12px var(--mono);color:var(--y);margin-top:2px}
+
+/* show and episode pages: answers, chapters, related */
+.sp-answer{font-size:16px;line-height:1.55;color:var(--g);max-width:680px;margin:0 0 20px}
+.sp-crumb{padding:20px 0 0;margin:0}
+.sp-crumb a{color:var(--y)}
+.sp-ephead{grid-template-columns:160px minmax(0,1fr);padding-top:24px}
+.sp-ephead .sp-art{width:160px;height:160px}
+.sp-ephead h1{font-size:clamp(30px,4.6vw,54px)}
+.sp-ephead audio{display:block;width:100%;max-width:680px;margin:0 0 20px}
+.sp-sum{font-size:17px;color:var(--w);max-width:760px;margin:0}
+.sp-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.sp-chips .chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);color:var(--w);text-decoration:none;font:400 13px var(--mono)}
+.sp-chips .chip:hover{border-color:var(--y);color:var(--y)}
+.sp-chl,.sp-said{list-style:none;margin:0;padding:0;max-width:820px}
+.sp-chl li,.sp-said li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center;border-top:1px solid var(--line);padding:6px 0;font-size:17px}
+.sp-said li{align-items:start;padding:12px 0}
+.sp-chl button,.sp-said button{min-height:44px;background:none;border:1px solid var(--line);color:var(--y);font:400 13px var(--mono);cursor:pointer}
+.sp-chl button:hover,.sp-said button:hover{border-color:var(--y)}
+.sp-said b{display:block;font-size:18px}
+.sp-said q,.sp-said span{display:block;color:var(--g);margin:4px 0 6px}
+.sp-said a{color:var(--y)}
+.sp-ep h3 a{color:var(--w);text-decoration:none}
+.sp-ep h3 a:hover{color:var(--y)}
+.sp-older{max-width:820px;line-height:2}
+.sp-older a{color:var(--y)}
+.sp-badge{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--g)}
+.sp-badge summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:400 13px var(--mono)}
+.sp-badge pre{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);padding:12px;font:400 12px/1.5 var(--mono);color:var(--w);max-width:680px;margin:6px 0 0}
+.sp-head .acts{display:flex;flex-wrap:wrap;gap:10px}
+@media (max-width:700px){.sp-ephead{grid-template-columns:minmax(0,1fr)}.sp-ephead .sp-art{width:120px;height:120px}.sp-chl li,.sp-said li{grid-template-columns:72px minmax(0,1fr);gap:10px;font-size:16px}}

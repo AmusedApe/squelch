@@ -499,53 +499,87 @@ def clip_key(url):
             return out
 
 
-SHOW_PAGE = """<!doctype html>
+PAGE_HEAD = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{name} | Squelch</title>
+<title>{title}</title>
 <meta name="description" content="{desc}">
-<link rel="canonical" href="{base}/show/{sid}/">
+<link rel="canonical" href="{url}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Squelch">
-<meta property="og:title" content="{name} on Squelch">
+<meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:image" content="{card}">
-<meta property="og:url" content="{base}/show/{sid}/">
+<meta property="og:url" content="{url}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{name} on Squelch">
+<meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{card}">
-<link rel="icon" type="image/svg+xml" href="../../assets/eye.svg">
+<link rel="icon" type="image/svg+xml" href="{up}assets/eye.svg">
+<link rel="alternate" type="application/rss+xml" title="{feedtitle}" href="{feed}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap">
-<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="{up}assets/style.css">
 <script type="application/ld+json">{ld}</script>
+{counter}
 </head><body class="showpage">
-<header class="sp-top"><div class="wrap"><a class="sp-logo" href="../../"><img src="../../assets/eye.svg" alt="" width="28" height="28">squelch</a><a class="lab" href="../../#shows">all shows ›</a></div></header>
-<main class="wrap">
+<header class="sp-top"><div class="wrap"><a class="sp-logo" href="{up}"><img src="{up}assets/eye.svg" alt="" width="28" height="28">squelch</a><a class="lab" href="{up}#shows">all shows ›</a></div></header>
+"""
+
+SHOW_PAGE = PAGE_HEAD + """<main class="wrap">
   <section class="sp-head">
     {art}
     <div>
       <span class="num">show</span>
       <h1>{name}</h1>
       {about}
-      <p class="lab sp-facts">{facts}</p>
+      <p class="sp-answer">{answer}</p>
       <div class="acts">{buttons}</div>
     </div>
   </section>
   {live}
+  {covered}
   <section class="sp-eps">
     <h2>Latest episodes.</h2>
     {episodes}
   </section>
+  {related}
   <p class="sp-more"><a class="btn" href="../../">Explore every show on Squelch ›</a></p>
+  <details class="sp-badge"><summary>Make this show? Add a “listed on Squelch” badge to your site</summary>
+    <p><img src="../../assets/listed-on-squelch.svg" alt="Listed on Squelch" width="180" height="44"></p>
+    <p class="lab">copy this into your site:</p>
+    <pre>{badge}</pre>
+  </details>
 </main>
 <footer class="sp-foot"><div class="wrap"><p class="fine">Squelch is an independent guide and is not affiliated with {name}. The show's name, artwork and audio belong to the people who make it, and audio plays from the show's own feed. <a href="../../#feedback">Something wrong on this page?</a></p></div></footer>
 </body></html>
 """
 
+EP_PAGE = PAGE_HEAD + """<main class="wrap">
+  <p class="sp-crumb lab"><a href="../../../#shows">shows</a> › <a href="../">{name}</a></p>
+  <section class="sp-head sp-ephead">
+    {art}
+    <div>
+      <span class="num">episode · {when}{length}</span>
+      <h1>{eptitle}</h1>
+      <p class="sp-answer">{answer}</p>
+      <audio id="a" controls preload="none" src="{audio}"></audio>
+      <div class="acts">{buttons}</div>
+    </div>
+  </section>
+  {summary}
+  {chapters}
+  {said}
+  <p class="sp-more"><a class="btn" href="../">More from {name} ›</a></p>
+</main>
+<footer class="sp-foot"><div class="wrap"><p class="fine">Squelch is an independent guide and is not affiliated with {name}. The episode's title, notes and audio belong to the people who make the show, and audio plays from the show's own host. <a href="../../../#feedback">Something wrong on this page?</a></p></div></footer>
+<script>document.addEventListener("click",function(e){{var b=e.target.closest?e.target.closest("[data-t]"):null;if(!b)return;var a=document.getElementById("a");var t=+b.getAttribute("data-t");var go=function(){{try{{a.currentTime=t}}catch(x){{}}a.play()}};if(a.readyState>0)go();else{{a.addEventListener("loadedmetadata",go,{{once:true}});a.load()}}}});</script>
+</body></html>
+"""
+
 DAYNAMES = {"mon": "Mondays", "tue": "Tuesdays", "wed": "Wednesdays", "thu": "Thursdays", "fri": "Fridays", "sat": "Saturdays", "sun": "Sundays"}
 TZNAMES = {"America/New_York": "US Eastern", "America/Chicago": "US Central", "America/Denver": "US Mountain", "America/Los_Angeles": "US Pacific"}
+EPS_KEPT = 40                 # episode pages kept per show after the episode leaves the feed
 
 
 def safe_link(u):
@@ -553,81 +587,259 @@ def safe_link(u):
     return u if re.match(r"https?://", u, re.I) else ""
 
 
-def write_show_pages(out, site, shows):
-    """A page of its own for every show, with real text on it, so the show can be linked to and found by search."""
+def nice_date(iso):
+    try:
+        return dt.datetime.fromisoformat(iso).strftime("%-d %B %Y")
+    except Exception:
+        return ""
+
+
+def nice_len(sec):
+    try:
+        m = int(float(sec)) // 60
+    except Exception:
+        return ""
+    return ("%d hr %d min" % (m // 60, m % 60) if m >= 60 else "%d min" % m) if m else ""
+
+
+def stamp(t):
+    t = int(t or 0)
+    return "%d:%02d:%02d" % (t // 3600, t % 3600 // 60, t % 60) if t >= 3600 else "%d:%02d" % (t // 60, t % 60)
+
+
+def slots_of(s):
+    out = []
+    for x in s.get("schedule") or []:
+        if x.get("day") in DAYNAMES and x.get("time"):
+            hh, mm = (x["time"].split(":") + ["00"])[:2]
+            h12 = "%d:%s %s" % ((int(hh) % 12) or 12, mm, "am" if int(hh) < 12 else "pm")
+            out.append((x.get("label") or "", DAYNAMES[x["day"]], h12, TZNAMES.get(x.get("tz"), x.get("tz") or "")))
+    return out
+
+
+def tidy_end(text):
+    """Feed summaries arrive cut off mid-word. End them on a whole word with an ellipsis."""
+    if len(text) < 270 or text[-1] in ".!?”\"":
+        return text
+    return text.rsplit(" ", 1)[0].rstrip(".,;:-– ") + "…"
+
+
+def page_slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-")[:60].strip("-")
+
+
+def episode_index(out, site, shows, topics, offline=False):
+    """Every episode that gets a page: the ones in the feeds now, plus earlier ones this site already published,
+    so a page does not vanish when its episode leaves the feed. Returns (entries, addresses that are new)."""
+    base = (site.get("url") or "").rstrip("/")
+    known = {}
+    if base and not offline:
+        try:
+            for e in json.loads(fetch(base + "/data/episodes.json")):
+                if isinstance(e, dict) and e.get("s") and e.get("k") and e.get("p"):
+                    known[(e["s"], e["k"])] = e
+        except Exception as e:
+            print("  (no earlier list of episode pages: %s)" % e)
+    had = set(known)
+    said = {}
+    for t in topics or []:
+        for g in t.get("segments", []):
+            said.setdefault((g.get("show"), clip_key(g.get("audio", ""))), []).append(
+                [t["label"], t.get("slug", ""), int(g.get("t") or 0), " ".join((g.get("quote") or "").split())[:240], g.get("src") or ""])
+    for s in shows:
+        for ep in s.get("episodes", []):
+            if not (ep.get("audio") and ep.get("title")):
+                continue
+            k = clip_key(ep["audio"])
+            old = known.get((s["id"], k), {})
+            known[(s["id"], k)] = {
+                "s": s["id"], "k": k, "p": old.get("p") or ((page_slug(ep["title"]) + "-" if page_slug(ep["title"]) else "") + k),
+                "t": ep["title"], "d": ep.get("date", ""), "u": ep["audio"], "n": ep.get("duration") or "",
+                "l": safe_link(ep.get("link")), "sum": tidy_end(" ".join((ep.get("summary") or "").split())[:600]),
+                "ch": [[int(c.get("t") or 0), c.get("title", "")[:140]] for c in (ep.get("chapters") or []) if c.get("title")][:40],
+                "q": (said.get((s["id"], k)) or old.get("q") or [])[:8]}
+    ids = {s["id"] for s in shows}
+    entries = []
+    for sid in ids:
+        mine = sorted((e for e in known.values() if e["s"] == sid), key=lambda e: e.get("d", ""), reverse=True)
+        entries += mine[:EPS_KEPT]
+    entries.sort(key=lambda e: e.get("d", ""), reverse=True)
+    fresh = [e for e in entries if (e["s"], e["k"]) not in had]
+    return entries, fresh
+
+
+def write_show_pages(out, site, shows, topics=(), offline=False):
+    """A page for every show and one for every episode, with real text on them, so they can be linked to and
+    found by search engines and AI assistants. Everything links back to the show's own site."""
     base = (site.get("url") or "").rstrip("/")
     E = html.escape
-    done = []
+    J = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
+    counter = ('<script data-goatcounter="https://%s.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>' % E(site["counter"])) if re.match(r"^[a-z0-9-]+$", site.get("counter") or "") else ""
+    entries, fresh = episode_index(out, site, shows, topics, offline)
+    by_show = {}
+    for e in entries:
+        by_show.setdefault(e["s"], []).append(e)
+    names = {s["id"]: s["name"] for s in shows}
+    # which shows got into the same stories
+    covered, near = {}, {}
+    for t in topics or []:
+        ins = []
+        for g in t.get("segments", []):
+            if g.get("show") in names and g["show"] not in ins:
+                ins.append(g["show"])
+        for a in ins:
+            covered.setdefault(a, []).append(t)
+            for b in ins:
+                if a != b:
+                    near.setdefault(a, {})[b] = near.get(a, {}).get(b, 0) + 1
+    done, urls = [], []
     for s in shows:
-        eps = [e for e in s.get("episodes", []) if e.get("title")]
+        eps = by_show.get(s["id"]) or []
         if not eps:
             continue
         sid, name = s["id"], s["name"]
+        url = "%s/show/%s/" % (base, sid)
         about = " ".join((s.get("about") or "").split())
         card = "%s/cards/%s.jpg" % (base, sid) if os.path.exists(os.path.join(out, "cards", sid + ".jpg")) else base + "/assets/hero.jpg"
         desc = (about or "%s on Squelch: latest episodes, live times and how to support the show." % name)[:200]
-        facts = []
         cad = s.get("cadence") or {}
-        if cad.get("usual_day") in DAYNAMES:
-            facts.append("usually out on " + DAYNAMES[cad["usual_day"]])
-        has = s.get("has") or {}
-        if has.get("chapters") or has.get("timestamps"):
-            facts.append("chapters")
-        if has.get("transcript"):
-            facts.append("transcripts")
-        facts.append("free to hear")
+        slots = slots_of(s)
         support = safe_link(s.get("support")) or next((safe_link(f.get("url")) for f in s.get("funding") or [] if safe_link(f.get("url"))), "")
-        btns = ['<a class="btn y" href="../../#card-%s">► listen on Squelch</a>' % E(sid)]
+        web = safe_link(s.get("website"))
+        # plain sentences that answer "what is this show, when is it on, where do I hear it"
+        ans = ["%s is an independent, ad-free podcast paid for by its listeners, not by sponsors." % name]
+        if cad.get("usual_day") in DAYNAMES:
+            every = cad.get("every_days") or 0
+            ans.append("New episodes usually come out on %s%s." % (DAYNAMES[cad["usual_day"]], ", about once a week" if 6 <= every <= 8 else (", about every %d days" % round(every) if every >= 2 else "")))
+        if slots:
+            ans.append("It goes out live on %s." % " and ".join("%s at %s %s" % (x[1], x[2], x[3]) for x in slots[:3]))
+        ans.append("The latest episode, “%s”, came out on %s." % (eps[0]["t"], nice_date(eps[0]["d"])) if nice_date(eps[0]["d"]) else "The latest episode is “%s”." % eps[0]["t"])
+        ans.append("It is free to hear on this page, on the show's own site and in any podcast app.")
+        btns = []
         if support:
-            btns.append('<a class="btn" href="%s" rel="noopener">support this show</a>' % E(support))
-        if safe_link(s.get("website")):
-            btns.append('<a class="btn" href="%s" rel="noopener">website</a>' % E(safe_link(s["website"])))
+            btns.append('<a class="btn y" href="%s" rel="noopener">support this show</a>' % E(support))
+        if web:
+            btns.append('<a class="btn%s" href="%s" rel="noopener">official site</a>' % ("" if support else " y", E(web)))
+        btns.append('<a class="btn" href="../../#card-%s">► listen on Squelch</a>' % E(sid))
         if safe_link(s.get("apple")):
             btns.append('<a class="btn" href="%s" rel="noopener">apple podcasts</a>' % E(safe_link(s["apple"])))
-        slots = []
-        for x in s.get("schedule") or []:
-            if x.get("day") in DAYNAMES and x.get("time"):
-                hh, mm = (x["time"].split(":") + ["00"])[:2]
-                h12 = "%d:%s %s" % ((int(hh) % 12) or 12, mm, "am" if int(hh) < 12 else "pm")
-                slots.append("<li><b>%s%s</b> %s, %s</li>" % (E(x.get("label") + ": " if x.get("label") else ""), DAYNAMES[x["day"]], h12, E(TZNAMES.get(x.get("tz"), x.get("tz") or ""))))
-        live = ('<section class="sp-live"><h2>Live.</h2><ul>%s</ul><p class="lab"><a href="../../#schedule">see it in your own time zone ›</a></p></section>' % "".join(slots)) if slots else ""
-        rows = []
-        for e in eps[:8]:
-            try:
-                when = dt.datetime.fromisoformat(e["date"]).strftime("%-d %b %Y")
-            except Exception:
-                when = ""
-            summ = " ".join((e.get("summary") or "").split())
-            chs = [c.get("title", "") for c in (e.get("chapters") or []) if c.get("title")][:10]
-            rows.append('<article class="sp-ep"><span class="lab">%s</span><h3>%s</h3>%s%s</article>' % (
-                E(when), E(e["title"]), ("<p>%s</p>" % E(summ[:320] + ("…" if len(summ) > 320 else ""))) if summ else "",
-                ('<p class="sp-ch"><span class="lab">in this episode</span> %s</p>' % " · ".join(E(c) for c in chs)) if chs else ""))
-        ld = {"@context": "https://schema.org", "@type": "PodcastSeries", "name": name, "url": "%s/show/%s/" % (base, sid)}
-        if about:
-            ld["description"] = about
-        if safe_link(s.get("image")):
-            ld["image"] = s["image"]
         if safe_link(s.get("feed")):
-            ld["webFeed"] = s["feed"]
+            btns.append('<a class="btn" href="%s" rel="noopener">rss for any app</a>' % E(safe_link(s["feed"])))
+        live = ('<section class="sp-live"><h2>Live.</h2><ul>%s</ul><p class="lab"><a href="../../#schedule">see it in your own time zone ›</a></p></section>' %
+                "".join("<li><b>%s%s</b> %s, %s</li>" % (E(x[0] + ": " if x[0] else ""), x[1], x[2], E(x[3])) for x in slots)) if slots else ""
+        cov = covered.get(sid) or []
+        cov_html = ('<section class="sp-live"><h2>Covered recently.</h2><p class="sp-chips">%s</p><p class="lab">stories %s got into that other shows covered too.</p></section>' % (
+            "".join('<a class="chip" href="../../#topic-%s">%s</a>' % (E(t.get("slug", "")), E(t["label"])) for t in cov[:10]), E(name))) if cov else ""
+        like = sorted((near.get(sid) or {}).items(), key=lambda kv: -kv[1])[:5]
+        rel_html = ('<section class="sp-live"><h2>Shows like this.</h2><p class="sp-chips">%s</p><p class="lab">shows that got into the same stories lately.</p></section>' %
+                    "".join('<a class="chip" href="../%s/">%s</a>' % (E(b), E(names[b])) for b, _ in like)) if like else ""
+        rows = []
+        for e in eps[:10]:
+            chs = [c[1] for c in e.get("ch") or []][:10]
+            summ = e.get("sum") or ""
+            rows.append('<article class="sp-ep"><span class="lab">%s%s</span><h3><a href="%s/">%s</a></h3>%s%s</article>' % (
+                E(nice_date(e["d"])), E(" · " + nice_len(e["n"]) if nice_len(e["n"]) else ""), E(e["p"]), E(e["t"]),
+                ("<p>%s</p>" % E(summ[:320] + ("…" if len(summ) > 320 else ""))) if summ else "",
+                ('<p class="sp-ch"><span class="lab">in this episode</span> %s</p>' % " · ".join(E(c) for c in chs)) if chs else ""))
+        if len(eps) > 10:
+            rows.append('<p class="sp-older lab">earlier: %s</p>' % " · ".join('<a href="%s/">%s</a>' % (E(e["p"]), E(e["t"])) for e in eps[10:]))
+        series = {"@type": "PodcastSeries", "@id": url + "#show", "name": name, "url": url}
+        if about:
+            series["description"] = about
+        if safe_link(s.get("image")):
+            series["image"] = s["image"]
+        if safe_link(s.get("feed")):
+            series["webFeed"] = s["feed"]
+        same = [x for x in (web, safe_link(s.get("apple"))) if x]
+        if same:
+            series["sameAs"] = same
+        crumbs = {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Squelch", "item": base + "/"},
+            {"@type": "ListItem", "position": 2, "name": name, "item": url}]}
+        eplist = {"@type": "ItemList", "name": "Latest episodes of " + name, "itemListElement": [
+            {"@type": "ListItem", "position": n + 1, "url": "%s%s/" % (url, e["p"]), "name": e["t"]} for n, e in enumerate(eps[:10])]}
         d = os.path.join(out, "show", sid)
         os.makedirs(d, exist_ok=True)
+        art = ('<img class="sp-art" src="%s" alt="%s artwork" width="240" height="240" loading="lazy" referrerpolicy="no-referrer">' % (E(safe_link(s["image"])), E(name))) if safe_link(s.get("image")) else ""
         with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
             f.write(SHOW_PAGE.format(
-                name=E(name), sid=E(sid), base=base, card=E(card), desc=E(desc),
-                ld=json.dumps(ld, ensure_ascii=False).replace("</", "<\\/"),
-                art=('<img class="sp-art" src="%s" alt="%s artwork" width="240" height="240" loading="lazy" referrerpolicy="no-referrer">' % (E(safe_link(s["image"])), E(name))) if safe_link(s.get("image")) else "",
-                about=("<p class=\"sp-about\">%s</p>" % E(about)) if about else "",
-                facts=E(" · ".join(facts)), buttons="".join(btns), live=live, episodes="".join(rows)))
+                title=E("%s podcast: episodes, live times and how to support it | Squelch" % name), name=E(name), url=E(url), up="../../", card=E(card), desc=E(desc),
+                feed=E(safe_link(s.get("feed")) or base + "/feed.xml"), feedtitle=E(name), counter=counter,
+                ld=J({"@context": "https://schema.org", "@graph": [series, crumbs, eplist]}),
+                art=art, about=("<p class=\"sp-about\">%s</p>" % E(about)) if about else "", answer=E(" ".join(ans)),
+                buttons="".join(btns), live=live, covered=cov_html, related=rel_html, episodes="".join(rows),
+                badge=E('<a href="%s"><img src="%s/assets/listed-on-squelch.svg" alt="Listed on Squelch" width="180" height="44"></a>' % (url, base))))
         done.append(sid)
+        urls.append((url, eps[0].get("d", "")))
+        # a page for each episode
+        for e in eps:
+            eurl = "%s%s/" % (url, e["p"])
+            when, length = nice_date(e["d"]), nice_len(e["n"])
+            chs, said = e.get("ch") or [], e.get("q") or []
+            a2 = ["“%s” is an episode of %s, an independent, ad-free podcast%s." % (e["t"], name, (", released on " + when) if when else "")]
+            if length:
+                a2.append("It runs %s." % length)
+            if said:
+                a2.append("It gets into %s." % ", ".join(dict.fromkeys(q[0] for q in said)))
+            edesc = (e.get("sum") or ("%s, an episode of %s. Chapters, what was said and where to hear it." % (e["t"], name)))[:200]
+            eb = ['<a class="btn y" href="%s" rel="noopener">support this show</a>' % E(support)] if support else []
+            if e.get("l") or web:
+                eb.append('<a class="btn%s" href="%s" rel="noopener">%s</a>' % ("" if support else " y", E(e.get("l") or web), "episode on the show's site" if e.get("l") else "official site"))
+            eb.append('<a class="btn" href="../../../#card-%s">► listen on Squelch</a>' % E(sid))
+            ch_html = ('<section class="sp-live"><h2>In this episode.</h2><ol class="sp-chl">%s</ol></section>' % "".join(
+                '<li><button type="button" data-t="%d" aria-label="Play from %s">%s</button><span>%s</span></li>' % (c[0], stamp(c[0]), stamp(c[0]), E(c[1])) for c in chs)) if chs else ""
+            said_html = ('<section class="sp-live"><h2>Talked about.</h2><ul class="sp-said">%s</ul></section>' % "".join(
+                '<li><button type="button" data-t="%d" aria-label="Play from %s">%s</button><div><b>%s</b>%s<a class="lab" href="../../../#topic-%s">what other shows said ›</a></div></li>' % (
+                    max(0, q[2] - 3), stamp(q[2]), stamp(q[2]), E(q[0]),
+                    ("<q>%s</q>" % E(q[3])) if q[3] and (len(q) < 5 or q[4] == "spoken") else (("<span>%s</span>" % E(q[3])) if q[3] else ""), E(q[1])) for q in said)) if said else ""
+            epld = {"@type": "PodcastEpisode", "@id": eurl + "#episode", "name": e["t"], "url": eurl,
+                    "partOfSeries": {"@type": "PodcastSeries", "@id": url + "#show", "name": name, "url": url},
+                    "associatedMedia": {"@type": "AudioObject", "contentUrl": e["u"]}}
+            if e.get("d"):
+                epld["datePublished"] = e["d"]
+            if e.get("sum"):
+                epld["description"] = e["sum"]
+            try:
+                sec = int(float(e.get("n") or 0))
+                if sec:
+                    epld["timeRequired"] = "PT%dM" % max(1, sec // 60)
+            except Exception:
+                pass
+            if e.get("l"):
+                epld["sameAs"] = e["l"]
+            if chs:
+                epld["hasPart"] = [{"@type": "Clip", "name": c[1], "startOffset": c[0], "url": eurl} for c in chs[:25]]
+            ecr = {"@type": "BreadcrumbList", "itemListElement": crumbs["itemListElement"] + [{"@type": "ListItem", "position": 3, "name": e["t"], "item": eurl}]}
+            ed = os.path.join(d, e["p"])
+            os.makedirs(ed, exist_ok=True)
+            with open(os.path.join(ed, "index.html"), "w", encoding="utf-8") as f:
+                f.write(EP_PAGE.format(
+                    title=E(("%s | %s" % (e["t"], name))[:110]), name=E(name), url=E(eurl), up="../../../", card=E(card), desc=E(edesc),
+                    feed=E(safe_link(s.get("feed")) or base + "/feed.xml"), feedtitle=E(name), counter=counter,
+                    ld=J({"@context": "https://schema.org", "@graph": [epld, ecr]}),
+                    art=art.replace('width="240" height="240"', 'width="160" height="160"'), when=E(when), length=E(" · " + length if length else ""),
+                    eptitle=E(e["t"]), answer=E(" ".join(a2)), audio=E(e["u"]), buttons="".join(eb),
+                    summary=('<section class="sp-live"><h2>Show notes.</h2><p class="sp-sum">%s</p></section>' % E(e["sum"])) if e.get("sum") else "",
+                    chapters=ch_html, said=said_html))
+            urls.append((eurl, e.get("d", "")))
+    with open(os.path.join(out, "data", "episodes.json"), "w", encoding="utf-8") as f:
+        json.dump([e for e in entries if e["s"] in done], f, ensure_ascii=False, separators=(",", ":"))
+    # addresses that are new this run, for telling search engines (see the workflow)
+    new_urls = []
+    for e in fresh:
+        if e["s"] in done:
+            new_urls += ["%s/show/%s/%s/" % (base, e["s"], e["p"]), "%s/show/%s/" % (base, e["s"])]
+    with open(os.path.join(out, "data", "new-pages.json"), "w", encoding="utf-8") as f:
+        json.dump(sorted(set(new_urls))[:500], f)
     # a list of every page, for search engines
     if base:
-        urls = [base + "/"] + ["%s/show/%s/" % (base, x) for x in done]
         with open(os.path.join(out, "sitemap.xml"), "w", encoding="utf-8") as f:
             f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-                    "".join("  <url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (html.escape(u), NOW.strftime("%Y-%m-%d")) for u in urls) + "</urlset>\n")
+                    "  <url><loc>%s/</loc><lastmod>%s</lastmod></url>\n" % (html.escape(base), NOW.strftime("%Y-%m-%d")) +
+                    "".join("  <url><loc>%s</loc>%s</url>\n" % (html.escape(u), "<lastmod>%s</lastmod>" % d[:10] if d else "") for u, d in urls) + "</urlset>\n")
         with open(os.path.join(out, "robots.txt"), "w", encoding="utf-8") as f:
             f.write("User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n" % base)
-    return len(done)
+    return len(done), len(urls) - len(done)
 
 
 def write_clip_pages(out, site, shows, offline=False):
@@ -890,8 +1102,8 @@ def main():
         json.dump(build_search(corpus, out_shows), f, ensure_ascii=False, separators=(",", ":"))
     write_share_pages(a.out, site, topic_list, out_shows)
     n_clip_pages = write_clip_pages(a.out, site, out_shows, offline=bool(a.offline))
-    n_show_pages = write_show_pages(a.out, site, out_shows)
-    print("  show pages: %d" % n_show_pages)
+    n_show_pages, n_ep_pages = write_show_pages(a.out, site, out_shows, topic_list, offline=bool(a.offline))
+    print("  show pages: %d, episode pages: %d" % (n_show_pages, n_ep_pages))
     archive = update_archive(os.path.join(a.out, "data", "archive.json"), topic_list)
     data = {"generated": when if a.offline else NOW.isoformat(), "site": site, "shows": out_shows,
             "topics": topic_list, "outliers": outliers, "archive": archive,
