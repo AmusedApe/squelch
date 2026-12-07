@@ -403,7 +403,7 @@
         var on = isOn(e);
         var note = e.kind === "live" ? e.label : (e.slotLabel || "");        // a feed's own title is usually the show name again
         html += '<div class="slot' + (on ? " on" : "") + '"><time datetime="' + new Date(e.start).toISOString() + '">' + hhmm(new Date(e.start)) + '</time>' +
-          '<a href="#show-' + esc(e.show.id) + '">' + esc(e.show.name) + (note ? '<small>' + esc(note) + '</small>' : "") + '</a>' +
+          '<a href="show/' + esc(e.show.id) + '/\">' + esc(e.show.name) + (note ? '<small>' + esc(note) + '</small>' : "") + '</a>' +
           (on ? '<span class="tag now' + (e.kind === "feedlive" ? "" : " maybe") + '">' + (e.kind === "feedlive" ? "live now" : "scheduled now") + '</span>' : "") + '</div>';
       });
       html += '</div></div>';
@@ -423,7 +423,7 @@
       else if (c && c.every_days) bits.push("about every " + Math.round(c.every_days) + " days");
       if (c && c.last) bits.push("last " + ago(c.last));
       if (!bits.length && s.note) bits.push(s.note.toLowerCase());
-      return '<li><a href="#show-' + esc(s.id) + '">' + esc(s.name) + '<span>' + esc(bits.join(" · ")) + '</span></a></li>';
+      return '<li><a href="show/' + esc(s.id) + '/\">' + esc(s.name) + '<span>' + esc(bits.join(" · ")) + '</span></a></li>';
     }).join("") || '<li class="lab">every show has a slot</li>';
   })();
 
@@ -441,7 +441,7 @@
     if (safeUrl(s.website)) L.push('<a href="' + esc(safeUrl(s.website)) + '">show website</a>');
     if (safeUrl(s.apple)) L.push('<a href="' + esc(safeUrl(s.apple)) + '">apple podcasts</a>');
     if (safeUrl(s.support)) L.push('<a href="' + esc(safeUrl(s.support)) + '">support this show</a>');
-    L.push('<a href="#show-' + esc(s.id) + '">more</a>');
+    L.push('<a href="show/' + esc(s.id) + '/\">more</a>');
     $("dlinks").innerHTML = L.join("");
     cur = f.n;
   }
@@ -552,7 +552,7 @@
     var s = byId[g.show] || { name: g.show };
     var WHERE = { chapter: "from ", spoken: "comes up at ", notes: "in the show notes · plays from the start" };
     return '<div class="seg' + (small ? " small" : "") + '"><button class="playbtn" type="button" data-k="' + k + '" aria-label="Play the ' + esc(s.name) + ' take">' + PLAY + '</button>' +
-      '<div><b><a href="#show-' + esc(g.show) + '">' + esc(s.name) + '</a></b>' + (g.quote ? '<q>' + esc(g.quote) + '</q>' : "") +
+      '<div><b><a href="show/' + esc(g.show) + '/\">' + esc(s.name) + '</a></b>' + (g.quote ? '<q>' + esc(g.quote) + '</q>' : "") +
       '<small>' + esc(WHERE[g.src] + (g.timed ? clock(g.t) : "")) + ' · ' + esc(g.episode) + dot(g.date) + '</small></div></div>';
   }
   function showTopic(i, quiet) {
@@ -632,7 +632,7 @@
     $("only").innerHTML = set.map(function (o) {
       var s = byId[o.show] || { name: o.show };
       return '<li><button class="playbtn" type="button" data-k="' + lone.indexOf(o) + '" aria-label="Play this ' + esc(s.name) + ' segment">' + PLAY + '</button><div><b>' + esc(o.quote) + '</b>' +
-        '<small><a href="#show-' + esc(o.show) + '">' + esc(s.name) + '</a> · from ' + clock(o.t) + dot(o.date) + '</small></div></li>';
+        '<small><a href="show/' + esc(o.show) + '/\">' + esc(s.name) + '</a> · from ' + clock(o.t) + dot(o.date) + '</small></div></li>';
     }).join("");
   }
   if (lone.length) {
@@ -717,7 +717,6 @@
     if (safeUrl(s.support)) L.push('<a href="' + esc(safeUrl(s.support)) + '">support</a>');
     return L.join("");
   }
-  function star(s) { return ""; }
   function artOf(s) {
     var img = safeUrl(s.image);
     return img ? '<img class="art" loading="lazy" alt="" src="' + esc(img) + '">' : '<div class="art" aria-hidden="true">' + esc(initials(s.name)) + '</div>';
@@ -746,63 +745,15 @@
   });
   refreshMine();
 
-  // ---------- a page for each show ----------
-  var sheet = $("sheet");
-  function openSheet(id) {
-    var s = byId[id];
-    if (!s) return;
-    var slots = slotsOf(s), has = s.has || {}, c = s.cadence;
-    var inTopics = topics.map(function (tp, i) { return tp.segments.some(function (g) { return g.show === id; }) ? '<a class="chip" href="#crosstalk" data-i="' + i + '">' + esc(tp.label) + '</a>' : ""; }).join("");
-    var CHECK = [["chapters", "chapters file"], ["timestamps", "timestamps in notes"], ["transcript", has.made ? "transcript (made by squelch)" : "transcript"], ["live", "live announcements"], ["support", "support link"]];
-    $("sheetbody").innerHTML = '<button class="backlink" type="button" id="sback">‹ all shows</button><div class="shead">' + artOf(s) + '<div><h2>' + esc(s.name) + '</h2><span class="when">' +
-      esc(slots.length ? "live " + slots.join(" · ") + " · your time" : (c && c.usual_day ? "usually out on " + c.usual_day : (s.note || "no fixed slot"))) + '</span></div>' +
-      star(s) + '<button class="pclose" type="button" id="sclose" aria-label="Close">✕</button></div>' +
-      '<div class="links">' + linksOf(s) + '</div>' +
-      (inTopics ? '<h3 class="lab">in crosstalk now</h3><div class="chips">' + inTopics + '</div>' : "") +
-      '<h3 class="lab">latest episodes</h3>' + (s.episodes || []).map(function (ep, k) {
-        return '<div class="seg"><button class="playbtn" type="button" data-e="' + k + '" aria-label="Play ' + esc(ep.title) + '">' + PLAY + '</button><div><b>' + esc(ep.title) + '</b><small>' +
-          esc(ago(ep.date)) + (ep.duration ? " · " + clock(ep.duration) : "") + ((ep.chapters || []).length ? " · " + ep.chapters.length + " segments" : "") + '</small></div></div>';
-      }).join("") +
-      '<h3 class="lab">what this feed gives squelch</h3><ul class="checks">' + CHECK.map(function (x) {
-        return '<li class="' + (has[x[0]] ? "yes" : "no") + '">' + (has[x[0]] ? "✓ " : "– ") + x[1] + '</li>';
-      }).join("") + '</ul>';
-    Array.prototype.forEach.call(document.querySelectorAll("#sheetbody .playbtn"), function (b) {
-      b.addEventListener("click", function () {
-        var ep = s.episodes[+b.getAttribute("data-e")];
-        setTour(null); play({ audio: ep.audio, t: 0, title: s.name, sub: ep.title, image: ep.image || s.image, show: s.id, ep: ep.title });
-      });
-    });
-    Array.prototype.forEach.call(document.querySelectorAll("#sheetbody .chip"), function (ch) {
-      ch.addEventListener("click", function () { closeSheet(false); showTopic(+ch.getAttribute("data-i")); });
-    });
-    $("sclose").addEventListener("click", function () { closeSheet(true); });
-    $("sback").addEventListener("click", function () { closeSheet(true); });
-    sheet.hidden = false; sheetFor = id;
-    sheet.scrollIntoView({ block: "start" });
-  }
-  var sheetFor = null;
-  function closeSheet(back) {
-    sheet.hidden = true;
-    var card = sheetFor && $("card-" + sheetFor);
-    sheetFor = null;
-    if (back && card) card.scrollIntoView({ block: "center" });
-  }
   document.addEventListener("click", function (ev) {
-    var st = ev.target.closest ? ev.target.closest(".star") : null;
-    if (st) {
-      var id = st.getAttribute("data-id");
-      follow[id] = !follow[id]; saveFollow(); renderCards(); refreshMine();
-      if (!sheet.hidden && sheetFor === id) { var y = window.scrollY; openSheet(id); window.scrollTo(0, y); }
-      return;
-    }
     var pb = ev.target.closest ? ev.target.closest("#cards .playbtn") : null;
     if (pb) {
       var sh = D.shows[+pb.getAttribute("data-s")], ep = sh.episodes[0];
       setTour(null); play({ audio: ep.audio, t: 0, title: sh.name, sub: ep.title, image: ep.image || sh.image, show: sh.id, ep: ep.title });
       return;
     }
-    var a = ev.target.closest ? ev.target.closest('a[href^="#show-"]') : null;
-    if (a) { ev.preventDefault(); track("show", a.getAttribute("href").slice(6)); openSheet(a.getAttribute("href").slice(6)); }
+    var a = ev.target.closest ? ev.target.closest('a[href^="show/"]') : null;
+    if (a) track("show", a.getAttribute("href").split("/")[1]);
   });
 
   // artwork that fails to load falls back to the show's initials
@@ -957,7 +908,7 @@
       else { setTour(null); var p2 = aud.play(); if (p2 && p2.catch) p2.catch(function () {}); $("psub").textContent = c.ep; }
       return closeLb();
     }
-    if (what === "show") { closeLb(); track("show", c.s); return openSheet(c.s); }
+    if (what === "show") { closeLb(); track("show", c.s); location.href = "show/" + encodeURIComponent(c.s) + "/"; return; }
 
     // the rest belong to the "your clip is ready" window
     var s2 = byId[c.s] || { name: c.s }, say = function (t) { if ($("lbsay")) $("lbsay").textContent = t; };
@@ -1273,7 +1224,8 @@
         $("crosstalk").scrollIntoView({ block: "start" });
         return;
       }
-    } else if (h.indexOf("show-") === 0) openSheet(h.slice(5));
+    } else if (h.indexOf("show-") === 0 && byId[h.slice(5)]) location.replace("show/" + encodeURIComponent(h.slice(5)) + "/");   // old links to the panel
+    else if (h.indexOf("card-") === 0 && $(h)) $(h).scrollIntoView({ block: "center" });      // back from a show page
   }
   window.addEventListener("hashchange", route);
   route();
@@ -1290,7 +1242,7 @@
       var some = function (arr, n, f, more) { return arr.slice(0, n).map(f).join("") + (arr.length > n ? '<a class="bchip more" href="' + more + '">+' + (arr.length - n) + ' more</a>' : ""); };
       showBand('<span class="blab">new since your last visit · ' + when + '</span><div class="bitems">' +
         (nt.length ? '<span class="bgrp"><span class="bsub">topics</span>' + some(nt, few ? 2 : 4, function (t) { return '<a class="bchip" href="#topic-' + esc(t.slug) + '">' + esc(t.label) + '</a>'; }, "#crosstalk") + '</span>' : "") +
-        (ns.length ? '<span class="bgrp"><span class="bsub">episodes</span>' + some(ns, few ? 2 : 5, function (s) { return '<a class="bchip" href="#show-' + esc(s.id) + '">' + (follow[s.id] ? "★ " : "") + esc(s.name) + '</a>'; }, "#shows") + '</span>' : "") +
+        (ns.length ? '<span class="bgrp"><span class="bsub">episodes</span>' + some(ns, few ? 2 : 5, function (s) { return '<a class="bchip" href="show/' + esc(s.id) + '/\">' + (follow[s.id] ? "★ " : "") + esc(s.name) + '</a>'; }, "#shows") + '</span>' : "") +
         '</div>');
       track("since-band");
     }

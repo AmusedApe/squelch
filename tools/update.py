@@ -577,7 +577,7 @@ def write_show_pages(out, site, shows):
             facts.append("transcripts")
         facts.append("free to hear")
         support = safe_link(s.get("support")) or next((safe_link(f.get("url")) for f in s.get("funding") or [] if safe_link(f.get("url"))), "")
-        btns = ['<a class="btn y" href="../../#show-%s">► listen on Squelch</a>' % E(sid)]
+        btns = ['<a class="btn y" href="../../#card-%s">► listen on Squelch</a>' % E(sid)]
         if support:
             btns.append('<a class="btn" href="%s" rel="noopener">support this show</a>' % E(support))
         if safe_link(s.get("website")):
@@ -762,7 +762,7 @@ def build_ics(shows, site):
             start = (today + dt.timedelta(days=add)).replace(hour=hh, minute=mm, second=0, microsecond=0)
             end = start + dt.timedelta(hours=float(slot.get("hours", 2)))
             name = s["name"] + (" - " + slot["label"] if slot.get("label") else "")
-            url = site.get("url", "") + "/#show-" + s["id"]
+            url = site.get("url", "") + "/show/" + s["id"] + "/"
             L += ["BEGIN:VEVENT", "UID:%s-%d@squelch.guide" % (s["id"], i), "DTSTAMP:" + stamp,
                   "DTSTART;TZID=America/New_York:" + start.strftime("%Y%m%dT%H%M%S"),
                   "DTEND;TZID=America/New_York:" + end.strftime("%Y%m%dT%H%M%S"),
