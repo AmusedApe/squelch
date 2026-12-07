@@ -595,3 +595,19 @@ html{overflow-x:clip}
 @supports not (overflow-x:clip){body{overflow-x:hidden}}
 .tips{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
 .fb>.lab:first-child{margin-top:0}
+
+/* feedback box, on the bone band */
+#feedback .lab{color:#33332e}
+#feedback .fbkinds span{border:1px solid var(--k);color:var(--k)}
+#feedback .fbkinds input:checked+span{background:var(--k);border-color:var(--k);color:var(--y)}
+#feedback .fbkinds input:focus-visible+span{outline:3px solid var(--k)}
+#feedback .fb textarea,#feedback .fb input[type=text]{background:#E7E4D8;color:var(--k);border:1px solid var(--k)}
+#feedback .fb input[type=text]::placeholder{color:#55554e}
+#feedback .fb textarea:focus,#feedback .fb input[type=text]:focus{outline:3px solid var(--k);outline-offset:1px}
+#feedback .btn.y{background:var(--k);color:var(--y);border-color:var(--k)}
+#feedback .btn.y:hover{background:#2a2a2a}
+#feedback .fbgo .lab{color:var(--k);font-weight:700}
+#feedback .fbfine{color:#33332e}
+#feedback .fbdone{border:2px solid var(--k)}
+#feedback .fbdone p{color:#33332e}
+#feedback .fbdone .btn{border-color:var(--k);color:var(--k)}
