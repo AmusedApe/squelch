@@ -1,19 +1,6 @@
 {
  "_help": "Shows being considered for Squelch. Add an entry with a name, and an apple_id or feed if known. The 'Check candidate shows' job reads each feed and writes report.md here. Nothing in this file appears on the site.",
- "candidates": [
-  {
-   "name": "Razorwire"
-  },
-  {
-   "name": "The First Church of Lorenzo"
-  },
-  {
-   "name": "First Church of Lorenzo"
-  },
-  {
-   "name": "Razor Wire"
-  }
- ],
+ "candidates": [],
  "rules": [
   "Published recently for its own pace (never more than 75 days ago) and at least three episodes in four months.",
   "No ads or sponsors.",
@@ -34,6 +21,7 @@
   "Sunday Roast",
   "The Vance Crowe Podcast",
   "Grumpy Old Bens (dormant)",
-  "Moe Factz (ended)"
+  "Moe Factz (ended)",
+  "Razorwire (not identified: needs a link from whoever submitted it)"
  ]
 }

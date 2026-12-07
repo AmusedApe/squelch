@@ -342,8 +342,12 @@
   });
   ["durationchange", "loadedmetadata", "seeked"].forEach(function (n) { aud.addEventListener(n, tickPlayer); });
   ["play", "pause", "playing", "ended", "emptied"].forEach(function (n) { aud.addEventListener(n, syncPlay); });
-  aud.addEventListener("waiting", function () { $("pplay").classList.add("wait"); });
-  ["playing", "pause", "canplay"].forEach(function (n) { aud.addEventListener(n, function () { $("pplay").classList.remove("wait"); }); });
+  var bufT = 0;
+  aud.addEventListener("waiting", function () {                      // slow connection: say so, instead of looking stuck
+    $("pplay").classList.add("wait");
+    clearTimeout(bufT); bufT = setTimeout(function () { if (!aud.paused && aud.readyState < 3) $("pnow").textContent = "buffering…"; }, 900);
+  });
+  ["playing", "pause", "canplay"].forEach(function (n) { aud.addEventListener(n, function () { clearTimeout(bufT); $("pplay").classList.remove("wait"); if (n !== "pause") tickPlayer(); }); });
   aud.addEventListener("ended", function () { if (tour && !locked) advance(); });
   // Moving the timeline by hand means "I want this one": stop the countdown instead of jumping to the next show.
   aud.addEventListener("seeking", function () {
@@ -477,23 +481,33 @@
     play({ audio: ep.audio, t: from, title: s.name, sub: ep.title, image: ep.image || s.image, show: s.id, ep: ep.title, dial: face });
   }
   // The sound of the dial: a short tune-in, played only when a listener turns it by hand.
-  var tuneCtx = null, tuneBuf = null, tuneAsked = false;
+  var tuneCtx = null, tuneBuf = null, tuneRaw = null, tuneAsked = null, tuneOff = 0;
+  function tuneFetch() {                               // fetch the file ahead of time, so the first turn isn't silent
+    if (!tuneAsked) tuneAsked = fetch("assets/tune.wav").then(function (r) { return r.ok ? r.arrayBuffer() : null; }).then(function (b) { tuneRaw = b; }).catch(function () { tuneAsked = false; });
+    return tuneAsked;
+  }
+  setTimeout(tuneFetch, 2500);
   function tuneSound() {
     try {
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       if (!tuneCtx) tuneCtx = new AC();
-      if (tuneCtx.state === "suspended") tuneCtx.resume();
+      clearTimeout(tuneOff);
       var go = function () {
         if (!tuneBuf) return;
         var src = tuneCtx.createBufferSource(), g = tuneCtx.createGain();
         src.buffer = tuneBuf; g.gain.value = 0.8; src.connect(g); g.connect(tuneCtx.destination); src.start();
+        // let go of the phone's sound output once it has played, so it can't get in the way of the show
+        tuneOff = setTimeout(function () { try { tuneCtx.suspend(); } catch (e) {} }, 1500);
       };
-      if (tuneBuf) return go();
-      if (tuneAsked) return;
-      tuneAsked = true;
-      fetch("assets/tune.wav").then(function (r) { return r.arrayBuffer(); }).then(function (b) {
-        tuneCtx.decodeAudioData(b, function (buf) { tuneBuf = buf; go(); }, function () {});
-      }).catch(function () {});
+      var ready = function () {
+        if (tuneBuf) return go();
+        if (!tuneRaw) { var t0 = Date.now(); tuneFetch().then(function () { if (tuneRaw && Date.now() - t0 < 1200) ready(); }); return; }   // too late is worse than silent
+        var raw = tuneRaw; tuneRaw = null;
+        tuneCtx.decodeAudioData(raw, function (buf) { tuneBuf = buf; go(); }, function () {});
+      };
+      // a phone can leave the sound output asleep or interrupted: wake it first, then play
+      var pr = tuneCtx.state !== "running" ? tuneCtx.resume() : null;
+      if (pr && pr.then) pr.then(ready, ready); else ready();
     } catch (e) {}
   }
   $("knob").addEventListener("click", function () { track("dial"); tuneSound(); spin(); });
