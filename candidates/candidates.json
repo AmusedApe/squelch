@@ -1,6 +1,15 @@
 {
  "_help": "Shows being considered for Squelch. Add an entry with a name, and an apple_id or feed if known. The 'Check candidate shows' job reads each feed and writes report.md here. Nothing in this file appears on the site.",
- "candidates": [],
+ "candidates": [
+  {
+   "name": "Sch3m3s site feed A (checking for a newer feed)",
+   "feed": "https://behindthesch3m3s.com/feed/"
+  },
+  {
+   "name": "Sch3m3s site feed B (checking for a newer feed)",
+   "feed": "https://behindthesch3m3s.com/rss-2/"
+  }
+ ],
  "rules": [
   "Published recently for its own pace (never more than 75 days ago) and at least three episodes in four months.",
   "No ads or sponsors.",
