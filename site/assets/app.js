@@ -544,7 +544,7 @@
     Array.prototype.forEach.call(document.querySelectorAll("#segs .seg"), function (el) { el.classList.toggle("on", !!btnOf && el.contains(btnOf)); });
   }
   // ---- the week in ten minutes: one take from each of the top topics, played like a bulletin ----
-  var MIX_TOPICS = 6, MIX_TAKE = 100, mixList = null;
+  var MIX_TOPICS = 6, MIX_TAKE = 95, mixList = null;        // six takes of 95 seconds at most: always under ten minutes
   function takeEnd(g) { return Math.min(g.end || g.t + 150, g.t + MIX_TAKE); }
   function buildMix() {
     if (mixList) return mixList;
@@ -631,11 +631,8 @@
     showTopic(0, true);
     // The hero's one button: play the top story's takes back to back, and say which story that is.
     (function () {                                       // offer the bulletin only when there is enough for one
-      var mix = buildMix(), secs = 0;
-      mix.forEach(function (m) { secs += takeEnd(m.g) - m.g.t; });
+      var mix = buildMix();
       if (mix.length < 3) return;
-      var mins = Math.max(1, Math.round(secs / 60)), names = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
-      $("weekmix").textContent = "► the week in " + (names[mins] || mins) + " minute" + (mins === 1 ? "" : "s");
       $("weekmix").hidden = false;
       $("weekmix").addEventListener("click", function () { track("week-mix"); playMix(0); });
     })();
