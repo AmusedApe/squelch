@@ -74,7 +74,7 @@
 
   // ---------- followed shows: kept in this browser only ----------
   var follow = {}, mineOnly = false;
-  try { follow = JSON.parse(localStorage.getItem("squelch.follow") || "{}") || {}; } catch (e) { follow = {}; }
+  // following a show was removed from the page; nothing is followed, so the "mine" filters stay hidden
   function saveFollow() { try { localStorage.setItem("squelch.follow", JSON.stringify(follow)); } catch (e) {} }
   function anyFollowed() { return Object.keys(follow).some(function (k) { return follow[k]; }); }
   function shown(s) { return !mineOnly || follow[s.id]; }
@@ -543,38 +543,6 @@
     }
     Array.prototype.forEach.call(document.querySelectorAll("#segs .seg"), function (el) { el.classList.toggle("on", !!btnOf && el.contains(btnOf)); });
   }
-  // ---- the week in ten minutes: one take from each of the top topics, played like a bulletin ----
-  var MIX_TOPICS = 6, MIX_TAKE = 95, mixList = null;        // six takes of 95 seconds at most: always under ten minutes
-  function takeEnd(g) { return Math.min(g.end || g.t + 150, g.t + MIX_TAKE); }
-  function buildMix() {
-    if (mixList) return mixList;
-    var used = {}, out = [];
-    topics.forEach(function (tp) {
-      if (out.length >= MIX_TOPICS) return;
-      var timed = tp.segments.filter(function (x) { return x.timed && x.audio; });
-      if (!timed.length) return;
-      var pick = timed.filter(function (x) { return !used[x.show]; })[0] || timed[0];   // a different show each time, where it can
-      used[pick.show] = 1; out.push({ tp: tp, g: pick });
-    });
-    return (mixList = out);
-  }
-  function playMix(i, at) {
-    var mix = buildMix(), m = mix[i]; if (!m) return;
-    var g = m.g, sh = byId[g.show] || { name: g.show }, idx = topics.indexOf(m.tp);
-    if (idx >= 0 && idx !== current) showTopic(idx, true);
-    setTour({ kind: "takes", word: "topic", end: takeEnd(g), pos: i, n: mix.length, go: function (k, from) { playMix(k, from); },
-      next: function () {
-        if (i + 1 >= mix.length) { setTour(null); $("psub").textContent = "that was the week · pick a topic to hear every take"; return; }
-        playMix(i + 1);
-      },
-      back: function () {
-        var pg = mix[i - 1], p = prevSpot; if (!pg) return;
-        var from = p && p.meta.audio === pg.g.audio && p.t > pg.g.t + 5 ? p.t - 3 : 0, over = from && from >= takeEnd(pg.g) - 6;
-        playMix(i - 1, from);
-        if (over) setLocked(true);
-      } });
-    play({ audio: g.audio, t: at || g.t, t0: g.t, title: sh.name, sub: m.tp.label + " · " + (i + 1) + " of " + mix.length + " · the week", image: sh.image, show: g.show, ep: g.episode, topic: m.tp.label });
-  }
   var current = -1;
   function shareUrl(tp) {
     var base = (safeUrl(SITE.url) || "").replace(/\/$/, "");
@@ -630,12 +598,6 @@
     }); });
     showTopic(0, true);
     // The hero's one button: play the top story's takes back to back, and say which story that is.
-    (function () {                                       // offer the bulletin only when there is enough for one
-      var mix = buildMix();
-      if (mix.length < 3) return;
-      $("weekmix").hidden = false;
-      $("weekmix").addEventListener("click", function () { track("week-mix"); playMix(0); });
-    })();
     $("herotrend").addEventListener("click", function () {
       track("hero-trending", topics[0].slug);
       $("crosstalk").scrollIntoView();
@@ -755,22 +717,19 @@
     if (safeUrl(s.support)) L.push('<a href="' + esc(safeUrl(s.support)) + '">support</a>');
     return L.join("");
   }
-  function star(s) {
-    return '<button class="star" type="button" data-id="' + esc(s.id) + '" aria-pressed="' + (follow[s.id] ? "true" : "false") + '" aria-label="' + (follow[s.id] ? "Unfollow " : "Follow ") + esc(s.name) + '">' + (follow[s.id] ? "★" : "☆") + '</button>';
-  }
+  function star(s) { return ""; }
   function artOf(s) {
     var img = safeUrl(s.image);
     return img ? '<img class="art" loading="lazy" alt="" src="' + esc(img) + '">' : '<div class="art" aria-hidden="true">' + esc(initials(s.name)) + '</div>';
   }
-  function renderCards() {
+  function renderCards() {                            // slim: the show's own page carries the rest
     $("cards").innerHTML = D.shows.map(function (s, i) {
-      var ep = (s.episodes || [])[0], slots = slotsOf(s);
-      return '<article class="card' + (follow[s.id] ? " mine" : "") + '" id="card-' + esc(s.id) + '"><div class="chead">' + artOf(s) +
-        '<div><h3><a href="#show-' + esc(s.id) + '">' + esc(s.name) + '</a></h3><span class="when">' + esc(slots.length ? "live " + slots.join(" · ") : (s.note || "no fixed slot")) + '</span></div>' + star(s) + '</div>' +
-        (ep ? '<div class="row">' + (safeUrl(ep.audio) ? '<button class="playbtn" type="button" data-s="' + i + '" aria-label="Play the latest ' + esc(s.name) + ' episode">' + PLAY + '</button>' : "") +
-          '<p class="latest">' + (isNew(ep.date) ? '<i class="tag now">new</i> ' : "") + esc(ep.title) + '<small>' + esc(ago(ep.date)) + (ep.duration ? " · " + clock(ep.duration) : "") + '</small></p></div>'
-          : '<p class="latest"><small>latest episode not loaded yet</small></p>') +
-        '<div class="links">' + linksOf(s) + '<a href="#show-' + esc(s.id) + '">more ›</a></div></article>';
+      var ep = (s.episodes || [])[0], page = 'show/' + esc(s.id) + '/';
+      return '<article class="card" id="card-' + esc(s.id) + '"><div class="chead">' + artOf(s) +
+        '<div><h3><a href="' + page + '">' + esc(s.name) + '</a></h3><span class="when">' +
+        (ep ? (isNew(ep.date) ? '<i class="tag now">new</i> ' : "") + "updated " + esc(ago(ep.date)) : "not loaded yet") + '</span><a class="cpage" href="' + page + '">show page ›</a></div>' +
+        (ep && safeUrl(ep.audio) ? '<button class="playbtn" type="button" data-s="' + i + '" aria-label="Play the latest ' + esc(s.name) + ' episode">' + PLAY + '</button>' : "") + '</div>' +
+        '</article>';
     }).join("");
   }
   renderCards();

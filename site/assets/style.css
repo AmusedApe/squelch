@@ -612,13 +612,6 @@ html{overflow-x:clip}
 #feedback .fbdone p{color:#33332e}
 #feedback .fbdone .btn{border-color:var(--k);color:var(--k)}
 
-/* the week in ten minutes */
-.weekbtn{margin-top:18px;min-height:56px;background:transparent;color:var(--y);border:2px solid var(--y);justify-content:center}
-.weekbtn:hover{background:var(--y);color:var(--k)}
-.weeknote{margin:8px 0 0}
-#weekmix[hidden]+.weeknote{display:none}
-@media (max-width:820px){.weekbtn{width:100%}}
-
 /* a page per show */
 .showpage .sp-top{border-bottom:1px solid var(--line);padding:16px 0}
 .showpage .sp-top .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px}
@@ -642,4 +635,14 @@ html{overflow-x:clip}
 .sp-more{padding:8px 0 56px}
 .sp-foot{border-top:1px solid var(--line);padding:28px 0 40px}
 @media (max-width:700px){.sp-head{grid-template-columns:minmax(0,1fr);gap:20px;padding:28px 0}.sp-art{width:160px;height:160px}}
-#crosstalk .head .weeknote{font:400 12px/1.5 var(--mono);letter-spacing:.06em;color:var(--g);margin:8px 0 0}
+
+/* slim show cards */
+.card{gap:10px;padding:16px}
+.card .chead{align-items:center}
+.card .chead .playbtn{margin-left:auto;flex:none}
+.card .when{color:var(--g)}
+.card .when .tag{margin-right:4px}
+.card .links a{color:var(--y)}
+.cards{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+.card .when{display:block}
+.cpage{display:inline-flex;align-items:center;min-height:32px;font:400 12px var(--mono);color:var(--y);margin-top:2px}
