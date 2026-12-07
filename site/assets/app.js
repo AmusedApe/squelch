@@ -511,6 +511,14 @@
     } catch (e) {}
   }
   $("knob").addEventListener("click", function () { track("dial"); tuneSound(); spin(); });
+  // the hero's other two buttons: each starts something playing and takes you to where it lives
+  $("herospin").addEventListener("click", function () { track("hero-dial"); $("dial").scrollIntoView(); tuneSound(); spin(); });
+  $("herocuts").addEventListener("click", function () {
+    track("hero-cuts");
+    var sec = $("deepcuts"), b = sec && !sec.hidden ? sec.querySelector("#only .playbtn") : null;
+    if (!b) { $("herotrend").click(); return; }          // no deep cuts this week: play what's trending instead
+    sec.scrollIntoView(); b.click();
+  });
   $("spin").addEventListener("click", function () { track("dial"); tuneSound(); spin(); });
   $("keep").addEventListener("click", function () { setLocked(!locked); });
   if (pool.length) $("freq").textContent = "ch -- / " + ("0" + pool.length).slice(-2);
@@ -598,6 +606,7 @@
     // The hero's one button: play the top story's takes back to back, and say which story that is.
     $("herotrend").addEventListener("click", function () {
       track("hero-trending", topics[0].slug);
+      $("crosstalk").scrollIntoView();
       showTopic(0, true);
       var pa = $("playall");
       if (pa) pa.click();
@@ -644,16 +653,6 @@
       track("deep-cut", o.show);
       setTour(null); play({ audio: o.audio, t: o.t, title: s.name, sub: o.quote, image: s.image, show: o.show, ep: o.episode || "", btn: b });
     });
-  }
-
-  // ---------- earlier weeks ----------
-  var weeks = (D.archive || []).slice(0, -1).reverse();
-  if (weeks.length) {
-    $("pastwrap").hidden = false;
-    $("past").innerHTML = weeks.slice(0, 8).map(function (w) {
-      return '<div class="week"><span class="lab">week of ' + esc(new Date(w.from + "T12:00:00Z").toLocaleDateString([], { month: "short", day: "numeric" })) + '</span><p>' +
-        w.topics.slice(0, 10).map(function (t) { return esc(t.label) + ' <small>' + t.count + '</small>'; }).join(" · ") + '</p></div>';
-    }).join("");
   }
 
   // ---------- search everything said ----------

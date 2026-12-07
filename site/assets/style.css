@@ -577,3 +577,20 @@ body.playing{padding-bottom:100px}
 .fbdone{border:1px solid var(--y);padding:22px;max-width:720px}
 .fbdone h3{margin:0 0 6px;font-size:24px}.fbdone p{color:var(--g);margin:0 0 16px}
 footer .fnote a{color:var(--y)}
+
+/* hero: three equal buttons */
+.acts.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:660px}
+.acts.three .btn{justify-content:center;text-align:center;min-height:56px;padding:0 10px;white-space:normal;line-height:1.2}
+@media (max-width:520px){.acts.three{gap:6px}.acts.three .btn{font-size:12px;padding:0 6px;letter-spacing:0}}
+/* topic search stands out */
+#q{border:1px solid var(--y)}
+/* feedback topics: four on one line */
+.fbkinds{flex-wrap:nowrap;max-width:520px}
+.fbkinds{display:flex}
+.fbkinds label{flex:1 1 0;min-width:0}
+.fbkinds span{width:100%;justify-content:center;padding:0 6px;box-sizing:border-box}
+/* never scroll sideways */
+html{overflow-x:clip}
+@supports not (overflow-x:clip){body{overflow-x:hidden}}
+.tips{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+.fb>.lab:first-child{margin-top:0}

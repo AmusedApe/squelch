@@ -50,9 +50,10 @@
       <h1>Cut the noise.<br>Hear the <em>signal.</em></h1>
       <p class="sub">Mass media reads you the script. These independent podcasts pick it apart.</p>
       <div class="lead">
-        <div class="acts">
-          <a class="btn y" href="#crosstalk" id="herotrend">► hear what's trending</a>
-          <a class="btn" href="#dial">spin the dial</a>
+        <div class="acts three">
+          <button class="btn y" type="button" id="herotrend">► trending</button>
+          <button class="btn y" type="button" id="herocuts">► deep cuts</button>
+          <button class="btn y" type="button" id="herospin">► spin the dial</button>
         </div>
       </div>
     </div>
@@ -83,17 +84,13 @@
     </div>
     <form class="search" id="searchform" role="search">
       <label class="lab" for="q">or search everything that was said</label>
-      <div class="searchrow"><input id="q" type="search" placeholder="a name, a place, a word…" autocomplete="off" enterkeyhint="search"><button class="btn sm" type="submit">search</button></div>
+      <div class="searchrow"><input id="q" type="search" placeholder="a name, a place, a word…" autocomplete="off" enterkeyhint="search"><button class="btn sm y" type="submit">search</button></div>
     </form>
     <div class="topics">
       <div>
         <div class="tlist" id="tlist"></div>
       </div>
       <div class="segs" id="segs" aria-live="polite"></div>
-    </div>
-    <div class="past" id="pastwrap" hidden>
-      <h3 class="lab">earlier weeks</h3>
-      <div id="past"></div>
     </div>
   </div>
 </section>
@@ -243,15 +240,17 @@
   <div class="wrap">
     <div class="head">
       <div><span class="num">for show hosts</span><h2>Get the most<br>out of Squelch.</h2></div>
-      <p>Squelch reads your public podcast feed twice an hour. Nothing is uploaded or copied: audio always plays from your own file. The more your feed says, the more places your show turns up.</p>
+      <p>Squelch reads your public feed twice an hour. Nothing is copied: audio always plays from your own file. The more your feed says, the more places your show turns up.</p>
     </div>
     <ol class="tips">
-      <li><span class="lab">01</span><h3>Add chapters</h3><p>Chapters are how Crosstalk and the dial land on the right moment. A chapters file is best. Timestamps typed into your show notes work too, one per line, like <code>00:16:20 The Nvidia hearings</code>.</p></li>
-      <li><span class="lab">02</span><h3>Name the topic in the title</h3><p>Crosstalk matches names: people, companies, places, events. “Nvidia hearings and Jensen Huang” gets found. “Segment 3” and in-jokes don't.</p></li>
-      <li><span class="lab">03</span><h3>Publish a transcript</h3><p>With a transcript in your feed (VTT or SRT), Squelch can find a topic even when it isn't in a chapter title, and start a few seconds before it comes up. If your feed has none, Squelch makes its own from your latest episode so it can be searched. It's machine-made and never published as text.</p></li>
-      <li><span class="lab">04</span><h3>Announce live shows</h3><p>A live item in your feed puts one-off live episodes on the schedule and marks you “live now” while you're on air.</p></li>
-      <li><span class="lab">05</span><h3>Add a support link</h3><p>A funding tag in your feed becomes the “support” link on your listing. Your website link and artwork come from the feed too.</p></li>
-      <li><span class="lab">06</span><h3>Join in, fix or opt out</h3><p>Want your show considered, a detail corrected or your listing removed? Message <a href="https://x.com/moonmatterai" rel="noopener">Scaramanga on X</a>.</p></li>
+      <li><span class="lab">01</span><h3>Add chapters</h3><p>Chapters let Trending topics, Deep cuts and the dial start at the right moment. A chapters file is best. Timestamps in your show notes work too, one per line, like <code>00:16:20 The Nvidia hearings</code>.</p></li>
+      <li><span class="lab">02</span><h3>Name the topic in the title</h3><p>Topics are matched by name: people, companies, places, events. “Nvidia hearings and Jensen Huang” gets found. “Segment 3” doesn't.</p></li>
+      <li><span class="lab">03</span><h3>Publish a transcript</h3><p>A transcript in your feed (VTT or SRT) lets Squelch find a topic even when no chapter names it. Without one, Squelch makes a machine transcript of your latest episodes for search only. It's never published.</p></li>
+      <li><span class="lab">04</span><h3>Keep your audio file steady</h3><p>Clips and topic links point to a time in your file. Re-uploading an edited episode, or ads that change its length, moves every one of them.</p></li>
+      <li><span class="lab">05</span><h3>Post your live slot</h3><p>A live item in your feed puts you on the schedule and marks you “live now”. Have a regular slot? Send it and it's listed every week.</p></li>
+      <li><span class="lab">06</span><h3>Add a support link</h3><p>A funding tag in your feed becomes the “support” link on your listing. Your website and artwork come from the feed too.</p></li>
+      <li><span class="lab">07</span><h3>Share your clips</h3><p>Every clip made here links back to your show and plays from your own file. Clip your best moments and post them. Each one is a door into the episode.</p></li>
+      <li><span class="lab">08</span><h3>Join in, fix or opt out</h3><p>Want your show considered, a detail corrected or your listing removed? Use the <a href="#feedback">feedback box</a> or message <a href="https://x.com/moonmatterai" rel="noopener">Scaramanga on X</a>.</p></li>
     </ol>
   </div>
 </section>
@@ -262,13 +261,12 @@
       <p>Suggest a show, flag something broken or tell me what would make Squelch better. Every note comes straight to me.</p>
     </div>
     <form class="fb" id="fbform" novalidate>
-      <fieldset class="fbkinds">
-        <legend class="lab">what's it about?</legend>
-        <label><input type="radio" name="fbkind" value="add-show" checked><span>a show to add</span></label>
-        <label><input type="radio" name="fbkind" value="listed-show"><span>a show that's listed</span></label>
-        <label><input type="radio" name="fbkind" value="broken"><span>something broken</span></label>
-        <label><input type="radio" name="fbkind" value="idea"><span>an idea</span></label>
-        <label><input type="radio" name="fbkind" value="other"><span>anything else</span></label>
+      <span class="lab" id="fbtl">topic</span>
+      <fieldset class="fbkinds" aria-labelledby="fbtl">
+        <label><input type="radio" name="fbkind" value="add-show" checked><span>show</span></label>
+        <label><input type="radio" name="fbkind" value="broken"><span>bug</span></label>
+        <label><input type="radio" name="fbkind" value="idea"><span>idea</span></label>
+        <label><input type="radio" name="fbkind" value="other"><span>other</span></label>
       </fieldset>
       <label class="lab" for="fbmsg">your note</label>
       <textarea id="fbmsg" rows="5" maxlength="2000" required></textarea>
