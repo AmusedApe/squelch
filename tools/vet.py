@@ -18,7 +18,7 @@ HERE = os.path.join(U.ROOT, "candidates")
 AD_HOSTS = ("megaphone.fm", "art19.com", "acast.com", "omny.fm", "omnycontent.com", "simplecastaudio.com", "libsyn.com/ads",
             "pdst.fm", "podsights", "claritaspod", "arttrk.com", "podscribe", "adswizz", "spotify.com/ads", "audioboom.com",
             "podtrac.com/pts/redirect", "tritondigital", "wondery", "iheart")
-AD_WORDS = re.compile(r"\b(sponsored by|our sponsors?|promo code|use code|brought to you by|advertis\w+|go to \S+\.com/\w+)\b", re.I)
+AD_WORDS = re.compile(r"\b(sponsored by|our sponsors?|today's sponsor|promo code|use code|brought to you by)\b", re.I)   # not "advertising": shows here talk about it
 
 
 def active(days_since, every, n30, n120):
@@ -105,7 +105,7 @@ def main():
     with open(os.path.join(HERE, "report.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     # The same test on the shows already on Squelch, so one going quiet is noticed.
-    shows = [x for x in json.load(open(os.path.join(U.ROOT, "site", "data", "shows.json"), encoding="utf-8"))["shows"] if x.get("feed") or x.get("apple_id")]
+    shows = json.load(open(os.path.join(U.ROOT, "site", "data", "shows.json"), encoding="utf-8"))["shows"]
     mine = [check(x) for x in shows]
     mine.sort(key=lambda r: -(r.get("days_since") or 9999))
     out = ["# Shows on Squelch", "", "Checked %s. Quietest first." % U.NOW.strftime("%-d %B %Y"), "",

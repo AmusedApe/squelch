@@ -1247,6 +1247,30 @@
   $("clipmore").addEventListener("click", function () { clipShown += 8; renderClips(); });
   $("clipstart").addEventListener("click", function () { var b = $("herotrend"); if (b) b.click(); track("clip-start"); });
   renderClips();
+  // ---- feedback box: only shown once the address that receives notes is set ----
+  (function () {
+    var to = safeUrl(SITE.feedback_url); if (!to || !$("feedback")) return;
+    $("feedback").hidden = false;
+    $("tellme").innerHTML = '<a href="#feedback">tell me</a>';
+    var busy = false, say = function (t) { $("fbsay").textContent = t; };
+    $("fbform").addEventListener("submit", function (ev) {
+      ev.preventDefault(); if (busy) return;
+      var msg = $("fbmsg").value.trim(), k = document.querySelector('input[name="fbkind"]:checked');
+      if (msg.length < 5) { say("Write a few words first."); $("fbmsg").focus(); return; }
+      busy = true; $("fbsend").disabled = true; say("sending…");
+      fetch(to, { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ kind: k ? k.value : "other", message: msg, contact: $("fbwho").value.trim(), website: $("fbtrap").value, page: location.hash || "" }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok, status: r.status }; }); })
+        .then(function (r) {
+          busy = false; $("fbsend").disabled = false;
+          if (r.ok) { track("feedback", k ? k.value : "other"); $("fbmsg").value = ""; say(""); $("fbform").hidden = true; $("fbdone").hidden = false; return; }
+          say(r.status === 429 ? "That's the limit for today. Try again tomorrow." : "That didn't send. Your note is still here, so try again in a minute.");
+        })
+        .catch(function () { busy = false; $("fbsend").disabled = false; say("That didn't send. Check your connection and try again."); });
+    });
+    $("fbmsg").addEventListener("input", function () { if ($("fbsay").textContent) say(""); });
+    $("fbagain").addEventListener("click", function () { $("fbdone").hidden = true; $("fbform").hidden = false; $("fbmsg").focus(); });
+  })();
 
   // ---------- links that open a topic, a show or a clip ----------
   function route() {

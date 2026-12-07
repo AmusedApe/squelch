@@ -1,0 +1,65 @@
+name: Turn on the feedback box
+
+# Publishes the small program in feedback/ to Cloudflare, checks it answers, then switches the Feedback box on
+# by writing its address into site/data/shows.json. Needs one secret in this repository: CLOUDFLARE_API_TOKEN
+# (Cloudflare dashboard > My Profile > API Tokens > Create Token > "Edit Cloudflare Workers" template).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: feedback
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the Cloudflare token is here
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::error::No CLOUDFLARE_API_TOKEN secret yet. Add it under Settings > Secrets and variables > Actions, then run this again."; exit 1; fi
+      - name: Publish the program
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        working-directory: feedback
+        run: |
+          npx --yes wrangler@4 deploy 2>&1 | tee /tmp/deploy.log
+          url=$(grep -o 'https://[a-z0-9.-]*\.workers\.dev' /tmp/deploy.log | head -1)
+          if [ -z "$url" ]; then echo "::error::Published, but couldn't read the program's address from the output."; exit 1; fi
+          echo "FEEDBACK=$url" >> "$GITHUB_ENV"
+      - name: Check it answers
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if curl -fsS "$FEEDBACK/health" | grep -q '"ok":true'; then echo "It answers."; exit 0; fi
+            sleep 10
+          done
+          echo "::error::The program was published but isn't answering at $FEEDBACK/health."; exit 1
+      - name: Switch the box on
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          p = "site/data/shows.json"; raw = open(p, encoding="utf-8").read(); d = json.loads(raw)
+          d.setdefault("site", {})["feedback_url"] = os.environ["FEEDBACK"] + "/feedback"
+          ind = len(re.match(r"\{\n( +)", raw).group(1))
+          open(p, "w", encoding="utf-8").write(json.dumps(d, indent=ind, ensure_ascii=False) + "\n")
+          PY
+          git add site/data/shows.json
+          if git diff --cached --quiet; then echo "Already on."; else
+            git -c user.name="squelch-updater" -c user.email="noreply@github.com" commit -q -m "Switch the feedback box on"
+            git pull -q --rebase origin main
+            git push -q origin HEAD:main
+          fi
+          gh workflow run update.yml --ref main

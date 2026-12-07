@@ -1,0 +1,10 @@
+# The small program on Cloudflare that receives notes from the Feedback box on squelch.guide.
+name = "squelch-feedback"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "squelch-feedback"
+database_id = "91e60605-e7a0-4cd9-a313-115a98feec3e"
