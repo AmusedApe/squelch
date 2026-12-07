@@ -36,14 +36,13 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         working-directory: feedback
         run: |
+          set -o pipefail
           npx --yes wrangler@4 deploy 2>&1 | tee /tmp/deploy.log
-          url=$(grep -o 'https://[a-z0-9.-]*\.workers\.dev' /tmp/deploy.log | head -1)
-          if [ -z "$url" ]; then echo "::error::Published, but couldn't read the program's address from the output."; exit 1; fi
-          echo "FEEDBACK=$url" >> "$GITHUB_ENV"
+          echo "FEEDBACK=https://feedback.squelch.guide" >> "$GITHUB_ENV"
       - name: Check it answers
         if: steps.tok.outputs.have == 'yes'
         run: |
-          for i in 1 2 3 4 5 6; do
+          for i in $(seq 1 30); do
             if curl -fsS "$FEEDBACK/health" | grep -q '"ok":true'; then echo "It answers."; exit 0; fi
             sleep 10
           done

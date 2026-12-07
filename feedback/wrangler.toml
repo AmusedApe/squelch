@@ -2,7 +2,10 @@
 name = "squelch-feedback"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
-workers_dev = true
+workers_dev = false
+
+# its own address on the site's domain
+routes = [{ pattern = "feedback.squelch.guide", custom_domain = true }]
 
 [[d1_databases]]
 binding = "DB"
