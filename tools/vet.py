@@ -104,6 +104,19 @@ def main():
                   "- Latest episode: %s" % r["latest_title"], ""]
     with open(os.path.join(HERE, "report.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
+    # The same test on the shows already on Squelch, so one going quiet is noticed.
+    shows = [x for x in json.load(open(os.path.join(U.ROOT, "site", "data", "shows.json"), encoding="utf-8"))["shows"] if x.get("feed") or x.get("apple_id")]
+    mine = [check(x) for x in shows]
+    mine.sort(key=lambda r: -(r.get("days_since") or 9999))
+    out = ["# Shows on Squelch", "", "Checked %s. Quietest first." % U.NOW.strftime("%-d %B %Y"), "",
+           "| Show | Status | Last episode | Usual gap | Last 30 days | Chapters | Transcripts | Signs of ads |", "|---|---|---|---|---|---|---|---|"]
+    for r in mine:
+        if r.get("problem"):
+            out.append("| %s | %s | | | | | | |" % (r["name"], r["problem"])); continue
+        out.append("| %s | **%s** | %s (%s days ago) | %s | %d | %s | %s | %s |" % (r["name"], r["status"], r["last"], round(r["days_since"]) if r["days_since"] is not None else "?",
+                   ("%s days" % r["every_days"]) if r["every_days"] else "?", r["last_30"], yes(r["chapters"]), yes(r["transcripts"]), "; ".join(r["ad_signs"]) or "none found"))
+    with open(os.path.join(HERE, "site-health.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(out) + "\n")
     print("\n".join(lines[:len(rows) + 9]))
 
 

@@ -30,7 +30,7 @@ jobs:
       - run: python tools/vet.py
       - name: Save the report
         run: |
-          git add candidates/report.md
+          git add candidates/report.md candidates/site-health.md
           if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
           git -c user.name="squelch-updater" -c user.email="noreply@github.com" commit -q -m "Update the candidate shows report"
           git pull -q --rebase origin main
