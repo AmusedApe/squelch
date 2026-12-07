@@ -611,3 +611,35 @@ html{overflow-x:clip}
 #feedback .fbdone{border:2px solid var(--k)}
 #feedback .fbdone p{color:#33332e}
 #feedback .fbdone .btn{border-color:var(--k);color:var(--k)}
+
+/* the week in ten minutes */
+.weekbtn{margin-top:18px;min-height:56px;background:transparent;color:var(--y);border:2px solid var(--y);justify-content:center}
+.weekbtn:hover{background:var(--y);color:var(--k)}
+.weeknote{margin:8px 0 0}
+#weekmix[hidden]+.weeknote{display:none}
+@media (max-width:820px){.weekbtn{width:100%}}
+
+/* a page per show */
+.showpage .sp-top{border-bottom:1px solid var(--line);padding:16px 0}
+.showpage .sp-top .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.sp-logo{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:26px;letter-spacing:-.03em;color:var(--w);text-decoration:none}
+.sp-top .lab{color:var(--y);min-height:44px;display:inline-flex;align-items:center}
+.sp-head{display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px;align-items:start;padding:48px 0 40px}
+.sp-art{width:240px;height:240px;object-fit:cover;border:1px solid var(--line);background:var(--k2)}
+.sp-head .num{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--y)}
+.sp-head h1{font-size:clamp(36px,6vw,72px);font-weight:700;letter-spacing:-.04em;line-height:.98;margin:10px 0 16px}
+.sp-about{font-size:18px;color:var(--w);max-width:680px;margin:0 0 12px}
+.sp-facts{margin:0 0 20px}
+.sp-live,.sp-eps{border-top:1px solid var(--line);padding:32px 0}
+.sp-live h2,.sp-eps h2{font-size:34px;font-weight:700;letter-spacing:-.03em;margin:0 0 16px}
+.sp-live ul{list-style:none;margin:0 0 10px;padding:0;font-size:18px}
+.sp-live li{padding:6px 0}
+.sp-live a,.sp-foot a{color:var(--y)}
+.sp-ep{border-top:1px solid var(--line);padding:20px 0;max-width:820px}
+.sp-ep h3{font-size:22px;margin:6px 0 8px;letter-spacing:-.01em}
+.sp-ep p{color:var(--g);margin:0 0 8px}
+.sp-ch{font-size:15px}
+.sp-more{padding:8px 0 56px}
+.sp-foot{border-top:1px solid var(--line);padding:28px 0 40px}
+@media (max-width:700px){.sp-head{grid-template-columns:minmax(0,1fr);gap:20px;padding:28px 0}.sp-art{width:160px;height:160px}}
+#crosstalk .head .weeknote{font:400 12px/1.5 var(--mono);letter-spacing:.06em;color:var(--g);margin:8px 0 0}

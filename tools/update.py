@@ -286,7 +286,8 @@ def parse_feed(xml_bytes, deep=True):
     image = img.get("href", "") if img is not None else text(ch, "image/url")
     funding = [{"url": f.get("url", ""), "text": (f.text or "").strip()}
                for f in ch.findall("podcast:funding", NS) if f.get("url")]
-    info = {"title": text(ch, "title"), "link": text(ch, "link"), "image": image,
+    about = " ".join(strip_html(text(ch, "description") or text(ch, "itunes:summary")).split())
+    info = {"title": text(ch, "title"), "link": text(ch, "link"), "image": image, "about": about[:600],
             "funding": funding, "live": parse_live(ch), "episodes": [], "dates": []}
     for n, it in enumerate(newest_first(ch.findall("item"))):
         d = parse_date(text(it, "pubDate"))
@@ -498,6 +499,137 @@ def clip_key(url):
             return out
 
 
+SHOW_PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{name} | Squelch</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{base}/show/{sid}/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Squelch">
+<meta property="og:title" content="{name} on Squelch">
+<meta property="og:description" content="{desc}">
+<meta property="og:image" content="{card}">
+<meta property="og:url" content="{base}/show/{sid}/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{name} on Squelch">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{card}">
+<link rel="icon" type="image/svg+xml" href="../../assets/eye.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+<script type="application/ld+json">{ld}</script>
+</head><body class="showpage">
+<header class="sp-top"><div class="wrap"><a class="sp-logo" href="../../"><img src="../../assets/eye.svg" alt="" width="28" height="28">squelch</a><a class="lab" href="../../#shows">all shows ›</a></div></header>
+<main class="wrap">
+  <section class="sp-head">
+    {art}
+    <div>
+      <span class="num">show</span>
+      <h1>{name}</h1>
+      {about}
+      <p class="lab sp-facts">{facts}</p>
+      <div class="acts">{buttons}</div>
+    </div>
+  </section>
+  {live}
+  <section class="sp-eps">
+    <h2>Latest episodes.</h2>
+    {episodes}
+  </section>
+  <p class="sp-more"><a class="btn" href="../../">Explore every show on Squelch ›</a></p>
+</main>
+<footer class="sp-foot"><div class="wrap"><p class="fine">Squelch is an independent guide and is not affiliated with {name}. The show's name, artwork and audio belong to the people who make it, and audio plays from the show's own feed. <a href="../../#feedback">Something wrong on this page?</a></p></div></footer>
+</body></html>
+"""
+
+DAYNAMES = {"mon": "Mondays", "tue": "Tuesdays", "wed": "Wednesdays", "thu": "Thursdays", "fri": "Fridays", "sat": "Saturdays", "sun": "Sundays"}
+TZNAMES = {"America/New_York": "US Eastern", "America/Chicago": "US Central", "America/Denver": "US Mountain", "America/Los_Angeles": "US Pacific"}
+
+
+def safe_link(u):
+    u = (u or "").strip()
+    return u if re.match(r"https?://", u, re.I) else ""
+
+
+def write_show_pages(out, site, shows):
+    """A page of its own for every show, with real text on it, so the show can be linked to and found by search."""
+    base = (site.get("url") or "").rstrip("/")
+    E = html.escape
+    done = []
+    for s in shows:
+        eps = [e for e in s.get("episodes", []) if e.get("title")]
+        if not eps:
+            continue
+        sid, name = s["id"], s["name"]
+        about = " ".join((s.get("about") or "").split())
+        card = "%s/cards/%s.jpg" % (base, sid) if os.path.exists(os.path.join(out, "cards", sid + ".jpg")) else base + "/assets/hero.jpg"
+        desc = (about or "%s on Squelch: latest episodes, live times and how to support the show." % name)[:200]
+        facts = []
+        cad = s.get("cadence") or {}
+        if cad.get("usual_day") in DAYNAMES:
+            facts.append("usually out on " + DAYNAMES[cad["usual_day"]])
+        has = s.get("has") or {}
+        if has.get("chapters") or has.get("timestamps"):
+            facts.append("chapters")
+        if has.get("transcript"):
+            facts.append("transcripts")
+        facts.append("free to hear")
+        support = safe_link(s.get("support")) or next((safe_link(f.get("url")) for f in s.get("funding") or [] if safe_link(f.get("url"))), "")
+        btns = ['<a class="btn y" href="../../#show-%s">► listen on Squelch</a>' % E(sid)]
+        if support:
+            btns.append('<a class="btn" href="%s" rel="noopener">support this show</a>' % E(support))
+        if safe_link(s.get("website")):
+            btns.append('<a class="btn" href="%s" rel="noopener">website</a>' % E(safe_link(s["website"])))
+        if safe_link(s.get("apple")):
+            btns.append('<a class="btn" href="%s" rel="noopener">apple podcasts</a>' % E(safe_link(s["apple"])))
+        slots = []
+        for x in s.get("schedule") or []:
+            if x.get("day") in DAYNAMES and x.get("time"):
+                hh, mm = (x["time"].split(":") + ["00"])[:2]
+                h12 = "%d:%s %s" % ((int(hh) % 12) or 12, mm, "am" if int(hh) < 12 else "pm")
+                slots.append("<li><b>%s%s</b> %s, %s</li>" % (E(x.get("label") + ": " if x.get("label") else ""), DAYNAMES[x["day"]], h12, E(TZNAMES.get(x.get("tz"), x.get("tz") or ""))))
+        live = ('<section class="sp-live"><h2>Live.</h2><ul>%s</ul><p class="lab"><a href="../../#schedule">see it in your own time zone ›</a></p></section>' % "".join(slots)) if slots else ""
+        rows = []
+        for e in eps[:8]:
+            try:
+                when = dt.datetime.fromisoformat(e["date"]).strftime("%-d %b %Y")
+            except Exception:
+                when = ""
+            summ = " ".join((e.get("summary") or "").split())
+            chs = [c.get("title", "") for c in (e.get("chapters") or []) if c.get("title")][:10]
+            rows.append('<article class="sp-ep"><span class="lab">%s</span><h3>%s</h3>%s%s</article>' % (
+                E(when), E(e["title"]), ("<p>%s</p>" % E(summ[:320] + ("…" if len(summ) > 320 else ""))) if summ else "",
+                ('<p class="sp-ch"><span class="lab">in this episode</span> %s</p>' % " · ".join(E(c) for c in chs)) if chs else ""))
+        ld = {"@context": "https://schema.org", "@type": "PodcastSeries", "name": name, "url": "%s/show/%s/" % (base, sid)}
+        if about:
+            ld["description"] = about
+        if safe_link(s.get("image")):
+            ld["image"] = s["image"]
+        if safe_link(s.get("feed")):
+            ld["webFeed"] = s["feed"]
+        d = os.path.join(out, "show", sid)
+        os.makedirs(d, exist_ok=True)
+        with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
+            f.write(SHOW_PAGE.format(
+                name=E(name), sid=E(sid), base=base, card=E(card), desc=E(desc),
+                ld=json.dumps(ld, ensure_ascii=False).replace("</", "<\\/"),
+                art=('<img class="sp-art" src="%s" alt="%s artwork" width="240" height="240" loading="lazy" referrerpolicy="no-referrer">' % (E(safe_link(s["image"])), E(name))) if safe_link(s.get("image")) else "",
+                about=("<p class=\"sp-about\">%s</p>" % E(about)) if about else "",
+                facts=E(" · ".join(facts)), buttons="".join(btns), live=live, episodes="".join(rows)))
+        done.append(sid)
+    # a list of every page, for search engines
+    if base:
+        urls = [base + "/"] + ["%s/show/%s/" % (base, x) for x in done]
+        with open(os.path.join(out, "sitemap.xml"), "w", encoding="utf-8") as f:
+            f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+                    "".join("  <url><loc>%s</loc><lastmod>%s</lastmod></url>\n" % (html.escape(u), NOW.strftime("%Y-%m-%d")) for u in urls) + "</urlset>\n")
+        with open(os.path.join(out, "robots.txt"), "w", encoding="utf-8") as f:
+            f.write("User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n" % base)
+    return len(done)
+
+
 def write_clip_pages(out, site, shows, offline=False):
     """One small page per episode. A clip link points at it (with the start and end on the end of the address), so
     X and other apps show the show's own card; the page then opens the clip. Pages for episodes that have left a
@@ -698,6 +830,7 @@ def main():
                     rec["image"] = info["image"] or rec["image"]
                     rec["website"] = rec["website"] or info["link"]
                     rec["funding"] = info["funding"]
+                    rec["about"] = info.get("about", "")
                     rec["support"] = rec["support"] or (info["funding"][0]["url"] if info["funding"] else "")
                     rec["episodes"], rec["live"] = info["episodes"], info["live"]
                     rec["cadence"] = cadence(info["dates"])
@@ -744,6 +877,8 @@ def main():
         json.dump(build_search(corpus, out_shows), f, ensure_ascii=False, separators=(",", ":"))
     write_share_pages(a.out, site, topic_list, out_shows)
     n_clip_pages = write_clip_pages(a.out, site, out_shows, offline=bool(a.offline))
+    n_show_pages = write_show_pages(a.out, site, out_shows)
+    print("  show pages: %d" % n_show_pages)
     archive = update_archive(os.path.join(a.out, "data", "archive.json"), topic_list)
     data = {"generated": when if a.offline else NOW.isoformat(), "site": site, "shows": out_shows,
             "topics": topic_list, "outliers": outliers, "archive": archive,

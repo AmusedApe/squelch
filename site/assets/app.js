@@ -259,7 +259,7 @@
   var pSig = "", scrub = null;
   function takeMode() { return !!tour && !locked; }
   function drawPlayer() {
-    var tm = takeMode(), k = tour ? tour.kind : "", word = k === "dial" ? "show" : "take";
+    var tm = takeMode(), k = tour ? tour.kind : "", word = k === "dial" ? "show" : (tour && tour.word) || "take";
     player.classList.toggle("takes", tm);
     $("pprev").hidden = !(tm && ((k === "takes" && tour.pos > 0) || (k === "dial" && prevSpot)));
     $("pnext").hidden = !(tm && k !== "clip");
@@ -272,7 +272,7 @@
     if (sig !== pSig) {
       pSig = sig;
       if (tm) for (i = 0; i < n; i++) h += k === "takes" && i !== pos
-        ? '<button class="sg' + (i < pos ? " d" : "") + '" type="button" data-i="' + i + '" aria-label="Go to take ' + (i + 1) + ' of ' + n + '"><i></i></button>'
+        ? '<button class="sg' + (i < pos ? " d" : "") + '" type="button" data-i="' + i + '" aria-label="Go to ' + (tour.word || "take") + ' ' + (i + 1) + ' of ' + n + '"><i></i></button>'
         : '<span class="sg c"><i></i></span>';
       else h = '<div class="pfull" id="pfull" role="slider" tabindex="0" aria-label="Position in the episode" aria-valuemin="0"><i id="pfill"></i><b id="pknob"></b></div>';
       $("psegs").innerHTML = h;
@@ -287,7 +287,7 @@
       var el = on ? Math.max(0, t - s0) : 0, left = e ? (on ? Math.max(0, e - t) : len) : 0, k = tour.kind;
       var cur = $("psegs").querySelector(".sg.c i"); if (cur) cur.style.width = (len > 0 ? Math.min(100, el / len * 100) : 0).toFixed(2) + "%";
       $("pnow").textContent = clock(el);
-      $("pcount").textContent = !e ? "" : (k === "clip" ? "clip ends in " : k === "dial" ? "next show in " : tour.pos + 1 >= tour.n ? "last take · ends in " : "next take in ") + clock(left);
+      $("pcount").textContent = !e ? "" : (k === "clip" ? "clip ends in " : k === "dial" ? "next show in " : tour.pos + 1 >= tour.n ? "last " + (tour.word || "take") + " · ends in " : "next " + (tour.word || "take") + " in ") + clock(left);
     } else {
       var d = aud.duration, ok = isFinite(d) && d > 0, at = scrub != null ? scrub : t, pc = ok ? Math.min(100, at / d * 100).toFixed(2) + "%" : "0%", f = $("pfull");
       if (!f) return;
@@ -543,6 +543,38 @@
     }
     Array.prototype.forEach.call(document.querySelectorAll("#segs .seg"), function (el) { el.classList.toggle("on", !!btnOf && el.contains(btnOf)); });
   }
+  // ---- the week in ten minutes: one take from each of the top topics, played like a bulletin ----
+  var MIX_TOPICS = 6, MIX_TAKE = 100, mixList = null;
+  function takeEnd(g) { return Math.min(g.end || g.t + 150, g.t + MIX_TAKE); }
+  function buildMix() {
+    if (mixList) return mixList;
+    var used = {}, out = [];
+    topics.forEach(function (tp) {
+      if (out.length >= MIX_TOPICS) return;
+      var timed = tp.segments.filter(function (x) { return x.timed && x.audio; });
+      if (!timed.length) return;
+      var pick = timed.filter(function (x) { return !used[x.show]; })[0] || timed[0];   // a different show each time, where it can
+      used[pick.show] = 1; out.push({ tp: tp, g: pick });
+    });
+    return (mixList = out);
+  }
+  function playMix(i, at) {
+    var mix = buildMix(), m = mix[i]; if (!m) return;
+    var g = m.g, sh = byId[g.show] || { name: g.show }, idx = topics.indexOf(m.tp);
+    if (idx >= 0 && idx !== current) showTopic(idx, true);
+    setTour({ kind: "takes", word: "topic", end: takeEnd(g), pos: i, n: mix.length, go: function (k, from) { playMix(k, from); },
+      next: function () {
+        if (i + 1 >= mix.length) { setTour(null); $("psub").textContent = "that was the week · pick a topic to hear every take"; return; }
+        playMix(i + 1);
+      },
+      back: function () {
+        var pg = mix[i - 1], p = prevSpot; if (!pg) return;
+        var from = p && p.meta.audio === pg.g.audio && p.t > pg.g.t + 5 ? p.t - 3 : 0, over = from && from >= takeEnd(pg.g) - 6;
+        playMix(i - 1, from);
+        if (over) setLocked(true);
+      } });
+    play({ audio: g.audio, t: at || g.t, t0: g.t, title: sh.name, sub: m.tp.label + " · " + (i + 1) + " of " + mix.length + " · the week", image: sh.image, show: g.show, ep: g.episode, topic: m.tp.label });
+  }
   var current = -1;
   function shareUrl(tp) {
     var base = (safeUrl(SITE.url) || "").replace(/\/$/, "");
@@ -598,6 +630,15 @@
     }); });
     showTopic(0, true);
     // The hero's one button: play the top story's takes back to back, and say which story that is.
+    (function () {                                       // offer the bulletin only when there is enough for one
+      var mix = buildMix(), secs = 0;
+      mix.forEach(function (m) { secs += takeEnd(m.g) - m.g.t; });
+      if (mix.length < 3) return;
+      var mins = Math.max(1, Math.round(secs / 60)), names = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+      $("weekmix").textContent = "► the week in " + (names[mins] || mins) + " minute" + (mins === 1 ? "" : "s");
+      $("weekmix").hidden = false;
+      $("weekmix").addEventListener("click", function () { track("week-mix"); playMix(0); });
+    })();
     $("herotrend").addEventListener("click", function () {
       track("hero-trending", topics[0].slug);
       $("crosstalk").scrollIntoView();
@@ -712,6 +753,7 @@
     if (safeUrl(s.website)) L.push('<a href="' + esc(safeUrl(s.website)) + '">website</a>');
     if (safeUrl(s.live_page)) L.push('<a href="' + esc(safeUrl(s.live_page)) + '">live stream</a>');
     if (safeUrl(s.apple)) L.push('<a href="' + esc(safeUrl(s.apple)) + '">apple podcasts</a>');
+    if ((s.episodes || []).length) L.push('<a href="show/' + esc(s.id) + '/">show page</a>');
     if (/^https?:/.test(s.feed || "")) L.push('<a href="' + esc(s.feed) + '">rss</a>');
     if (safeUrl(s.support)) L.push('<a href="' + esc(safeUrl(s.support)) + '">support</a>');
     return L.join("");
