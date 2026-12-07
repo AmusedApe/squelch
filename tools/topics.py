@@ -17,7 +17,7 @@ TAKE_LEN = 150      # seconds a take plays for in "play all" when no chapter end
 MAX_TOPICS = 12
 MIN_TOPICS = 6            # below this, topics older than FRESH_DAYS fill the list
 HALF_LIFE = 3.0           # days for a take to count half as much
-FRESH_DAYS = 7
+FRESH_DAYS = 4            # nobody has touched it in four days: it is old news
 STORY_HALF_LIFE = 4.0     # days since a story first came up for its "new story" lift to halve
 
 COMMON = set("""
