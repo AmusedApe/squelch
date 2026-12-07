@@ -803,6 +803,12 @@ def main():
     cfg = json.load(open(a.shows, encoding="utf-8"))
     site, out_shows, report = cfg.get("site", {}), [], []
     offline_corpus = None
+    last_good = {}
+    try:                                                     # what the last run published, to fall back on
+        with open(os.path.join(ROOT, "tools", "cache", "last-feed-data.json"), encoding="utf-8") as f:
+            last_good = {x["id"]: x for x in json.load(f).get("shows", [])}
+    except Exception:
+        pass
     if a.offline:
         prev = json.load(open(os.path.join(a.offline, "feed-data.json"), encoding="utf-8"))
         offline_corpus = json.load(open(os.path.join(a.offline, "corpus.json"), encoding="utf-8"))
@@ -840,6 +846,13 @@ def main():
                                 live_items=len(info["live"]))
                 except Exception as e:
                     line["error"] = "could not read feed: %s" % e
+                    old = last_good.get(show["id"])
+                    if old and old.get("episodes"):          # a feed having a bad moment must not take its show off the site
+                        for k in ("image", "website", "support", "funding", "about", "episodes", "live", "cadence", "feed", "apple"):
+                            if old.get(k):
+                                rec[k] = old[k]
+                        rec["stale"] = True
+                        line["kept"] = "showing what was read last time"
             else:
                 line["error"] = "no feed address found"
             out_shows.append(rec)

@@ -27,6 +27,7 @@ jobs:
       - name: Bring back the record of earlier weeks
         run: |
           git fetch -q --depth 1 origin run-data && git show FETCH_HEAD:archive.json > site/data/archive.json || echo "no earlier record yet"
+          mkdir -p tools/cache && git show FETCH_HEAD:feed-data.json > tools/cache/last-feed-data.json || rm -f tools/cache/last-feed-data.json
       - name: Fetch transcripts Squelch made itself
         run: git clone -q --depth 1 --branch transcripts "https://github.com/${{ github.repository }}.git" transcripts || echo "none yet"
       - name: Read every show's feed
