@@ -14,8 +14,8 @@ import update as U
 import vet as V
 
 WANT = ("news", "politics", "government", "commentary", "daily", "society", "culture", "technology", "history", "documentary")
-CORE = ("news", "politics", "government", "commentary")
-READ = 3000          # how many feeds to open
+CORE = ("news", "politics", "government", "commentary", "technology", "business", "society", "culture", "documentary")
+READ = 12000         # how many feeds to open
 KEEP = 80            # how many to list
 
 
@@ -25,7 +25,7 @@ def main(db):
     print("columns:", ", ".join(cols))
     cats = [c for c in cols if c.startswith("category")]
     since = int(time.time()) - 30 * 86400
-    q = "SELECT url, title, popularityScore, episodeCount, %s FROM podcasts WHERE dead=0 AND language LIKE 'en%%' " \
+    q = "SELECT url, title, popularityScore, episodeCount, %s FROM podcasts WHERE dead=0 AND (lower(language) IN ('en', 'en-us', 'en_us')) " \
         "AND newestItemPubdate > ? AND episodeCount >= 20 ORDER BY popularityScore DESC, episodeCount DESC" % ", ".join(cats)
     rows = []
     for r in con.execute(q, (since,)):
@@ -47,15 +47,18 @@ def main(db):
             return None
         r["pop"], r["cats"] = c["pop"], c["cats"]
         return r
-    with cf.ThreadPoolExecutor(24) as ex:
+    with cf.ThreadPoolExecutor(48) as ex:
         got = [r for r in ex.map(one, rows) if r and not r.get("problem")]
     print("feeds read:", len(got))
     v4v = [r for r in got if r["value_tag"]]
     print("with a value-for-value tag:", len(v4v))
-    good = [r for r in v4v if r["status"] == "active" and not r["ad_signs"] and U.norm(r["title"] or r["name"]) not in on_site]
+    cfg = json.load(open(os.path.join(V.HERE, "candidates.json"), encoding="utf-8"))
+    passed = {U.norm(x.split(" (")[0]) for x in cfg.get("passed_on", [])}
+    seen = lambda r: U.norm(r["title"] or r["name"]) in on_site or U.norm(r["title"] or r["name"]) in passed
+    good = [r for r in v4v if r["status"] == "active" and not r["ad_signs"] and not seen(r)]
     good.sort(key=lambda r: (-(r["pop"] or 0), r["days_since"] or 99))
     lines = ["# Scouting report", "",
-             "Made %s from the Podcast Index's public list. %d English news and commentary shows published in the last 30 days were opened; %d carry a value-for-value tag; %d of those are active and show no signs of ads." % (
+             "Made %s from the Podcast Index's public list. %d US-English shows (news, politics, tech, money, culture) that published in the last 30 days were opened; %d carry a value-for-value tag; %d of those are active and show no signs of ads." % (
                  U.NOW.strftime("%-d %B %Y"), len(got), len(v4v), len(good)), "",
              "| Show | Last episode | Usual gap | Episodes | Chapters | Transcripts | Categories |", "|---|---|---|---|---|---|---|"]
     for r in good[:KEEP]:
