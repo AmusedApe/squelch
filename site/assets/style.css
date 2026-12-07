@@ -660,3 +660,13 @@ html{overflow-x:clip}
 .sp-badge pre{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);padding:12px;font:400 12px/1.5 var(--mono);color:var(--w);max-width:680px;margin:6px 0 0}
 .sp-head .acts{display:flex;flex-wrap:wrap;gap:10px}
 @media (max-width:700px){.sp-ephead{grid-template-columns:minmax(0,1fr)}.sp-ephead .sp-art{width:120px;height:120px}.sp-chl li,.sp-said li{grid-template-columns:72px minmax(0,1fr);gap:10px;font-size:16px}}
+.sp-topic{padding:28px 0 40px}
+.sp-topic .num{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--y)}
+.sp-topic h1{font-size:clamp(40px,7vw,84px);font-weight:700;letter-spacing:-.04em;line-height:.98;margin:10px 0 16px}
+.sp-topic .acts{display:flex;flex-wrap:wrap;gap:10px}
+.sp-takes .sp-at{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);color:var(--y);font:400 13px var(--mono);text-decoration:none}
+.sp-takes .sp-at:hover{border-color:var(--y)}
+.sp-takes b a{color:var(--w);text-decoration:none}
+.sp-takes b a:hover{color:var(--y)}
+.sp-takes .lab{color:var(--g)}
+#cards>a,#tlist>a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:var(--w);font:400 13px var(--mono)}
