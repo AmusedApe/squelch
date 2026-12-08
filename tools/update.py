@@ -782,7 +782,7 @@ def write_support_page(out, site, shows):
     give = safe_link(site.get("donate_url"))
     squelch = ('<section class="sp-live sp-own"><h2>Support Squelch.</h2><p class="sp-answer">I built Squelch because the best shows I know were hard to find. '
                'It is free, with no ads, and it will stay that way. If it sent you somewhere good and you want to help keep it running, you can do that here. '
-               'Entirely voluntary.</p><div class="acts"><a class="btn y" href="%s" rel="noopener">support Squelch ›</a></div></section>' % E(give)) if give else ""
+               'Entirely voluntary.</p><div class="acts"><a class="btn y" href="%s" rel="noopener">donate to Squelch ›</a></div></section>' % E(give)) if give else ""
     counter = ('<script data-goatcounter="https://%s.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>' % E(site["counter"])) if re.match(r"^[a-z0-9-]+$", site.get("counter") or "") else ""
     os.makedirs(os.path.join(out, "support"), exist_ok=True)
     with open(os.path.join(out, "support", "index.html"), "w", encoding="utf-8") as f:
