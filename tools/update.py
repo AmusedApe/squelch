@@ -25,6 +25,8 @@ NS = {
 }
 UA = "SquelchGuide/1.0 (+https://squelch.guide)"
 EPISODES_PER_SHOW = 5
+BACK_EPISODES = 40            # older episodes that get a page but are not shown on the home page
+BACK = {}                     # show id -> those older episodes, filled as feeds are read
 CHAPTER_EPISODES = 4          # fetch chapter files for this many recent episodes
 TOPIC_WINDOW_DAYS = 14
 TRANSCRIPT_EPISODES = 2       # fetch transcripts for this many recent episodes
@@ -288,12 +290,19 @@ def parse_feed(xml_bytes, deep=True):
                for f in ch.findall("podcast:funding", NS) if f.get("url")]
     about = " ".join(strip_html(text(ch, "description") or text(ch, "itunes:summary")).split())
     info = {"title": text(ch, "title"), "link": text(ch, "link"), "image": image, "about": about[:600],
-            "funding": funding, "live": parse_live(ch), "episodes": [], "dates": []}
+            "funding": funding, "live": parse_live(ch), "episodes": [], "dates": [], "back": []}
     for n, it in enumerate(newest_first(ch.findall("item"))):
         d = parse_date(text(it, "pubDate"))
         if d:
             info["dates"].append(d)
         if n >= EPISODES_PER_SHOW:
+            if n < BACK_EPISODES:                        # older episodes still get a page of their own; nothing extra is fetched
+                enc = it.find("enclosure")
+                dh = text(it, "content:encoded") or text(it, "description")
+                if enc is not None and enc.get("url") and text(it, "title"):
+                    info["back"].append({"title": text(it, "title")[:200], "date": d.isoformat() if d else "", "audio": enc.get("url", ""),
+                                         "duration": seconds(text(it, "itunes:duration")) if text(it, "itunes:duration") else None,
+                                         "link": text(it, "link"), "summary": strip_html(dh)[:600], "chapters": notes_timestamps(dh)})
             continue
         enc = it.find("enclosure")
         eimg = it.find("itunes:image", NS)
@@ -420,7 +429,8 @@ SHARE_PAGE = """<!doctype html>
 <meta property="og:image" content="{base}/assets/hero.jpg">
 <meta property="og:url" content="{base}/t/{slug}/">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="{base}/#topic-{slug}">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="{base}/topic/{slug}/">
 <meta http-equiv="refresh" content="0; url=../../#topic-{slug}">
 </head><body><p><a href="../../#topic-{slug}">{title} on Squelch</a></p></body></html>
 """
@@ -445,6 +455,7 @@ CLIP_PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} | Squelch</title>
+<meta name="robots" content="noindex,follow">
 <meta name="description" content="{desc}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Squelch">
@@ -597,7 +608,7 @@ TOPIC_PAGE = PAGE_HEAD + """<main class="wrap">
 TOPICS_KEPT, TAKES_KEPT = 400, 40
 
 
-def topic_index(out, site, topics, ep_path, names, offline=False):
+def topic_index(out, site, topics, ep_path, names, offline=False, ignore=()):
     """Every story that gets a page of its own. A topic keeps its page, and the takes it gathered, after it stops
     trending, by reading the list this site published last time."""
     base = (site.get("url") or "").rstrip("/")
@@ -609,6 +620,8 @@ def topic_index(out, site, topics, ep_path, names, offline=False):
                     known[t["slug"]] = t
         except Exception as e:
             print("  (no earlier list of topic pages: %s)" % e)
+    struck = {str(x).strip().lower() for x in ignore}
+    known = {k: v for k, v in known.items() if v["label"].strip().lower() not in struck}
     had = set(known)
     for t in topics or []:
         if not t.get("slug"):
@@ -714,6 +727,16 @@ def episode_index(out, site, shows, topics, offline=False):
                 "l": safe_link(ep.get("link")), "sum": tidy_end(" ".join((ep.get("summary") or "").split())[:600]),
                 "ch": [[int(c.get("t") or 0), c.get("title", "")[:140]] for c in (ep.get("chapters") or []) if c.get("title")][:40],
                 "q": (said.get((s["id"], k)) or old.get("q") or [])[:8]}
+    for s in shows:                                      # older episodes straight from the feed
+        for ep in BACK.get(s["id"], []):
+            k = clip_key(ep["audio"])
+            if (s["id"], k) in known:
+                continue
+            known[(s["id"], k)] = {
+                "s": s["id"], "k": k, "p": (page_slug(ep["title"]) + "-" if page_slug(ep["title"]) else "") + k,
+                "t": ep["title"], "d": ep.get("date") or "", "u": ep["audio"], "n": ep.get("duration") or "",
+                "l": safe_link(ep.get("link")), "sum": tidy_end(" ".join((ep.get("summary") or "").split())[:600]),
+                "ch": [[int(c.get("t") or 0), c.get("title", "")[:140]] for c in (ep.get("chapters") or []) if c.get("title")][:40], "q": []}
     ids = {s["id"] for s in shows}
     entries = []
     for sid in ids:
@@ -761,7 +784,7 @@ def write_home_extras(out, site, shows, tpages):
         f.write("\n".join(lines))
 
 
-def write_show_pages(out, site, shows, topics=(), offline=False):
+def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
     """A page for every show and one for every episode, with real text on them, so they can be linked to and
     found by search engines and AI assistants. Everything links back to the show's own site."""
     base = (site.get("url") or "").rstrip("/")
@@ -918,7 +941,7 @@ def write_show_pages(out, site, shows, topics=(), offline=False):
     # a page for each story, kept after it stops trending
     ep_path = {(e["s"], e["k"]): e["p"] for e in entries}
     now_on = {t.get("slug") for t in topics or []}
-    tpages, tfresh = topic_index(out, site, topics, ep_path, {x: names[x] for x in done}, offline)
+    tpages, tfresh = topic_index(out, site, topics, ep_path, {x: names[x] for x in done}, offline, ignore)
     for n, rec in enumerate(tpages):
         turl = "%s/topic/%s/" % (base, rec["slug"])
         takes = rec["takes"]
@@ -982,7 +1005,7 @@ def write_show_pages(out, site, shows, topics=(), offline=False):
         if e["s"] in done:
             new_urls += ["%s/show/%s/%s/" % (base, e["s"], e["p"]), "%s/show/%s/" % (base, e["s"])]
     with open(os.path.join(out, "data", "new-pages.json"), "w", encoding="utf-8") as f:
-        json.dump(sorted(set(new_urls + topic_new))[:500], f)
+        json.dump(sorted(set(new_urls + topic_new))[:2000], f)
     # a list of every page, for search engines
     if base:
         with open(os.path.join(out, "sitemap.xml"), "w", encoding="utf-8") as f:
@@ -1204,6 +1227,7 @@ def main():
                     rec["about"] = info.get("about", "")
                     rec["support"] = rec["support"] or (info["funding"][0]["url"] if info["funding"] else "")
                     rec["episodes"], rec["live"] = info["episodes"], info["live"]
+                    BACK[rec["id"]] = info.get("back") or []
                     rec["cadence"] = cadence(info["dates"])
                     line.update(ok=True, episodes=len(info["episodes"]), feed_title=info["title"],
                                 chapters=sum(1 for e in info["episodes"] if e["chapters"]),
@@ -1255,7 +1279,7 @@ def main():
         json.dump(build_search(corpus, out_shows), f, ensure_ascii=False, separators=(",", ":"))
     write_share_pages(a.out, site, topic_list, out_shows)
     n_clip_pages = write_clip_pages(a.out, site, out_shows, offline=bool(a.offline))
-    n_show_pages, n_ep_pages = write_show_pages(a.out, site, out_shows, topic_list, offline=bool(a.offline))
+    n_show_pages, n_ep_pages = write_show_pages(a.out, site, out_shows, topic_list, offline=bool(a.offline), ignore=cfg.get("crosstalk", {}).get("ignore", []))
     print("  show pages: %d, episode and topic pages: %d" % (n_show_pages, n_ep_pages))
     archive = update_archive(os.path.join(a.out, "data", "archive.json"), topic_list)
     data = {"generated": when if a.offline else NOW.isoformat(), "site": site, "shows": out_shows,
