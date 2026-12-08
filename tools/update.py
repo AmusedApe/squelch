@@ -747,6 +747,53 @@ def episode_index(out, site, shows, topics, offline=False):
     return entries, fresh
 
 
+SUPPORT_PAGE = PAGE_HEAD + """<main class="wrap">
+  <section class="sp-topic">
+    <span class="num">support</span>
+    <h1>Pay the people who make it.</h1>
+    <div class="sp-note">
+      <p>Every show here runs on its listeners. No ads, no sponsors, no network behind them. If a show gave you something this week, give something back to the people who made it.</p>
+      <p>The links below go straight to each show. Squelch takes nothing from them.</p>
+      <p class="sp-sig">Scaramanga</p>
+    </div>
+  </section>
+  {squelch}
+  <section class="sp-live"><h2>Support a show.</h2><ul class="sp-give">{rows}</ul></section>
+  <p class="sp-more"><a class="btn" href="../">Back to Squelch ›</a></p>
+</main>
+<footer class="sp-foot"><div class="wrap"><p class="fine">Squelch is an independent guide and is not affiliated with the shows listed. Each link goes to that show's own support page, and anything you give there goes to the show, not to Squelch. <a href="../#feedback">Something wrong on this page?</a></p></div></footer>
+</body></html>
+"""
+
+
+def write_support_page(out, site, shows):
+    """One page with every show's own support link, a note from the person who runs the site, and, once a link is
+    set in shows.json (site.donate_url), a way to support the site itself."""
+    base = (site.get("url") or "").rstrip("/")
+    E = html.escape
+    rows = []
+    for s in sorted(shows, key=lambda x: x["name"].lower()):
+        link = safe_link(s.get("support")) or next((safe_link(f.get("url")) for f in s.get("funding") or [] if safe_link(f.get("url"))), "")
+        site_link = safe_link(s.get("website"))
+        if not (link or site_link):
+            continue
+        rows.append('<li><a class="sp-gname" href="../show/%s/">%s</a><a class="btn" href="%s" rel="noopener">%s ›</a></li>' % (
+            E(s["id"]), E(s["name"]), E(link or site_link), "support this show" if link else "find out how on its site"))
+    give = safe_link(site.get("donate_url"))
+    squelch = ('<section class="sp-live sp-own"><h2>Support Squelch.</h2><p class="sp-answer">I built Squelch because the best shows I know were hard to find. '
+               'It is free, with no ads, and it will stay that way. If it sent you somewhere good and you want to help keep it running, you can do that here. '
+               'Entirely voluntary.</p><div class="acts"><a class="btn y" href="%s" rel="noopener">support Squelch ›</a></div></section>' % E(give)) if give else ""
+    counter = ('<script data-goatcounter="https://%s.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>' % E(site["counter"])) if re.match(r"^[a-z0-9-]+$", site.get("counter") or "") else ""
+    os.makedirs(os.path.join(out, "support"), exist_ok=True)
+    with open(os.path.join(out, "support", "index.html"), "w", encoding="utf-8") as f:
+        f.write(SUPPORT_PAGE.format(robots="", title="Support the shows | Squelch", url=E(base + "/support/"), up="../", card=E(base + "/assets/hero.jpg"),
+                                    desc="Every show on Squelch runs on its listeners. Find each show's own support link here.",
+                                    feed=E(base + "/crosstalk.xml"), feedtitle="Squelch Crosstalk", counter=counter,
+                                    ld=json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": "Support the shows", "url": base + "/support/"}),
+                                    squelch=squelch, rows="".join(rows)))
+    return len(rows)
+
+
 def write_home_extras(out, site, shows, tpages):
     """Things for search engines and AI assistants on the home page: real links to every show and current story
     inside the page (the script replaces them with the full cards), a description of the site in markup, and llms.txt."""
@@ -1003,6 +1050,7 @@ def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
             more="").replace('href="../../', 'href="../').replace('href="../">topics', 'href="./">topics').replace("What each show said.", "All topics."))
     if tpages:
         urls.append((base + "/topic/", tpages[0]["takes"][0].get("d", "")))
+    urls.append((base + "/support/", ""))
     with open(os.path.join(out, "data", "topic-pages.json"), "w", encoding="utf-8") as f:
         json.dump(tpages, f, ensure_ascii=False, separators=(",", ":"))
     topic_new = ["%s/topic/%s/" % (base, x) for x in tfresh]
@@ -1024,6 +1072,7 @@ def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
         with open(os.path.join(out, "robots.txt"), "w", encoding="utf-8") as f:
             f.write("User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n" % base)
     write_home_extras(out, site, [x for x in shows if x["id"] in done], tpages)
+    write_support_page(out, site, [x for x in shows if x["id"] in done])
     return len(done), len(urls) - len(done)
 
 
