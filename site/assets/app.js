@@ -1331,7 +1331,6 @@
   // ---------- odds and ends ----------
   if ($("nshows")) $("nshows").textContent = D.shows.length;
   if (D.sample) $("samplenote").hidden = false;
-  if (safeUrl(SITE.support_url)) { $("supportbtn").href = safeUrl(SITE.support_url); $("supportbtn").hidden = false; }
   if (D.generated) $("updated").textContent = "Listings updated " + new Date(D.generated).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) + ".";
   if (/^https?:/.test(location.protocol)) $("cal").href = "webcal://" + location.host + location.pathname.replace(/[^/]*$/, "") + "squelch.ics";
 })();
