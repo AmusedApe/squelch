@@ -365,7 +365,7 @@
 
   // ---------- the stream ----------
   var streamPage = safeUrl(SITE.stream_page);
-  if (streamPage) { $("navstream").href = streamPage; $("streamlink").href = streamPage; }
+  if (streamPage) $("streamlink").href = streamPage;
 
   // ---------- live next ----------
   var upcoming = events.filter(function (e) { return e.start > now; }).slice(0, liveNow ? 3 : 4), rows = "";
