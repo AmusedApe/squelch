@@ -242,6 +242,14 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
     spots = collections.defaultdict(set)        # (show, key) -> the chapters that name it
     spoken_shows = set()
 
+    def around(text, title=False):
+        """What else is being talked about right there: the other names and words in the same stretch."""
+        out = set()
+        for ck in candidates(text, title=title):
+            out.add(ck)
+            out.update(w for w in ck.split() if len(w) > 3 and w not in STOP)
+        return out
+
     for show in corpus["shows"]:
         # anything repeated in a show's older notes is that show's own boilerplate
         older = collections.Counter()
@@ -272,7 +280,7 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
                     if older[k]:
                         regular[(show["id"], k)].add("older notes")
                     end = chapters[n + 1]["t"] if n + 1 < len(chapters) else None
-                    offer(k, dict(base, t=c["t"], end=end, timed=True, src="chapter", quote=c["title"]), 3)
+                    offer(k, dict(base, t=c["t"], end=end, timed=True, src="chapter", quote=c["title"], _ctx=around(c["title"], True)), 3)
 
             wins = ep.get("windows", [])
             if wins:
@@ -295,18 +303,19 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
                 if best and best[0] >= need:
                     t0, _, surf, (txt, dur) = lst[best[1]]
                     at, said = spoken_start(txt, surf, t0, dur)
-                    offer(k, dict(base, t=at, end=None, timed=True, src="spoken", quote=said), 2)
+                    near = " ".join(x[3][0] for x in lst[best[1]:] if x[0] - t0 <= SPAN)
+                    offer(k, dict(base, t=at, end=None, timed=True, src="spoken", quote=said, _ctx=around(near)), 2)
 
             for k, (surf, kind) in candidates(ep["title"], title=True).items():   # the episode title itself
                 if older[k] < 2 and kind != "word":
                     surfaces[k][surf] += 1; kinds.setdefault(k, kind); said_in[k].add(show["id"])
-                    offer(k, dict(base, t=0, end=None, timed=False, src="notes", quote=ep["title"]), 1)
+                    offer(k, dict(base, t=0, end=None, timed=False, src="notes", quote=ep["title"], _ctx=around(ep["title"], True)), 1)
             for sent in re.split(r"(?<=[.?!])\s+|\s[■•⛧|]\s", ep.get("notes", "")):
                 for k, (surf, kind) in candidates(sent).items():
                     if older[k] >= 2 or kind == "word":
                         continue                                   # boilerplate, or too weak without a timestamp
                     surfaces[k][surf] += 1; kinds.setdefault(k, kind); said_in[k].add(show["id"])
-                    offer(k, dict(base, t=0, end=None, timed=False, src="notes", quote=snippet(sent, surf)), 1)
+                    offer(k, dict(base, t=0, end=None, timed=False, src="notes", quote=snippet(sent, surf), _ctx=around(sent)), 1)
 
     n_shows = max(1, len({s["id"] for s in corpus["shows"] if s.get("episodes")}))
     over = {canon(x) for x in passed_events(now)}
@@ -331,6 +340,33 @@ def build_topics(corpus, now_iso=None, window_days=14, debug=False, ignore=(), s
         if k in show_names:
             continue                                               # a show being named is not a topic
         kind = kinds[k]
+        if len(k.split()) == 1:
+            # One word can mean different things on different shows ("players" in a union dispute and in a video game).
+            # Keep only the shows that are plainly on the same story: something else named in one show's stretch
+            # also comes up in another's. Words said on most shows prove nothing.
+            wide = max(3, 0.5 * n_shows)
+            ctx = {sid: {c for c in (t.get("_ctx") or ()) if c != k and k not in c.split() and len(said_in.get(c, ())) <= wide}
+                   for sid, t in by_show.items()}
+            linked = {a for a in ctx for b in ctx if a != b and ctx[a] & ctx[b]}
+            if kind == "word":                                     # usually written with a capital: it is a name after all
+                caps = sum(n for surf, n in surfaces[k].items() if surf[:1].isupper())
+                if caps >= 0.7 * max(1, sum(surfaces[k].values())):
+                    kind = "name"
+            titled = sum(1 for sid in linked if by_show[sid]["src"] == "chapter")
+            if kind == "word" and not (len(linked) >= 5 or (len(linked) >= 3 and titled >= 2)):
+                continue                                           # an everyday word needs many shows behind it, or hosts who put it in a chapter title
+            if len(linked) < 2:
+                continue
+            by_show = {sid: t for sid, t in by_show.items() if sid in linked}
+        elif len(by_show) == 2:
+            # A name only two shows said: a story if both were on about the same thing, a coincidence if not
+            # ("a caller from Los Angeles" and "a man from Los Angeles was arrested").
+            wide = max(3, 0.5 * n_shows)
+            parts = set(k.split())
+            ca, cb = [{c for c in (t.get("_ctx") or ()) if c != k and not (set(c.split()) & parts) and len(said_in.get(c, ())) <= wide}
+                      for t in by_show.values()]
+            if not (ca & cb):
+                continue
         timed = [t for t in by_show.values() if t["timed"]]
         if not timed:
             continue                                               # at least one take must start at the right moment
