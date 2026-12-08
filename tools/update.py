@@ -515,7 +515,7 @@ PAGE_HEAD = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<link rel="canonical" href="{url}">
+<link rel="canonical" href="{url}">{robots}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Squelch">
 <meta property="og:title" content="{title}">
@@ -808,7 +808,7 @@ def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
             for b in ins:
                 if a != b:
                     near.setdefault(a, {})[b] = near.get(a, {}).get(b, 0) + 1
-    done, urls = [], []
+    done, urls, indexable = [], [], set()
     for s in shows:
         eps = by_show.get(s["id"]) or []
         if not eps:
@@ -878,7 +878,7 @@ def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
         os.makedirs(d, exist_ok=True)
         art = ('<img class="sp-art" src="%s" alt="%s artwork" width="240" height="240" loading="lazy" referrerpolicy="no-referrer">' % (E(safe_link(s["image"])), E(name))) if safe_link(s.get("image")) else ""
         with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
-            f.write(SHOW_PAGE.format(
+            f.write(SHOW_PAGE.format(robots="",
                 title=E("%s podcast: episodes, live times and how to support it | Squelch" % name), name=E(name), url=E(url), up="../../", card=E(card), desc=E(desc),
                 feed=E(safe_link(s.get("feed")) or base + "/crosstalk.xml"), feedtitle=E(name), counter=counter,
                 ld=J({"@context": "https://schema.org", "@graph": [series, crumbs, eplist]}),
@@ -926,10 +926,14 @@ def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
             if chs:
                 epld["hasPart"] = [{"@type": "Clip", "name": c[1], "startOffset": c[0], "url": eurl} for c in chs[:25]]
             ecr = {"@type": "BreadcrumbList", "itemListElement": crumbs["itemListElement"] + [{"@type": "ListItem", "position": 3, "name": e["t"], "item": eurl}]}
+            # Search engines are only pointed at an episode page that carries something of its own: chapters you can
+            # play from, or what was said about a story. A page with just the show's notes stays up for visitors and
+            # links, but is kept out of search results and the sitemap, so the site never looks like a pile of copies.
+            worth = len(chs) >= 3 or bool(said)
             ed = os.path.join(d, e["p"])
             os.makedirs(ed, exist_ok=True)
             with open(os.path.join(ed, "index.html"), "w", encoding="utf-8") as f:
-                f.write(EP_PAGE.format(
+                f.write(EP_PAGE.format(robots="" if worth else '\n<meta name="robots" content="noindex,follow">',
                     title=E(("%s | %s" % (e["t"], name))[:110]), name=E(name), url=E(eurl), up="../../../", card=E(card), desc=E(edesc),
                     feed=E(safe_link(s.get("feed")) or base + "/crosstalk.xml"), feedtitle=E(name), counter=counter,
                     ld=J({"@context": "https://schema.org", "@graph": [epld, ecr]}),
@@ -937,7 +941,9 @@ def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
                     eptitle=E(e["t"]), answer=E(" ".join(a2)), audio=E(e["u"]), buttons="".join(eb),
                     summary=('<section class="sp-live"><h2>Show notes.</h2><p class="sp-sum">%s</p></section>' % E(e["sum"])) if e.get("sum") else "",
                     chapters=ch_html, said=said_html))
-            urls.append((eurl, e.get("d", "")))
+            if worth:
+                urls.append((eurl, e.get("d", "")))
+                indexable.add((e["s"], e["k"]))
     # a page for each story, kept after it stops trending
     ep_path = {(e["s"], e["k"]): e["p"] for e in entries}
     now_on = {t.get("slug") for t in topics or []}
@@ -974,7 +980,7 @@ def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
         td = os.path.join(out, "topic", rec["slug"])
         os.makedirs(td, exist_ok=True)
         with open(os.path.join(td, "index.html"), "w", encoding="utf-8") as f:
-            f.write(TOPIC_PAGE.format(
+            f.write(TOPIC_PAGE.format(robots="",
                 title=E("%s: what independent podcasts are saying | Squelch" % rec["label"]), url=E(turl), up="../../", card=E(base + "/assets/hero.jpg"),
                 desc=E(ans[:200]), feed=E(base + "/crosstalk.xml"), feedtitle="Squelch Crosstalk", counter=counter, ld=J(tld),
                 span=E(newest if newest == oldest or not oldest else "%s to %s" % (oldest, newest)), label=E(rec["label"]), answer=E(ans), buttons=tb,
@@ -983,7 +989,7 @@ def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
     # the list of all topics
     os.makedirs(os.path.join(out, "topic"), exist_ok=True)
     with open(os.path.join(out, "topic", "index.html"), "w", encoding="utf-8") as f:
-        f.write(TOPIC_PAGE.format(
+        f.write(TOPIC_PAGE.format(robots="",
             title="Topics: what independent podcasts are talking about | Squelch", url=E(base + "/topic/"), up="../", card=E(base + "/assets/hero.jpg"),
             desc="Every story the independent, ad-free podcasts on Squelch have got into, with what each show said.", feed=E(base + "/crosstalk.xml"),
             feedtitle="Squelch Crosstalk", counter=counter, ld=J({"@context": "https://schema.org", "@type": "CollectionPage", "name": "Topics on Squelch", "url": base + "/topic/"}),
@@ -1002,10 +1008,10 @@ def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
     # addresses that are new this run, for telling search engines (see the workflow)
     new_urls = []
     for e in fresh:
-        if e["s"] in done:
+        if e["s"] in done and (e["s"], e["k"]) in indexable:
             new_urls += ["%s/show/%s/%s/" % (base, e["s"], e["p"]), "%s/show/%s/" % (base, e["s"])]
     with open(os.path.join(out, "data", "new-pages.json"), "w", encoding="utf-8") as f:
-        json.dump(sorted(set(new_urls + topic_new))[:2000], f)
+        json.dump(sorted(set(new_urls + topic_new))[:60], f)        # new episodes and stories only, never a bulk batch
     # a list of every page, for search engines
     if base:
         with open(os.path.join(out, "sitemap.xml"), "w", encoding="utf-8") as f:
