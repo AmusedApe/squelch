@@ -578,9 +578,9 @@ EP_PAGE = PAGE_HEAD + """<main class="wrap">
       <div class="acts">{buttons}</div>
     </div>
   </section>
-  {summary}
   {chapters}
   {said}
+  {summary}
   <p class="sp-more"><a class="btn" href="../">More from {name} ›</a></p>
 </main>
 <footer class="sp-foot"><div class="wrap"><p class="fine">Squelch is an independent guide and is not affiliated with {name}. The episode's title, notes and audio belong to the people who make the show, and audio plays from the show's own host. <a href="../../../#feedback">Something wrong on this page?</a></p></div></footer>
@@ -855,7 +855,7 @@ def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
             summ = e.get("sum") or ""
             rows.append('<article class="sp-ep"><span class="lab">%s%s</span><h3><a href="%s/">%s</a></h3>%s%s</article>' % (
                 E(nice_date(e["d"])), E(" · " + nice_len(e["n"]) if nice_len(e["n"]) else ""), E(e["p"]), E(e["t"]),
-                ("<p>%s</p>" % E(summ[:320] + ("…" if len(summ) > 320 else ""))) if summ else "",
+                ("<p>%s</p>" % E(summ if len(summ) <= 160 else summ[:160].rsplit(" ", 1)[0].rstrip(".,;:-– ") + "…")) if summ else "",
                 ('<p class="sp-ch"><span class="lab">in this episode</span> %s</p>' % " · ".join(E(c) for c in chs)) if chs else ""))
         if len(eps) > 10:
             rows.append('<p class="sp-older lab">earlier: %s</p>' % " · ".join('<a href="%s/">%s</a>' % (E(e["p"]), E(e["t"])) for e in eps[10:]))
@@ -897,7 +897,10 @@ def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
                 a2.append("It runs %s." % length)
             if said:
                 a2.append("It gets into %s." % ", ".join(dict.fromkeys(q[0] for q in said)))
-            edesc = (e.get("sum") or ("%s, an episode of %s. Chapters, what was said and where to hear it." % (e["t"], name)))[:200]
+            edesc = " ".join(a2)[:200]                           # our own words; the show's notes stay a short, credited excerpt
+            notes = e.get("sum") or ""
+            short = notes if len(notes) <= 240 else notes[:240].rsplit(" ", 1)[0].rstrip(".,;:-– ") + "…"
+            full = e.get("l") or web
             eb = ['<a class="btn y" href="%s" rel="noopener">support this show</a>' % E(support)] if support else []
             if e.get("l") or web:
                 eb.append('<a class="btn%s" href="%s" rel="noopener">%s</a>' % ("" if support else " y", E(e.get("l") or web), "episode on the show's site" if e.get("l") else "official site"))
@@ -913,8 +916,7 @@ def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
                     "associatedMedia": {"@type": "AudioObject", "contentUrl": e["u"]}}
             if e.get("d"):
                 epld["datePublished"] = e["d"]
-            if e.get("sum"):
-                epld["description"] = e["sum"]
+            epld["description"] = " ".join(a2)
             try:
                 sec = int(float(e.get("n") or 0))
                 if sec:
@@ -939,7 +941,8 @@ def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
                     ld=J({"@context": "https://schema.org", "@graph": [epld, ecr]}),
                     art=art.replace('width="240" height="240"', 'width="160" height="160"'), when=E(when), length=E(" · " + length if length else ""),
                     eptitle=E(e["t"]), answer=E(" ".join(a2)), audio=E(e["u"]), buttons="".join(eb),
-                    summary=('<section class="sp-live"><h2>Show notes.</h2><p class="sp-sum">%s</p></section>' % E(e["sum"])) if e.get("sum") else "",
+                    summary=('<section class="sp-live"><h2>From the show\'s notes.</h2><blockquote class="sp-sum">%s</blockquote>%s</section>' % (
+                        E(short), ('<p class="lab"><a href="%s" rel="noopener">read the full notes on the show\'s site ›</a></p>' % E(full)) if full else "")) if short else "",
                     chapters=ch_html, said=said_html))
             if worth:
                 urls.append((eurl, e.get("d", "")))

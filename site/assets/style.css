@@ -670,3 +670,5 @@ html{overflow-x:clip}
 .sp-takes b a:hover{color:var(--y)}
 .sp-takes .lab{color:var(--g)}
 #cards>a,#tlist>a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;color:var(--w);font:400 13px var(--mono)}
+blockquote.sp-sum{border-left:2px solid var(--line);padding-left:16px;color:var(--g);font-size:16px}
+.sp-live .lab a{color:var(--y)}
