@@ -430,6 +430,14 @@
   // ---------- the dial ----------
   var pool = D.shows.filter(function (s) { return (s.episodes || []).some(function (e) { return safeUrl(e.audio); }); });
   var turn = 0, cur = -1, HOP = 150, SKIP = /^(intro|outro|open|close|credits|donations?|end of show|pre-?show|start)\b/i;
+  var deck = [], heard = {};
+  try { heard = JSON.parse(localStorage.getItem("squelch.heard") || "{}") || {}; } catch (e) { heard = {}; }
+  (function () { var old = Date.now() - 14 * 864e5; Object.keys(heard).forEach(function (k) { if (!(heard[k] > old)) delete heard[k]; }); })();
+  function saveHeard() {
+    var ks = Object.keys(heard);
+    if (ks.length > 800) ks.sort(function (x, y) { return heard[x] - heard[y]; }).slice(0, ks.length - 800).forEach(function (k) { delete heard[k]; });
+    try { localStorage.setItem("squelch.heard", JSON.stringify(heard)); } catch (e) {}
+  }
   function dialFace(f, where) {                       // what the dial's display says: always the show that is playing
     var s = f.s, ep = f.ep;
     $("needle").style.left = (6 + f.n * (88 / Math.max(1, pool.length - 1))) + "%";
@@ -453,23 +461,38 @@
   }
   function spin() {
     if (!pool.length) { $("dshow").textContent = "No episodes yet"; $("dep").textContent = "Run the updater to load the shows."; return; }
+    // Deal the shows like a shuffled deck, so every show comes round before any repeats, and remember what has been
+    // played on this device for two weeks so the same moment doesn't keep coming back.
     var mine = pool.filter(shown), use = mine.length ? mine : pool;
-    var s; do { s = use[Math.floor(Math.random() * use.length)]; } while (use.length > 1 && pool.indexOf(s) === cur);
+    deck = deck.filter(function (x) { return use.indexOf(x) >= 0; });
+    if (!deck.length) {
+      deck = use.slice();
+      for (var i = deck.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp; }
+      if (deck.length > 1 && pool.indexOf(deck[deck.length - 1]) === cur) deck.unshift(deck.pop());
+    }
+    var s = deck.pop();
     var n = cur = pool.indexOf(s);
     var eps = s.episodes.filter(function (e) { return safeUrl(e.audio); });
     var withCh = eps.filter(function (e) { return (e.chapters || []).length > 1; });
-    var ep = (withCh.length ? withCh : eps)[Math.floor(Math.random() * (withCh.length || Math.min(eps.length, 2)))];
-    var ch = ep.chapters || [], good = ch.filter(function (c) { return !SKIP.test(c.title); });
-    var c = (good.length ? good : ch)[Math.floor(Math.random() * (good.length || ch.length))] || null;
+    var opts = [];                               // every place this show could be dropped into
+    (withCh.length ? withCh : eps.slice(0, 3)).forEach(function (e) {
+      var ch = e.chapters || [], good = ch.filter(function (c) { return !SKIP.test(c.title); });
+      if (ch.length > 1) (good.length ? good : ch).forEach(function (c) { opts.push({ ep: e, c: c, key: hashOf(e.audio) + ":c" + ch.indexOf(c) }); });
+      else if ((e.stops || []).length) e.stops.forEach(function (t) { opts.push({ ep: e, t: t, key: hashOf(e.audio) + ":t" + Math.floor(t / 240) }); });
+      else if (e.duration > 600) for (var q = 0; q < 8; q++) { var t = Math.floor(e.duration * (0.1 + (q + Math.random()) * 0.0875)); opts.push({ ep: e, t: t, key: hashOf(e.audio) + ":t" + Math.floor(t / 240) }); }
+      else opts.push({ ep: e, start: true, key: hashOf(e.audio) + ":0" });
+    });
+    var fresh = opts.filter(function (o) { return !heard[o.key]; }), pick;
+    if (fresh.length) pick = fresh[Math.floor(Math.random() * fresh.length)];
+    else { opts.sort(function (x, y) { return (heard[x.key] || 0) - (heard[y.key] || 0); }); pick = opts[Math.floor(Math.random() * Math.min(3, opts.length))]; }
+    heard[pick.key] = Date.now(); saveHeard();
+    var ep = pick.ep, ch = ep.chapters || [], c = pick.c || null;
     var idx = c ? ch.indexOf(c) : -1, from = 0, end = null, where;
     if (c) {                                   // a named segment
       from = c.t; end = ch[idx + 1] ? ch[idx + 1].t : c.t + HOP;
       where = "segment: " + c.title + " · from " + clock(c.t);
-    } else if ((ep.stops || []).length) {      // the start of a sentence, from the transcript
-      from = ep.stops[Math.floor(Math.random() * ep.stops.length)]; end = from + HOP;
-      where = "dropped in at " + clock(from);
-    } else if (ep.duration > 600) {            // nothing to go on: land somewhere in the middle, like a real dial
-      from = Math.floor(ep.duration * (0.1 + Math.random() * 0.7)); end = from + HOP;
+    } else if (pick.t != null) {               // the start of a sentence from the transcript, or somewhere in the middle like a real dial
+      from = pick.t; end = from + HOP;
       where = "dropped in at " + clock(from);
     } else { where = "from the start of the latest episode"; }
     setLocked(false);
