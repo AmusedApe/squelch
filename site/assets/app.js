@@ -606,6 +606,10 @@
       '<div><b><a href="show/' + esc(g.show) + '/\">' + esc(s.name) + '</a></b>' + (g.quote ? '<q>' + esc(g.quote) + '</q>' : "") +
       '<small>' + esc(WHERE[g.src] + (g.timed ? clock(g.t) : "")) + ' · ' + esc(g.episode) + dot(g.date) + '</small></div></div>';
   }
+  function pickTopic(i) {                              // mark which topic is the one playing
+    current = i;
+    Array.prototype.forEach.call(document.querySelectorAll("#tlist button[data-i]"), function (b, j) { b.setAttribute("aria-pressed", j === i ? "true" : "false"); });
+  }
   function showTopic(i, quiet) {
     var tp = topics[i], btn = document.querySelectorAll("#tlist button[data-i]")[i], box = $("segs");
     if (current === i && !box.hidden && !quiet) {         // a second tap on the open topic closes it
@@ -648,9 +652,14 @@
     }), thalf = Math.ceil(trows.length / 2);
     $("tlist").innerHTML = '<div class="tcol">' + trows.slice(0, thalf).join("") + '</div><div class="tcol">' + trows.slice(thalf).join("") + '</div>';
     Array.prototype.forEach.call(document.querySelectorAll("#tlist button[data-i]"), function (b) { b.addEventListener("click", function () {
-      showTopic(+b.getAttribute("data-i"));
-      var top = b.getBoundingClientRect().top;                         // keep the picked topic in view as the list reflows
-      if (!$("segs").hidden && (top < 0 || top > window.innerHeight * 0.45)) b.scrollIntoView({ block: "start" });
+      // A topic plays straight away in the player, every take back to back. Nothing opens on the page.
+      var i = +b.getAttribute("data-i"), tp = topics[i], first = tp.segments.filter(function (x) { return x.timed; })[0] || tp.segments[0];
+      if (!first) return;
+      pickTopic(i); $("segs").hidden = true;
+      track("topic", tp.slug); track("play-all", tp.slug);
+      setLocked(false);
+      playTake(tp, tp.segments.indexOf(first), true);
+      try { history.replaceState(null, "", "#topic-" + tp.slug); } catch (e) {}
     }); });
   } else {
     $("tlist").innerHTML = '<p class="empty">no shared topics found in the last two weeks.</p>';
@@ -1269,8 +1278,8 @@
     if (h.indexOf("clip=") === 0) return openClipLink(h.slice(5));
     if (h.indexOf("topic-") === 0) {
       for (var i = 0; i < topics.length; i++) if (topics[i].slug === h.slice(6)) {
-        if (current !== i || $("segs").hidden) showTopic(i, true);
-        document.querySelectorAll("#tlist button[data-i]")[i].scrollIntoView({ block: "start" });
+        pickTopic(i);
+        $("crosstalk").scrollIntoView({ block: "start" });
         return;
       }
     } else if (h.indexOf("show-") === 0 && byId[h.slice(5)]) location.replace("show/" + encodeURIComponent(h.slice(5)) + "/");   // old links to the panel

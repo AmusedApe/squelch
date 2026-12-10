@@ -249,7 +249,7 @@
   },
  "crosstalk": {
   "_help": "'ignore' lists topic names that should never appear. 'same' lists names that are one topic; the first name in each group is the one shown.",
-  "ignore": [
+  "ignore": ["Linda Liu", 
    "Slack",
    "PO Box",
    "Product",
