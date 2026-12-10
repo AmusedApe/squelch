@@ -17,8 +17,6 @@
   "sources": [
    {"name": "BBC", "feed": "https://feeds.bbci.co.uk/news/world/rss.xml"},
    {"name": "UPI", "feed": "https://rss.upi.com/news/top_news.rss"},
-   {"name": "AP", "feed": "https://apnews.com/index.rss"},
-   {"name": "Reuters", "feed": "https://www.reuters.com/world/rss"},
    {"name": "DW", "feed": "https://rss.dw.com/rdf/rss-en-top"},
    {"name": "NewsNation", "feed": "https://www.newsnationnow.com/feed/"}
   ]
