@@ -21,8 +21,6 @@
 <a class="skip" href="#crosstalk">Skip to content</a>
 
 <div class="band" id="band" role="status" hidden></div>
-<a class="ticker" id="ticker" href="#schedule" hidden><span class="tkview"><span class="tkrun" id="tkrun"></span></span></a>
-<div class="page">
 <header class="top">
   <div class="wrap">
     <a class="mark" href="#top"><img src="assets/eye.svg" alt="" width="30" height="30">squelch</a>
@@ -34,8 +32,7 @@
       <a href="#shows"><span>05</span>shows</a>
       <a href="#schedule"><span>06</span>schedule</a>
       <a href="#myclips"><span>07</span>my clips<b id="navclips"></b></a>
-      <a href="https://voidzero.stream/" id="navstream" target="_blank" rel="noopener"><span>08</span>void zero stream</a>
-      <a href="support/" id="navdonate"><span>09</span>donate</a>
+      <a href="support/" id="navdonate"><span>08</span>donate</a>
       <button class="feedicon" type="button" id="feedbtn" aria-expanded="false" aria-controls="feedbox" aria-label="Follow Crosstalk as a feed" title="Follow Crosstalk as a feed">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.6"/><path d="M3 10.5v3.4a7.1 7.1 0 0 1 7.1 7.1h3.4C13.5 15.2 8.8 10.5 3 10.5z"/><path d="M3 3.5v3.4c7.8 0 14.1 6.3 14.1 14.1h3.4C20.5 11.3 12.7 3.5 3 3.5z"/></svg>
       </button>
@@ -55,27 +52,52 @@
   <div class="wrap">
     <div>
       <h1>Cut the noise.<br>Hear the <em>signal.</em></h1>
-      <p class="sub"><span>Mass media reads you the script.</span> <span>These independent podcasts pick it apart.</span></p>
+      <p class="sub">Mass media reads you the script. These independent podcasts pick it apart.</p>
+      <div class="lead">
+        <div class="acts two">
+          <button class="btn" type="button" id="herotrend">► trending topics</button>
+          <button class="btn" type="button" id="herospin">► spin the dial</button>
+        </div>
+      </div>
     </div>
+    <aside class="next" aria-label="Live next">
+      <h3 class="lab">live next · your time</h3>
+      <ol id="nextlist"></ol>
+      <a class="streamlink" id="streamlink" href="https://voidzero.stream/">* voidzero stream: live shows + repeats ›</a>
+    </aside>
   </div>
 </section>
 
+<section class="spec" aria-label="What you'll find here">
+  <div class="wrap">
+    <dl>
+      <div><dt>what's here</dt><dd>An antidote to mass media. Independent podcasts that are nobody's mouthpiece.</dd></div>
+      <div><dt>what they cover</dt><dd>Media, politics, tech, AI, money and culture, read between the lines.</dd></div>
+      <div><dt>advertisers</dt><dd>None. Nobody to keep happy.</dd></div>
+      <div><dt>paid for by</dt><dd>Listeners who choose to chip in. Free to hear, no paywall. That's value for value, or V4V.</dd></div>
+    </dl>
+  </div>
+</section>
 
 <section class="blk" id="dial">
   <div class="wrap">
+    <div class="head">
+      <div><span class="num">01 / the dial</span><h2>Find your next<br>V4V podcast.</h2></div>
+      <p>Don't know these shows yet? Spin the dial and land in the middle of one. Stay if it grabs you, spin again if it doesn't. V4V is value for value: every show is free to hear, with no ads. If one's worth something to you, give something back. Your call.</p>
+    </div>
     <div class="rig" id="rig">
       <div class="knobside">
         <span class="screw a"></span><span class="screw b"></span><span class="screw c"></span><span class="screw d"></span>
         <span class="lab">squelch · tune</span>
-        <div class="knobwrap"><button class="knob" id="knob" type="button" aria-label="Turn the dial to a random segment"></button></div>
+        <button class="knob" id="knob" type="button" aria-label="Turn the dial to a random segment"></button>
         <div class="scale" aria-hidden="true"><span class="needle" id="needle"></span></div>
-        <span class="lab kn">click the knob to explore shows</span>
+        <span class="lab">click the knob or press “turn the dial”</span>
       </div>
       <div class="read">
         <div class="lcd" aria-live="polite">
           <div class="lcdtop"><span class="lab" id="freq">ch -- / --</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
           <div class="show" id="dshow">Ready when you are</div>
-          <div class="ep" id="dep">Click the knob to explore shows.</div>
+          <div class="ep" id="dep">Turn the dial to start.</div>
           <div class="ch" id="dch"></div>
         </div>
         <div class="acts">
@@ -91,14 +113,22 @@
 
 <section class="blk" id="crosstalk">
   <div class="wrap">
-    <div class="head cthead">
-      <div><span class="num">02 / crosstalk</span><h2>Trending topics.</h2><p>Pick a topic and hear each host's take, back to back.</p></div>
-      <form class="search" id="searchform" role="search">
-        <div class="searchrow"><input id="q" type="search" placeholder="search what was said…" aria-label="Search everything that was said" autocomplete="off" enterkeyhint="search"><button class="btn sm y" type="submit">search</button></div>
-      </form>
+    <div class="head">
+      <div><span class="num">02 / crosstalk</span><h2>Trending<br>topics.</h2></div>
+      <div>
+        <p>What the shows are talking about this week. Pick a topic and hear each host's take, back to back.</p>
+      </div>
     </div>
-    <div id="ctres"><div class="segs" id="segs" aria-live="polite" hidden></div></div>
-    <div class="tlist" id="tlist"></div>
+    <form class="search" id="searchform" role="search">
+      <label class="lab" for="q">or search everything that was said</label>
+      <div class="searchrow"><input id="q" type="search" placeholder="a name, a place, a word…" autocomplete="off" enterkeyhint="search"><button class="btn sm y" type="submit">search</button></div>
+    </form>
+    <div class="topics">
+      <div>
+        <div class="tlist" id="tlist"></div>
+      </div>
+      <div class="segs" id="segs" aria-live="polite"></div>
+    </div>
   </div>
 </section>
 
@@ -106,10 +136,10 @@
   <div class="wrap">
     <div class="cutshead">
       <div><span class="num">03 / deep cuts</span><h2>Deep cuts.</h2></div>
-      <p>The odd, the funny and the overlooked.</p>
+      <p>B-sides from this week. The odd, the funny and the overlooked.</p>
+      <div class="cutacts"><button class="btn" type="button" id="recut" hidden>↻ another set</button><span class="num" id="cutcount"></span></div>
     </div>
     <ul id="only"></ul>
-    <div class="hlpager" id="cutpager" hidden><button class="btn" type="button" id="cutprev">‹ previous</button><span class="num" id="cutpage"></span><button class="btn" type="button" id="cutnext">next ›</button></div>
   </div>
 </section>
 
@@ -125,7 +155,8 @@
   <div class="wrap">
     <div class="hlhead">
       <div><span class="num">04 / headlines</span><h2>Today's Headlines.</h2>
-        <p class="hllede">Fresh off the wire.<span class="hlfresh"><i aria-hidden="true"></i><span id="hlfresh"></span></span></p></div>
+        <p class="hllede">Fresh off the wire.</p></div>
+      <p class="hlfresh"><i aria-hidden="true"></i><span id="hlfresh"></span></p>
     </div>
     <div class="hlcols">
       <div class="hlmain">
@@ -134,18 +165,19 @@
         <div class="hlpager" id="hlpager" hidden><button class="btn" type="button" id="hlnewer">‹ newer</button><span class="num" id="hlpage"></span><button class="btn" type="button" id="hlolder">older ›</button></div>
       </div>
       <aside class="hlpick">
+        <span class="num">sections</span>
         <div class="hlcats" id="hlcats" role="group" aria-label="News sections"></div>
       </aside>
     </div>
-    <p class="hlnote">Saved stories stay on this device.</p>
+    <p class="hlnote">Saved stories stay on this device. What you make of it is your business.</p>
   </div>
 </section>
 
 <section class="blk" id="shows">
   <div class="wrap">
-    <div class="head one">
-      <div><span class="num">05 / shows</span><h2>The shows we love.</h2></div>
-      <p>Catch up on the latest podcast drops.</p>
+    <div class="head">
+      <div><span class="num">05 / shows</span><h2>Every show,<br>one page.</h2></div>
+      <p>Tap play for a show's latest episode. Its page has the rest: episodes, live times and how to support it.</p>
     </div>
     <div class="cards" id="cards"></div>
   </div>
@@ -153,13 +185,13 @@
 
 <section class="blk" id="schedule">
   <div class="wrap">
-    <div class="head one">
-      <div><span class="num">06 / schedule</span><h2>Here's what's coming up.</h2></div>
-      <p>Live show schedule for the <a id="schedstream" href="https://voidzero.stream/" target="_blank" rel="noopener">Void Zero Stream</a>.</p>
+    <div class="head">
+      <div><span class="num">06 / schedule</span><h2>Here's what's<br>coming up.</h2></div>
+      <p>Live shows this week. Times are shown in your time zone.</p>
     </div>
     <div class="zone">
       <span class="lab" id="tz">times shown for your time zone</span>
-      <span class="acts"><button class="btn sm mine" type="button" aria-pressed="false" hidden>★ my shows only</button></span>
+      <span class="acts"><button class="btn sm mine" type="button" aria-pressed="false" hidden>★ my shows only</button><a class="btn sm" id="cal" href="squelch.ics">+ add all to my calendar</a></span>
     </div>
     <div class="sched" id="sched"></div>
     <div class="drift">
@@ -226,17 +258,6 @@
   </div>
 </section>
 
-<section class="spec" aria-label="What you'll find here">
-  <div class="wrap">
-    <dl>
-      <div><dt>what's here</dt><dd>An antidote to mass media. Independent podcasts that are nobody's mouthpiece.</dd></div>
-      <div><dt>what they cover</dt><dd>Media, politics, tech, AI, money and culture, read between the lines.</dd></div>
-      <div><dt>advertisers</dt><dd>None. Nobody to keep happy.</dd></div>
-      <div><dt>paid for by</dt><dd>Listeners who choose to chip in. Free to hear, no paywall. That's value for value, or V4V.</dd></div>
-    </dl>
-  </div>
-</section>
-
 <section class="blk" id="support">
   <div class="wrap">
     <div class="head">
@@ -256,14 +277,14 @@
       <p>Squelch reads your public feed twice an hour. Nothing is copied: audio always plays from your own file. The more your feed says, the more places your show turns up.</p>
     </div>
     <ol class="tips">
-      <li><h3><button class="tiphead" type="button" aria-expanded="false"><span class="lab">01</span><span class="tipt">Add chapters</span><i class="caret" aria-hidden="true">▾</i></button></h3><p>Chapters let Trending topics, Deep cuts and the dial start at the right moment. A chapters file is best. Timestamps in your show notes work too, one per line, like <code>00:16:20 The Nvidia hearings</code>.</p></li>
-      <li><h3><button class="tiphead" type="button" aria-expanded="false"><span class="lab">02</span><span class="tipt">Name the topic in the title</span><i class="caret" aria-hidden="true">▾</i></button></h3><p>Topics are matched by name: people, companies, places, events. “Nvidia hearings and Jensen Huang” gets found. “Segment 3” doesn't.</p></li>
-      <li><h3><button class="tiphead" type="button" aria-expanded="false"><span class="lab">03</span><span class="tipt">Publish a transcript</span><i class="caret" aria-hidden="true">▾</i></button></h3><p>A transcript in your feed (VTT or SRT) lets Squelch find a topic even when no chapter names it. Without one, Squelch makes a machine transcript of your latest episodes for search only. It's never published.</p></li>
-      <li><h3><button class="tiphead" type="button" aria-expanded="false"><span class="lab">04</span><span class="tipt">Keep your audio file steady</span><i class="caret" aria-hidden="true">▾</i></button></h3><p>Clips and topic links point to a time in your file. Re-uploading an edited episode, or ads that change its length, moves every one of them.</p></li>
-      <li><h3><button class="tiphead" type="button" aria-expanded="false"><span class="lab">05</span><span class="tipt">Post your live slot</span><i class="caret" aria-hidden="true">▾</i></button></h3><p>A live item in your feed puts you on the schedule and marks you “live now”. Have a regular slot? Send it and it's listed every week.</p></li>
-      <li><h3><button class="tiphead" type="button" aria-expanded="false"><span class="lab">06</span><span class="tipt">Add a support link</span><i class="caret" aria-hidden="true">▾</i></button></h3><p>A funding tag in your feed becomes the “support” link on your listing. Your website and artwork come from the feed too.</p></li>
-      <li><h3><button class="tiphead" type="button" aria-expanded="false"><span class="lab">07</span><span class="tipt">Share your clips</span><i class="caret" aria-hidden="true">▾</i></button></h3><p>Every clip made here links back to your show and plays from your own file. Clip your best moments and post them. Each one is a door into the episode.</p></li>
-      <li><h3><button class="tiphead" type="button" aria-expanded="false"><span class="lab">08</span><span class="tipt">Join in, fix or opt out</span><i class="caret" aria-hidden="true">▾</i></button></h3><p>Want your show considered, a detail corrected or your listing removed? Use the <a href="#feedback">feedback box</a> or message <a href="https://x.com/moonmatterai" rel="noopener">Scaramanga on X</a>.</p></li>
+      <li><span class="lab">01</span><h3>Add chapters</h3><p>Chapters let Trending topics, Deep cuts and the dial start at the right moment. A chapters file is best. Timestamps in your show notes work too, one per line, like <code>00:16:20 The Nvidia hearings</code>.</p></li>
+      <li><span class="lab">02</span><h3>Name the topic in the title</h3><p>Topics are matched by name: people, companies, places, events. “Nvidia hearings and Jensen Huang” gets found. “Segment 3” doesn't.</p></li>
+      <li><span class="lab">03</span><h3>Publish a transcript</h3><p>A transcript in your feed (VTT or SRT) lets Squelch find a topic even when no chapter names it. Without one, Squelch makes a machine transcript of your latest episodes for search only. It's never published.</p></li>
+      <li><span class="lab">04</span><h3>Keep your audio file steady</h3><p>Clips and topic links point to a time in your file. Re-uploading an edited episode, or ads that change its length, moves every one of them.</p></li>
+      <li><span class="lab">05</span><h3>Post your live slot</h3><p>A live item in your feed puts you on the schedule and marks you “live now”. Have a regular slot? Send it and it's listed every week.</p></li>
+      <li><span class="lab">06</span><h3>Add a support link</h3><p>A funding tag in your feed becomes the “support” link on your listing. Your website and artwork come from the feed too.</p></li>
+      <li><span class="lab">07</span><h3>Share your clips</h3><p>Every clip made here links back to your show and plays from your own file. Clip your best moments and post them. Each one is a door into the episode.</p></li>
+      <li><span class="lab">08</span><h3>Join in, fix or opt out</h3><p>Want your show considered, a detail corrected or your listing removed? Use the <a href="#feedback">feedback box</a> or message <a href="https://x.com/moonmatterai" rel="noopener">Scaramanga on X</a>.</p></li>
     </ol>
   </div>
 </section>
@@ -293,7 +314,6 @@
   </div>
 </section>
 </main>
-</div>
 
 <footer>
   <div class="wrap">

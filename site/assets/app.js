@@ -365,10 +365,10 @@
 
   // ---------- the stream ----------
   var streamPage = safeUrl(SITE.stream_page);
-  if (streamPage) { $("navstream").href = streamPage; $("schedstream").href = streamPage; }
+  if (streamPage) $("streamlink").href = streamPage;
 
   // ---------- live next ----------
-  var rows = "";
+  var upcoming = events.filter(function (e) { return e.start > now; }).slice(0, liveNow ? 3 : 4), rows = "";
   if (liveNow) {
     // Send listeners to where the show streams: the stream's own page, or the show's site. Squelch doesn't carry the stream.
     // Where to hear it: the show's own live page if we know one; its own site if its feed names a stream of its own;
@@ -378,42 +378,14 @@
     // Only a show whose own feed says it is live gets "listen live". A usual time slot is a promise, not a fact,
     // and the stream plays repeats between live shows, so those say "scheduled" instead.
     var sure = liveNow.kind === "feedlive";
-    rows += '<span class="tki"><b>now</b>' + esc(liveNow.show.name) + '</span>';
+    rows += '<li class="now' + (sure ? "" : " maybe") + '"><time>now</time><span>' + esc(liveNow.show.name) +
+      (lto ? ' <a class="linkbtn" href="' + esc(lto) + '" target="_blank" rel="noopener">' + (sure ? "listen live ›" : "tune in ›") + '</a>' : "") + '</span></li>';
   }
-  rows += events.filter(function (e) { return e.start > now; }).slice(0, 10).map(function (e) {
+  rows += upcoming.map(function (e) {
     var d = new Date(e.start);
-    return '<span class="tki"><b>' + DAYS[d.getDay()] + " " + hhmm(d) + '</b>' + esc(e.show.name) + '</span>';
+    return '<li><time datetime="' + d.toISOString() + '">' + DAYS[d.getDay()] + " " + hhmm(d) + '</time><span>' + esc(e.show.name) + '</span></li>';
   }).join("");
-  if (rows) {                                        // the bar of what's coming up: one long line that slides, twice over so it never ends
-    $("tkrun").innerHTML = rows + rows;
-    $("ticker").hidden = false;
-    $("ticker").setAttribute("aria-label", "Live shows coming up. Go to the schedule");
-    // It drifts on its own. Point at the right half and it runs ahead, the left half and it runs back: the further from the middle, the faster.
-    (function () {
-      var bar = $("ticker"), run = $("tkrun"), x = 0, v = 0, want = 0, last = 0, half = 0;
-      var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches, drift = calm ? 0 : 38;
-      want = drift;
-      bar.addEventListener("pointermove", function (ev) {
-        if (ev.pointerType === "touch") return;
-        var r = bar.getBoundingClientRect(), f = (ev.clientX - r.left) / r.width * 2 - 1;      // -1 at the left edge, 1 at the right
-        want = Math.abs(f) < 0.12 ? 0 : f * 420;
-        bar.classList.toggle("back", f < -0.12); bar.classList.toggle("fwd", f > 0.12);
-      });
-      bar.addEventListener("pointerleave", function () { want = drift; bar.classList.remove("back", "fwd"); });
-      function step(ts) {
-        requestAnimationFrame(step);
-        var dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts;
-        if (!half) half = run.scrollWidth / 2;
-        v += (want - v) * Math.min(1, dt * 6);                 // ease into the new speed
-        if (Math.abs(v) < 0.5 || !half) return;
-        x = (x + v * dt) % half; if (x < 0) x += half;
-        run.style.transform = "translateX(" + (-x).toFixed(1) + "px)";
-      }
-      requestAnimationFrame(step);
-      window.addEventListener("resize", function () { half = 0; });
-    })();
-    $("ticker").addEventListener("click", function () { track("ticker"); });
-  }
+  $("nextlist").innerHTML = rows || '<li><span class="lab">no live slots listed yet</span></li>';
 
 
   // ---------- schedule ----------
@@ -484,7 +456,7 @@
   function dialIdle() {
     if (cur < 0) return;
     cur = -1;
-    $("dshow").textContent = "Ready when you are"; $("dep").textContent = "Click the knob to explore shows."; $("dch").textContent = ""; $("dlinks").innerHTML = "";
+    $("dshow").textContent = "Ready when you are"; $("dep").textContent = "Turn the dial to start."; $("dch").textContent = ""; $("dlinks").innerHTML = "";
     $("freq").textContent = "ch -- / " + ("0" + pool.length).slice(-2);
   }
   function spin() {
@@ -564,6 +536,7 @@
   }
   $("knob").addEventListener("click", function () { track("dial"); tuneSound(); spin(); });
   // the hero's dial button: starts the dial and takes you to it
+  $("herospin").addEventListener("click", function () { track("hero-dial"); $("dial").scrollIntoView(); tuneSound(); spin(); });
   $("spin").addEventListener("click", function () { track("dial"); tuneSound(); spin(); });
   $("keep").addEventListener("click", function () { setLocked(!locked); });
   if (pool.length) $("freq").textContent = "ch -- / " + ("0" + pool.length).slice(-2);
@@ -606,25 +579,14 @@
       '<div><b><a href="show/' + esc(g.show) + '/\">' + esc(s.name) + '</a></b>' + (g.quote ? '<q>' + esc(g.quote) + '</q>' : "") +
       '<small>' + esc(WHERE[g.src] + (g.timed ? clock(g.t) : "")) + ' · ' + esc(g.episode) + dot(g.date) + '</small></div></div>';
   }
-  function pickTopic(i) {                              // mark which topic is the one playing
-    current = i;
-    Array.prototype.forEach.call(document.querySelectorAll("#tlist button[data-i]"), function (b, j) { b.setAttribute("aria-pressed", j === i ? "true" : "false"); });
-  }
   function showTopic(i, quiet) {
-    var tp = topics[i], btn = document.querySelectorAll("#tlist button[data-i]")[i], box = $("segs");
-    if (current === i && !box.hidden && !quiet) {         // a second tap on the open topic closes it
-      box.hidden = true; current = -1; btn.setAttribute("aria-pressed", "false"); btn.setAttribute("aria-expanded", "false");
-      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
-      return;
-    }
+    var tp = topics[i];
     if (!quiet && tp) track("topic", tp.slug);
     current = i;
-    if (btn) btn.insertAdjacentElement("afterend", box);  // the takes open right under the topic that was picked
-    box.hidden = false;
     var timed = [], rest = [];
     tp.segments.forEach(function (g, k) { (g.timed ? timed : rest).push(takeRow(g, k, !g.timed)); });
-    Array.prototype.forEach.call(document.querySelectorAll("#tlist button[data-i]"), function (b, j) { b.setAttribute("aria-pressed", j === i ? "true" : "false"); b.setAttribute("aria-expanded", j === i ? "true" : "false"); });
-    $("segs").innerHTML = '<span class="lab">' + timed.length + (timed.length === 1 ? " take" : " takes") + ' on</span><h3>' + esc(tp.label) + '</h3>' +
+    Array.prototype.forEach.call(document.querySelectorAll("#tlist button"), function (b, j) { b.setAttribute("aria-pressed", j === i ? "true" : "false"); });
+    $("segs").innerHTML = '<a class="lab backtop" href="#tlist">‹ all topics</a><span class="lab">' + timed.length + (timed.length === 1 ? " take" : " takes") + ' on</span><h3>' + esc(tp.label) + '</h3>' +
       '<div class="acts tools">' + (timed.length > 1 ? '<button class="btn y" type="button" id="playall">► play all takes</button>' : "") +
       '<button class="btn" type="button" id="copylink">copy link</button></div>' +
       '<p class="lab hint" id="hint">' + (timed.length > 1 ? "about two minutes each, back to back. the player counts down to the next one: press “stay here” or move the timeline to hear one out." : "") + '</p>' +
@@ -647,23 +609,28 @@
     if (!quiet) { try { history.replaceState(null, "", "#topic-" + tp.slug); } catch (e) {} }
   }
   if (topics.length) {
-    var trows = topics.map(function (tp, i) {
+    $("tlist").innerHTML = topics.map(function (tp, i) {
       return '<button type="button" aria-pressed="false" data-i="' + i + '"><span class="n">' + ("0" + (i + 1)).slice(-2) + '</span><span>' + esc(tp.label) + (isNew(tp.first) ? ' <i class="tag now">new</i>' : (TEST && tp.weeks > 1 ? ' <i class="tag">week ' + tp.weeks + '</i>' : "")) + '</span><span class="c">' + tp.count + ' shows' + (tp.newest ? '<small>' + esc(ago(tp.newest)) + '</small>' : "") + '</span></button>';
-    }), thalf = Math.ceil(trows.length / 2);
-    $("tlist").innerHTML = '<div class="tcol">' + trows.slice(0, thalf).join("") + '</div><div class="tcol">' + trows.slice(thalf).join("") + '</div>';
-    Array.prototype.forEach.call(document.querySelectorAll("#tlist button[data-i]"), function (b) { b.addEventListener("click", function () {
-      // A topic plays straight away in the player, every take back to back. Nothing opens on the page.
-      var i = +b.getAttribute("data-i"), tp = topics[i], first = tp.segments.filter(function (x) { return x.timed; })[0] || tp.segments[0];
-      if (!first) return;
-      pickTopic(i); $("segs").hidden = true;
-      track("topic", tp.slug); track("play-all", tp.slug);
-      setLocked(false);
-      playTake(tp, tp.segments.indexOf(first), true);
-      try { history.replaceState(null, "", "#topic-" + tp.slug); } catch (e) {}
+    }).join("");
+    Array.prototype.forEach.call(document.querySelectorAll("#tlist button"), function (b) { b.addEventListener("click", function () {
+      showTopic(+b.getAttribute("data-i"));
+      var box = $("segs"), top = box.getBoundingClientRect().top;      // on a phone the takes sit below the list: go to them
+      if (top > window.innerHeight * 0.5 || top < 0) {
+        var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        box.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+      }
     }); });
+    showTopic(0, true);
+    // The hero's one button: play the top story's takes back to back, and say which story that is.
+    $("herotrend").addEventListener("click", function () {
+      track("hero-trending", topics[0].slug);
+      $("crosstalk").scrollIntoView();
+      showTopic(0, true);
+      var pa = $("playall");
+      if (pa) pa.click();
+    });
   } else {
     $("tlist").innerHTML = '<p class="empty">no shared topics found in the last two weeks.</p>';
-    $("segs").hidden = false;
     $("segs").innerHTML = '<span class="lab">how this works</span><h3>Waiting for overlap</h3><p class="lab">a topic appears here when two or more shows talk about the same person, place or thing.</p>';
   }
 
@@ -672,29 +639,31 @@
   for (var li = lone.length - 1; li > 0; li--) {                 // a different order each visit
     var lj = Math.floor(Math.random() * (li + 1)), lt = lone[li]; lone[li] = lone[lj]; lone[lj] = lt;
   }
-  // Pages of six, dealt round the shows so no page is all one show.
-  var cutDeck = [], cutPageN = 0;
-  (function () {
-    var by = {}, keys = [];
-    lone.forEach(function (o) { if (!by[o.show]) { by[o.show] = []; keys.push(o.show); } by[o.show].push(o); });
-    while (cutDeck.length < lone.length) keys.forEach(function (k) { if (by[k].length) cutDeck.push(by[k].shift()); });
-  })();
+  var cutQueue = [];
   function dealCuts() {
-    var pages = Math.max(1, Math.ceil(cutDeck.length / CUTS));
-    $("only").innerHTML = cutDeck.slice(cutPageN * CUTS, cutPageN * CUTS + CUTS).map(function (o) {
+    // Six at a time, spread across the shows that have any, working through every cut before any repeats.
+    var nShows = {}; lone.forEach(function (o) { nShows[o.show] = 1; });
+    var cap = Math.max(2, Math.ceil(CUTS / Math.max(1, Object.keys(nShows).length)));
+    var want = Math.min(CUTS, lone.length), set = [], per = {};
+    for (var pass = 0; pass < 2 && set.length < want; pass++) {
+      if (!cutQueue.length || pass) cutQueue = cutQueue.concat(lone.filter(function (o) { return cutQueue.indexOf(o) < 0 && set.indexOf(o) < 0; }));
+      cutQueue = cutQueue.filter(function (o) {
+        if (set.length >= want || (per[o.show] || 0) >= cap) return true;       // stays in the queue for the next set
+        per[o.show] = (per[o.show] || 0) + 1; set.push(o); return false;
+      });
+    }
+    $("cutcount").textContent = lone.length > CUTS ? "showing " + set.length + " of " + lone.length : "";
+    $("only").innerHTML = set.map(function (o) {
       var s = byId[o.show] || { name: o.show };
       return '<li><button class="playbtn" type="button" data-k="' + lone.indexOf(o) + '" aria-label="Play this ' + esc(s.name) + ' segment">' + PLAY + '</button><div><b>' + esc(o.quote) + '</b>' +
         '<small><a href="show/' + esc(o.show) + '/\">' + esc(s.name) + '</a> · from ' + clock(o.t) + dot(o.date) + '</small></div></li>';
     }).join("");
-    $("cutpager").hidden = pages < 2;
-    $("cutpage").textContent = "page " + (cutPageN + 1) + " of " + pages;
-    $("cutprev").disabled = cutPageN === 0; $("cutnext").disabled = cutPageN >= pages - 1;
   }
   if (lone.length) {
     $("deepcuts").hidden = false;
+    $("recut").hidden = lone.length <= CUTS;
     dealCuts();
-    $("cutprev").addEventListener("click", function () { if (cutPageN > 0) { cutPageN--; dealCuts(); $("deepcuts").scrollIntoView(); track("deep-cuts-page"); } });
-    $("cutnext").addEventListener("click", function () { cutPageN++; dealCuts(); $("deepcuts").scrollIntoView(); track("deep-cuts-page"); });
+    $("recut").addEventListener("click", function () { track("deep-cuts-again"); dealCuts(); });
     $("only").addEventListener("click", function (ev) {
       var b = ev.target.closest ? ev.target.closest(".playbtn") : null;
       if (!b) return;
@@ -719,10 +688,9 @@
     });
     hits.sort(function (x, y) { return (x[4] === 2) - (y[4] === 2); });      // exact moments first, notes last
     current = -1;
-    Array.prototype.forEach.call(document.querySelectorAll("#tlist button[data-i]"), function (b) { b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-expanded", "false"); });
-    $("ctres").appendChild($("segs")); $("segs").hidden = false;        // search results sit above the topics
+    Array.prototype.forEach.call(document.querySelectorAll("#tlist button"), function (b) { b.setAttribute("aria-pressed", "false"); });
     var shows = Object.keys(perShow).length;
-    $("segs").innerHTML = '<span class="lab">search · ' + shows + (shows === 1 ? " show" : " shows") + '</span><h3>“' + esc(q) + '”</h3>' +
+    $("segs").innerHTML = '<a class="lab backtop" href="#tlist">‹ all topics</a><span class="lab">search · ' + shows + (shows === 1 ? " show" : " shows") + '</span><h3>“' + esc(q) + '”</h3>' +
       (hits.length ? hits.slice(0, 40).map(function (r, k) {
         var s = D.shows[r[0]], ep = s.episodes[r[1]] || {}, txt = r[3], at = txt.toLowerCase().indexOf(words[0]);
         var cut = txt.length > 190 ? (at > 80 ? "…" : "") + txt.slice(Math.max(0, at - 80), Math.max(0, at - 80) + 190) + "…" : txt;
@@ -1245,7 +1213,7 @@
   $("clipq").addEventListener("input", function () { clipShown = 8; clipArmed = -1; clipEdit = -1; renderClips(); });
   $("clipshow").addEventListener("change", function () { clipShown = 8; clipArmed = -1; renderClips(); });
   $("clipmore").addEventListener("click", function () { clipShown += 8; renderClips(); });
-  $("clipstart").addEventListener("click", function () { $("dial").scrollIntoView(); $("knob").click(); track("clip-start"); });
+  $("clipstart").addEventListener("click", function () { var b = $("herotrend"); if (b) b.click(); track("clip-start"); });
   renderClips();
   // ---- feedback box: only shown once the address that receives notes is set ----
   (function () {
@@ -1278,7 +1246,7 @@
     if (h.indexOf("clip=") === 0) return openClipLink(h.slice(5));
     if (h.indexOf("topic-") === 0) {
       for (var i = 0; i < topics.length; i++) if (topics[i].slug === h.slice(6)) {
-        pickTopic(i);
+        showTopic(i, true);
         $("crosstalk").scrollIntoView({ block: "start" });
         return;
       }
@@ -1389,14 +1357,6 @@
   // ---------- odds and ends ----------
   if ($("nshows")) $("nshows").textContent = D.shows.length;
   if (D.sample) $("samplenote").hidden = false;
-  // ---------- tips for hosts: on a phone each one opens on a tap ----------
-  Array.prototype.forEach.call(document.querySelectorAll(".tiphead"), function (b) {
-    b.addEventListener("click", function () {
-      var li = b.closest("li"), open = !li.classList.contains("open");
-      li.classList.toggle("open", open); b.setAttribute("aria-expanded", open);
-    });
-  });
-
   // ---------- today's headlines: sections to scan, a short version on a tap, and a bookmark that stays on this device ----------
   (function () {
     var ALL = (D.headlines || []).filter(function (x) { return x && x.t && safeUrl(x.u) && x.d; });
@@ -1496,11 +1456,12 @@
     $("briefgo").addEventListener("click", function () { var x = shown && find(shown); if (x) track("headline", x.s); });
     $("hlnewer").addEventListener("click", function () { if (page > 0) { page--; draw(); $("headlines").scrollIntoView(); } });
     $("hlolder").addEventListener("click", function () { page++; draw(); $("headlines").scrollIntoView(); });
-    if (D.generated) $("hlfresh").textContent = "updated " + since(D.generated);
+    if (D.generated) $("hlfresh").textContent = "updated " + since(D.generated) + " · refreshes every half hour";
     drawCats(); draw();
     $("headlines").hidden = false;
   })();
   if ($("deepcuts") && !$("deepcuts").hidden) $("navcuts").hidden = false;
 
   if (D.generated) $("updated").textContent = "Listings updated " + new Date(D.generated).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) + ".";
+  if (/^https?:/.test(location.protocol)) $("cal").href = "webcal://" + location.host + location.pathname.replace(/[^/]*$/, "") + "squelch.ics";
 })();
