@@ -1368,6 +1368,17 @@
     try { mine = JSON.parse(localStorage.getItem("squelch.requests") || "{}") || {}; } catch (e) { mine = {}; }
     try { device = localStorage.getItem("squelch.device") || ""; if (!/^[a-z0-9]{16,40}$/.test(device)) { device = ""; for (var q = 0; q < 24; q++) device += "abcdefghijklmnopqrstuvwxyz0123456789".charAt(Math.floor(Math.random() * 36)); localStorage.setItem("squelch.device", device); } } catch (e) { device = ""; }
     var HAND = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>';
+    var LINES = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>';
+    function brief(key) {
+      var x = ALL.filter(function (y) { return (y.id || y.u) === key; })[0], d = $("brief");
+      if (!x || !x.b || !d.showModal) return;
+      $("briefs").textContent = [x.s].concat(x.also || []).join(" + ").toLowerCase() + " · " + since(x.d);
+      $("brieft").textContent = x.t; $("briefb").textContent = x.b;
+      $("briefgo").href = safeUrl(x.u); $("briefgo").textContent = "read it at " + x.s + " ↗";
+      d.showModal(); track("headline-brief", x.s);
+    }
+    $("briefx").addEventListener("click", function () { $("brief").close(); });
+    $("brief").addEventListener("click", function (ev) { if (ev.target === $("brief")) $("brief").close(); });   // a tap outside the card closes it
     function since(iso) { var m = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 6e4)); return m < 60 ? m + " min ago" : m < 2880 ? Math.round(m / 60) + " hr ago" : Math.round(m / 1440) + " days ago"; }
     function hand(id) {
       if (!live || !/^[a-z0-9]{3,16}$/.test(id || "")) return "";
@@ -1380,7 +1391,7 @@
       if (page >= pages) page = pages - 1;
       $("hl").innerHTML = R.slice(page * PER, page * PER + PER).map(function (x) {
         var meta = esc([x.s].concat(x.also || []).join(" + ").toLowerCase()) + (x.d ? ' · ' + since(x.d) : '');
-        return '<div class="hlrow"><div><a href="' + esc(safeUrl(x.u)) + '" rel="noopener" target="_blank">' + esc(x.t) + ' <span aria-hidden="true">↗</span></a><span class="hlmeta">' + meta + '</span></div>' + hand(x.id) + '</div>';
+        return '<div class="hlrow"><div><a href="' + esc(safeUrl(x.u)) + '" rel="noopener" target="_blank">' + esc(x.t) + ' <span aria-hidden="true">↗</span></a><span class="hlmeta">' + meta + '</span></div>' + (x.b ? '<button class="hlbrief" type="button" data-brief="' + esc(x.id || x.u) + '" aria-label="The short version">' + LINES + '</button>' : '') + hand(x.id) + '</div>';
       }).join("");
       $("hlnone").hidden = R.length > 0;
       $("hlnone").textContent = cat === "hands" ? "No hands up yet. The floor is open." : "Nothing new here right now.";
@@ -1422,7 +1433,9 @@
     $("headlines").addEventListener("click", function (ev) {
       var t = ev.target.closest ? ev.target : null; if (!t) return;
       var b = t.closest("[data-req]"), sp = t.closest("[data-span]"), cb = t.closest("[data-cat]"), a = t.closest(".hlrow a");
-      if (b && live && device) ask(b.getAttribute("data-req"));
+      var br = t.closest("[data-brief]");
+      if (br) brief(br.getAttribute("data-brief"));
+      else if (b && live && device) ask(b.getAttribute("data-req"));
       else if (cb) { cat = cb.getAttribute("data-cat"); page = 0; try { if (cat !== "hands") localStorage.setItem("squelch.hlcat", cat); } catch (e) {} drawCats(); draw(); track("headline-section", cat); }
       else if (sp) { span = sp.getAttribute("data-span"); [].forEach.call(document.querySelectorAll(".hlspans button"), function (x) { x.setAttribute("aria-pressed", x === sp); }); load(); }
       else if (a) track("headline", (a.parentNode.querySelector(".hlmeta").textContent || "").split(" · ")[0].split(" + ")[0]);

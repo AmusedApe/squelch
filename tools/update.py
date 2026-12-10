@@ -821,10 +821,20 @@ def read_headlines(cfg):
                     got["link"] = (ch.text or "").strip() or ch.get("href") or ""
                 elif k in ("title", "pubDate", "date", "updated", "published") and not got.get(k):
                     got[k] = " ".join((ch.text or "").split())
+                elif k in ("description", "summary") and not got.get("blurb"):
+                    got["blurb"] = " ".join("".join(ch.itertext()).split())
             when = parse_date(got.get("pubDate", "")) or parse_iso(got.get("date") or got.get("updated") or got.get("published") or "")
             title = html.unescape(re.sub(r"<[^>]+>", "", got.get("title", ""))).strip()
             if title and safe_link(got.get("link")) and when and dt.timedelta(0) <= NOW - when <= span(cat):
-                out.append({"t": title[:200], "u": got["link"], "s": src["name"], "d": when.isoformat(), "c": cat})
+                row = {"t": title[:200], "u": got["link"], "s": src["name"], "d": when.isoformat(), "c": cat}
+                # The outlet's own short summary from its feed, shown on request beside a link to the story. Never the article.
+                blurb = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", html.unescape(got.get("blurb", "")))).split())
+                blurb = re.sub(r"\s*(Continue reading|Read more|Read full article|The post .* appeared first on .*)\W*$", "", blurb, flags=re.I).strip()
+                if len(blurb) > 300:
+                    blurb = blurb[:300].rsplit(" ", 1)[0].rstrip(",;:. ") + "…"
+                if len(blurb) >= 40 and blurb.lower()[:60] != title.lower()[:60]:
+                    row["b"] = blurb
+                out.append(row)
         out.sort(key=lambda x: x["d"], reverse=True)
         print("  headlines: %s / %s, %d recent" % (cat, src["name"], len(out)))
         return out[:14]
@@ -838,9 +848,13 @@ def read_headlines(cfg):
             for x in json.loads(fetch(base + "/data/headlines.json", timeout=15)):
                 when = parse_iso(x.get("d") or "")
                 if x.get("id") and x.get("t") and safe_link(x.get("u")) and when and NOW - when <= span(x.get("c") or "top"):
-                    kept.append({"id": x["id"], "t": x["t"], "u": x["u"], "s": x.get("s", ""), "d": x["d"], "c": x.get("c") or "top", "also": list(x.get("also") or [])})
+                    kept.append({"id": x["id"], "t": x["t"], "u": x["u"], "s": x.get("s", ""), "d": x["d"], "c": x.get("c") or "top", "also": list(x.get("also") or []), **({"b": x["b"][:320]} if x.get("b") else {})})
         except Exception as e:
             print("  headlines: no earlier list (%s)" % str(e)[:60])
+    blurbs = {x["u"]: x["b"] for x in items if x.get("b")}
+    for x in kept:
+        if not x.get("b") and blurbs.get(x["u"]):
+            x["b"] = blurbs[x["u"]]
     out = []
     for cat in order:                       # each section is merged and trimmed on its own
         out += merge_headlines([x for x in items if x["c"] == cat], [x for x in kept if x["c"] == cat])[:32 if cat == "top" else 16]
