@@ -1401,8 +1401,8 @@
     function face(x) {                                   // the card: the outlet's own short summary, and the way to the story
       $("briefs").textContent = [x.s].concat(x.also || []).join(" + ").toLowerCase() + " · " + since(x.d);
       $("brieft").textContent = x.t; $("briefb").textContent = x.b;
-      $("briefgo").href = safeUrl(x.u); $("briefgo").textContent = "read it at " + x.s + " ↗";
-      var on = isSaved(x.u); $("briefsave").textContent = on ? "saved ✓" : "save for later"; $("briefsave").setAttribute("aria-pressed", on);
+      $("briefgo").href = safeUrl(x.u); $("briefgo").textContent = "read full story ›";
+      var on = isSaved(x.u); $("briefsave").textContent = on ? "saved ✓" : "save for later ›"; $("briefsave").setAttribute("aria-pressed", on);
       var L = deck(), i = at(L);
       $("briefpos").textContent = i < 0 ? "" : (i + 1) + " of " + L.length;
       $("briefprev").disabled = i <= 0; $("briefnext").disabled = i < 0 || i >= L.length - 1;
@@ -1421,13 +1421,21 @@
     $("briefprev").addEventListener("click", function () { step(-1); });
     $("briefnext").addEventListener("click", function () { step(1); });
     $("brief").addEventListener("keydown", function (ev) { if (ev.key === "ArrowRight") { ev.preventDefault(); step(1); } else if (ev.key === "ArrowLeft") { ev.preventDefault(); step(-1); } });
-    var sx = null, sy = 0;                               // a sideways swipe on the card does the same
-    $("brief").addEventListener("touchstart", function (ev) { sx = ev.touches[0].clientX; sy = ev.touches[0].clientY; }, { passive: true });
-    $("brief").addEventListener("touchend", function (ev) {
+    var sx = null, sy = 0, wheel = 0, wheelAt = 0;      // a sideways swipe on the card does the same: a finger on a phone, two fingers on a trackpad
+    $("brief").addEventListener("pointerdown", function (ev) { if (ev.pointerType === "mouse") return; sx = ev.clientX; sy = ev.clientY; });
+    $("brief").addEventListener("pointercancel", function () { sx = null; });
+    $("brief").addEventListener("pointerup", function (ev) {
       if (sx == null) return;
-      var dx = ev.changedTouches[0].clientX - sx, dy = ev.changedTouches[0].clientY - sy; sx = null;
-      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
-    }, { passive: true });
+      var dx = ev.clientX - sx, dy = ev.clientY - sy; sx = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) step(dx < 0 ? 1 : -1);
+    });
+    $("brief").addEventListener("wheel", function (ev) {
+      if (Math.abs(ev.deltaX) <= Math.abs(ev.deltaY)) return;
+      ev.preventDefault();
+      var now = Date.now(); if (now - wheelAt < 600) return;                  // one story per swipe, however long the glide
+      wheel += ev.deltaX;
+      if (Math.abs(wheel) > 60) { step(wheel > 0 ? 1 : -1); wheel = 0; wheelAt = now; }
+    }, { passive: false });
     $("briefx").addEventListener("click", function () { $("brief").close(); });
     $("brief").addEventListener("click", function (ev) { if (ev.target === $("brief")) $("brief").close(); });   // a tap outside the card closes it
     $("brief").addEventListener("close", function () { shown = null; walk = null; });

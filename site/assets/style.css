@@ -713,7 +713,13 @@ footer .fnote .siglinks .btn{padding:0 12px;white-space:nowrap}
 .briefnav .num{margin:0;color:var(--g)}
 .briefnav .btn[disabled]{opacity:.35;cursor:default}
 .briefnav .btn[disabled]:hover{background:transparent;color:var(--w)}
-.briefacts{display:flex;flex-wrap:wrap;gap:10px}
+.briefacts{display:flex;gap:10px}
+.briefacts .btn{flex:1 1 0;min-width:0;justify-content:center;padding:0 8px;white-space:nowrap}
+.brief{touch-action:pan-y;overscroll-behavior:contain}
+.brief .briefnav .num{white-space:nowrap;display:inline;margin:0;color:var(--g)}
+.briefnav .btn{padding:0 12px;white-space:nowrap}
+@media (max-width:360px){.briefacts .btn{white-space:normal;line-height:1.2;text-align:center}}
+@media (max-width:420px){.brief{padding:24px 18px 18px}.briefacts .btn,.briefnav .btn{font-size:12px;letter-spacing:0}}
 .brief{width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;background:var(--k);color:var(--w);border:1px solid var(--line);border-top:3px solid var(--y);padding:28px 28px 24px;margin:auto}
 .brief::backdrop{background:rgba(0,0,0,.7)}
 .brief .num{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--y);margin:0 48px 12px 0}
