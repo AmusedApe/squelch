@@ -1367,7 +1367,7 @@
     $("headlines").hidden = false;
     $("hl").addEventListener("click", function (ev) { var a = ev.target.closest ? ev.target.closest("a") : null; if (a) track("headline", (a.parentNode.querySelector(".hlmeta").textContent || "").split(" · ")[0].split(" + ")[0]); });
   })();
-  if (SITE.feedback_url) $("navfeedback").hidden = false;
+  if ($("deepcuts") && !$("deepcuts").hidden) $("navcuts").hidden = false;
 
   if (D.generated) $("updated").textContent = "Listings updated " + new Date(D.generated).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) + ".";
   if (/^https?:/.test(location.protocol)) $("cal").href = "webcal://" + location.host + location.pathname.replace(/[^/]*$/, "") + "squelch.ics";

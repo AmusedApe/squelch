@@ -25,14 +25,14 @@
   <div class="wrap">
     <a class="mark" href="#top"><img src="assets/eye.svg" alt="" width="30" height="30">squelch</a>
     <nav aria-label="Main">
-      <a href="#crosstalk"><span>01</span>crosstalk</a>
-      <a href="#headlines" id="navnews"><span>02</span>headlines</a>
-      <a href="#dial"><span>03</span>the dial</a>
-      <a href="#schedule"><span>04</span>schedule</a>
+      <a href="#dial"><span>01</span>the dial</a>
+      <a href="#crosstalk"><span>02</span>crosstalk</a>
+      <a href="#deepcuts" id="navcuts" hidden><span>03</span>deep cuts</a>
+      <a href="#headlines" id="navnews"><span>04</span>headlines</a>
       <a href="#shows"><span>05</span>shows</a>
-      <a href="#myclips"><span>06</span>my clips<b id="navclips"></b></a>
-      <a href="support/" id="navdonate"><span>07</span>donate</a>
-      <a href="#feedback" id="navfeedback" hidden><span>08</span>feedback</a>
+      <a href="#schedule"><span>06</span>schedule</a>
+      <a href="#myclips"><span>07</span>my clips<b id="navclips"></b></a>
+      <a href="support/" id="navdonate"><span>08</span>donate</a>
       <button class="feedicon" type="button" id="feedbtn" aria-expanded="false" aria-controls="feedbox" aria-label="Follow Crosstalk as a feed" title="Follow Crosstalk as a feed">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.6"/><path d="M3 10.5v3.4a7.1 7.1 0 0 1 7.1 7.1h3.4C13.5 15.2 8.8 10.5 3 10.5z"/><path d="M3 3.5v3.4c7.8 0 14.1 6.3 14.1 14.1h3.4C20.5 11.3 12.7 3.5 3 3.5z"/></svg>
       </button>
@@ -79,53 +79,10 @@
   </div>
 </section>
 
-<section class="blk" id="crosstalk">
-  <div class="wrap">
-    <div class="head">
-      <div><span class="num">01 / crosstalk</span><h2>Trending<br>topics.</h2></div>
-      <div>
-        <p>What the shows are talking about this week. Pick a topic and hear each host's take, back to back.</p>
-      </div>
-    </div>
-    <form class="search" id="searchform" role="search">
-      <label class="lab" for="q">or search everything that was said</label>
-      <div class="searchrow"><input id="q" type="search" placeholder="a name, a place, a word…" autocomplete="off" enterkeyhint="search"><button class="btn sm y" type="submit">search</button></div>
-    </form>
-    <div class="topics">
-      <div>
-        <div class="tlist" id="tlist"></div>
-      </div>
-      <div class="segs" id="segs" aria-live="polite"></div>
-    </div>
-  </div>
-</section>
-
-<section class="cuts" id="deepcuts" hidden>
-  <div class="wrap">
-    <div class="cutshead">
-      <div><span class="num">off the main dial</span><h2>Deep cuts.</h2></div>
-      <p>B-sides from this week. The odd, the funny and the overlooked.</p>
-      <div class="cutacts"><button class="btn" type="button" id="recut" hidden>↻ another set</button><span class="num" id="cutcount"></span></div>
-    </div>
-    <ul id="only"></ul>
-  </div>
-</section>
-
-<section class="blk" id="headlines" hidden>
-  <div class="wrap">
-    <div class="head hlhead">
-      <div><span class="num">02 / headlines</span><h2>Today's<br>Headlines.</h2></div>
-      <p class="hlfresh"><i aria-hidden="true"></i><span id="hlfresh"></span></p>
-    </div>
-    <div class="hl" id="hl"></div>
-    <p class="hlnote">Newest first. Each headline opens on the outlet's own site.</p>
-  </div>
-</section>
-
 <section class="blk" id="dial">
   <div class="wrap">
     <div class="head">
-      <div><span class="num">03 / the dial</span><h2>Find your next<br>V4V podcast.</h2></div>
+      <div><span class="num">01 / the dial</span><h2>Find your next<br>V4V podcast.</h2></div>
       <p>Don't know these shows yet? Spin the dial and land in the middle of one. Stay if it grabs you, spin again if it doesn't. V4V is value for value: every show is free to hear, with no ads. If one's worth something to you, give something back. Your call.</p>
     </div>
     <div class="rig" id="rig">
@@ -154,10 +111,63 @@
   </div>
 </section>
 
+<section class="blk" id="crosstalk">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">02 / crosstalk</span><h2>Trending<br>topics.</h2></div>
+      <div>
+        <p>What the shows are talking about this week. Pick a topic and hear each host's take, back to back.</p>
+      </div>
+    </div>
+    <form class="search" id="searchform" role="search">
+      <label class="lab" for="q">or search everything that was said</label>
+      <div class="searchrow"><input id="q" type="search" placeholder="a name, a place, a word…" autocomplete="off" enterkeyhint="search"><button class="btn sm y" type="submit">search</button></div>
+    </form>
+    <div class="topics">
+      <div>
+        <div class="tlist" id="tlist"></div>
+      </div>
+      <div class="segs" id="segs" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="cuts" id="deepcuts" hidden>
+  <div class="wrap">
+    <div class="cutshead">
+      <div><span class="num">03 / deep cuts</span><h2>Deep cuts.</h2></div>
+      <p>B-sides from this week. The odd, the funny and the overlooked.</p>
+      <div class="cutacts"><button class="btn" type="button" id="recut" hidden>↻ another set</button><span class="num" id="cutcount"></span></div>
+    </div>
+    <ul id="only"></ul>
+  </div>
+</section>
+
+<section class="blk" id="headlines" hidden>
+  <div class="wrap">
+    <div class="head hlhead">
+      <div><span class="num">04 / headlines</span><h2>Today's<br>Headlines.</h2></div>
+      <p class="hlfresh"><i aria-hidden="true"></i><span id="hlfresh"></span></p>
+    </div>
+    <div class="hl" id="hl"></div>
+    <p class="hlnote">Newest first. Each headline opens on the outlet's own site.</p>
+  </div>
+</section>
+
+<section class="blk" id="shows">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">05 / shows</span><h2>Every show,<br>one page.</h2></div>
+      <p>Tap play for a show's latest episode. Its page has the rest: episodes, live times and how to support it.</p>
+    </div>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
 <section class="blk" id="schedule">
   <div class="wrap">
     <div class="head">
-      <div><span class="num">04 / schedule</span><h2>Here's what's<br>coming up.</h2></div>
+      <div><span class="num">06 / schedule</span><h2>Here's what's<br>coming up.</h2></div>
       <p>Live shows this week. Times are shown in your time zone.</p>
     </div>
     <div class="zone">
@@ -169,16 +179,6 @@
       <h3 class="lab">no fixed slot</h3>
       <ul id="drift"></ul>
     </div>
-  </div>
-</section>
-
-<section class="blk" id="shows">
-  <div class="wrap">
-    <div class="head">
-      <div><span class="num">05 / shows</span><h2>Every show,<br>one page.</h2></div>
-      <p>Tap play for a show's latest episode. Its page has the rest: episodes, live times and how to support it.</p>
-    </div>
-    <div class="cards" id="cards"></div>
   </div>
 </section>
 
@@ -216,7 +216,7 @@
 <section class="cuts" id="myclips">
   <div class="wrap">
     <div class="cutshead">
-      <div><span class="num">06 / my clips</span><h2>My clips.</h2></div>
+      <div><span class="num">07 / my clips</span><h2>My clips.</h2></div>
       <p>Your best bits, kept in one place. Every clip you share sends a new listener straight to the show it came from.</p>
       <div class="cutacts"><span class="num" id="clipcount"></span></div>
     </div>
