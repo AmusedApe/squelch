@@ -51,11 +51,9 @@ async function headlines() {            // today's headlines as the site publish
 async function requestLine(request, env, url, c) {
   if (url.pathname === "/requests" && request.method === "GET") {
     const days = SPANS[url.searchParams.get("span")] || 7, since = new Date(Date.now() - days * 864e5).toISOString();
-    const ids = [...(await headlines()).keys()].slice(0, 40), counts = {};
-    if (ids.length) {
-      const rows = await env.DB.prepare("SELECT id, COUNT(*) AS n FROM requests WHERE id IN (" + ids.map((_, i) => "?" + (i + 1)).join(",") + ") GROUP BY id").bind(...ids).all();
-      for (const r of rows.results || []) counts[r.id] = r.n;
-    }
+    const counts = {};
+    const rows = await env.DB.prepare("SELECT id, COUNT(*) AS n FROM requests WHERE at >= ?1 GROUP BY id LIMIT 600").bind(new Date(Date.now() - 8 * 864e5).toISOString()).all();
+    for (const r of rows.results || []) counts[r.id] = r.n;
     const top = await env.DB.prepare("SELECT r.id AS id, s.title AS t, s.url AS u, s.source AS s, COUNT(*) AS n FROM requests r JOIN stories s ON s.id = r.id WHERE r.at >= ?1 GROUP BY r.id ORDER BY n DESC, MAX(r.at) DESC LIMIT 10").bind(since).all();
     return json({ counts, top: top.results || [] }, 200, { ...c, "cache-control": "public, max-age=15" });
   }

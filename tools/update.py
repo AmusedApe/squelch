@@ -801,8 +801,11 @@ def read_headlines(cfg):
     sources = [x for x in (cfg.get("headlines") or {}).get("sources", []) if x.get("name") and safe_link(x.get("feed"))]
     if not sources:
         return []
+    order = [c.get("id") for c in (cfg.get("headlines") or {}).get("categories", []) if c.get("id")] or ["top"]
+    def span(cat):                          # the front section is a day deep; the slower sections reach back three days
+        return dt.timedelta(hours=24 if cat == "top" else 72)
     def one(src):
-        out = []
+        out, cat = [], src.get("cat") or "top"
         try:
             root = ET.fromstring(fetch(src["feed"], timeout=15))
         except Exception as e:
@@ -820,10 +823,10 @@ def read_headlines(cfg):
                     got[k] = " ".join((ch.text or "").split())
             when = parse_date(got.get("pubDate", "")) or parse_iso(got.get("date") or got.get("updated") or got.get("published") or "")
             title = html.unescape(re.sub(r"<[^>]+>", "", got.get("title", ""))).strip()
-            if title and safe_link(got.get("link")) and when and dt.timedelta(0) <= NOW - when <= dt.timedelta(hours=24):
-                out.append({"t": title[:200], "u": got["link"], "s": src["name"], "d": when.isoformat()})
+            if title and safe_link(got.get("link")) and when and dt.timedelta(0) <= NOW - when <= span(cat):
+                out.append({"t": title[:200], "u": got["link"], "s": src["name"], "d": when.isoformat(), "c": cat})
         out.sort(key=lambda x: x["d"], reverse=True)
-        print("  headlines: %s, %d from the last day" % (src["name"], len(out)))
+        print("  headlines: %s / %s, %d recent" % (cat, src["name"], len(out)))
         return out[:14]
     with cf.ThreadPoolExecutor(6) as ex:
         items = [x for part in ex.map(one, sources) for x in part]
@@ -834,11 +837,14 @@ def read_headlines(cfg):
         try:
             for x in json.loads(fetch(base + "/data/headlines.json", timeout=15)):
                 when = parse_iso(x.get("d") or "")
-                if x.get("id") and x.get("t") and safe_link(x.get("u")) and when and NOW - when <= dt.timedelta(hours=24):
-                    kept.append({"id": x["id"], "t": x["t"], "u": x["u"], "s": x.get("s", ""), "d": x["d"], "also": list(x.get("also") or [])})
+                if x.get("id") and x.get("t") and safe_link(x.get("u")) and when and NOW - when <= span(x.get("c") or "top"):
+                    kept.append({"id": x["id"], "t": x["t"], "u": x["u"], "s": x.get("s", ""), "d": x["d"], "c": x.get("c") or "top", "also": list(x.get("also") or [])})
         except Exception as e:
             print("  headlines: no earlier list (%s)" % str(e)[:60])
-    return merge_headlines(items, kept)[:32]
+    out = []
+    for cat in order:                       # each section is merged and trimmed on its own
+        out += merge_headlines([x for x in items if x["c"] == cat], [x for x in kept if x["c"] == cat])[:32 if cat == "top" else 16]
+    return out
 
 
 HL_STOP = set("""a an the and or but of in on at to for from by with as is are was were be been has have had will would could should may might can
@@ -1429,7 +1435,8 @@ def main():
     data = {"generated": when if a.offline else NOW.isoformat(), "site": site, "shows": out_shows,
             "topics": topic_list, "outliers": outliers, "archive": archive,
             "now_playing": None if a.no_stream else now_playing(site), "sample": bool(a.sample),
-            "headlines": [] if a.offline else read_headlines(cfg)}
+            "headlines": [] if a.offline else read_headlines(cfg),
+            "headline_cats": [{"id": c["id"], "name": c.get("name") or c["id"]} for c in (cfg.get("headlines") or {}).get("categories", []) if c.get("id")]}
     os.makedirs(os.path.join(a.out, "data"), exist_ok=True)
     with open(os.path.join(a.out, "data", "headlines.json"), "w", encoding="utf-8") as f:      # what the request line checks a story against
         json.dump(data.get("headlines") or [], f, ensure_ascii=False, separators=(",", ":"))

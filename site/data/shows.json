@@ -14,26 +14,159 @@
  },
  "_help": "One entry per show. Only 'id' and 'name' are required. Give 'feed' (the RSS address) if you know it; otherwise the updater looks it up from 'apple_id', or failing that by name. 'schedule' lists live slots: day is sun/mon/tue/wed/thu/fri/sat, time is 24-hour in the 'tz' time zone, hours is the usual length. 'verify': true means the listing was matched by name and should be checked. 'transcribe': false stops Squelch making its own transcript for that show. In 'site', 'counter' is the GoatCounter site name; leave it empty to switch visitor counting off. 'live_page' is where a show's own live stream can be heard. In 'site', 'notes_url' is the address of the voice-notes program; leave it empty to hide the voice-note recorder.",
  "headlines": {
-  "_help": "News feeds for the Today's Headlines section. Each needs a 'name' and the outlet's own RSS 'feed' address. Remove them all to hide the section.",
-  "sources": [
-   {
-    "name": "BBC",
-    "feed": "https://feeds.bbci.co.uk/news/world/rss.xml"
-   },
-   {
-    "name": "UPI",
-    "feed": "https://rss.upi.com/news/top_news.rss"
-   },
-   {
-    "name": "DW",
-    "feed": "https://rss.dw.com/rdf/rss-en-top"
-   },
-   {
-    "name": "NewsNation",
-    "feed": "https://www.newsnationnow.com/feed/"
-   }
-  ]
- },
+    "_help": "News feeds for the Today's Headlines section. Each source needs a 'name', the outlet's own RSS 'feed' address and a 'cat' naming one of the sections in 'categories'. A feed that fails is skipped. Remove all the sources to hide the section.",
+    "categories": [
+      {
+        "id": "top",
+        "name": "Top stories"
+      },
+      {
+        "id": "us",
+        "name": "U.S."
+      },
+      {
+        "id": "world",
+        "name": "World"
+      },
+      {
+        "id": "tech",
+        "name": "Tech"
+      },
+      {
+        "id": "ai",
+        "name": "AI"
+      },
+      {
+        "id": "money",
+        "name": "Money"
+      },
+      {
+        "id": "health",
+        "name": "Health"
+      },
+      {
+        "id": "sports",
+        "name": "Sports"
+      }
+    ],
+    "sources": [
+      {
+        "name": "BBC",
+        "cat": "top",
+        "feed": "https://feeds.bbci.co.uk/news/world/rss.xml"
+      },
+      {
+        "name": "UPI",
+        "cat": "top",
+        "feed": "https://rss.upi.com/news/top_news.rss"
+      },
+      {
+        "name": "DW",
+        "cat": "top",
+        "feed": "https://rss.dw.com/rdf/rss-en-top"
+      },
+      {
+        "name": "NewsNation",
+        "cat": "top",
+        "feed": "https://www.newsnationnow.com/feed/"
+      },
+      {
+        "name": "UPI",
+        "cat": "us",
+        "feed": "https://rss.upi.com/news/us_news.rss"
+      },
+      {
+        "name": "BBC",
+        "cat": "us",
+        "feed": "https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml"
+      },
+      {
+        "name": "NewsNation",
+        "cat": "us",
+        "feed": "https://www.newsnationnow.com/us-news/feed/"
+      },
+      {
+        "name": "UPI",
+        "cat": "world",
+        "feed": "https://rss.upi.com/news/world_news.rss"
+      },
+      {
+        "name": "DW",
+        "cat": "world",
+        "feed": "https://rss.dw.com/rdf/rss-en-world"
+      },
+      {
+        "name": "BBC",
+        "cat": "tech",
+        "feed": "https://feeds.bbci.co.uk/news/technology/rss.xml"
+      },
+      {
+        "name": "Ars Technica",
+        "cat": "tech",
+        "feed": "https://feeds.arstechnica.com/arstechnica/index"
+      },
+      {
+        "name": "The Register",
+        "cat": "tech",
+        "feed": "https://www.theregister.com/headlines.atom"
+      },
+      {
+        "name": "Ars Technica",
+        "cat": "ai",
+        "feed": "https://arstechnica.com/ai/feed/"
+      },
+      {
+        "name": "The Register",
+        "cat": "ai",
+        "feed": "https://www.theregister.com/software/ai_ml/headlines.atom"
+      },
+      {
+        "name": "BBC",
+        "cat": "money",
+        "feed": "https://feeds.bbci.co.uk/news/business/rss.xml"
+      },
+      {
+        "name": "CNBC",
+        "cat": "money",
+        "feed": "https://www.cnbc.com/id/100003114/device/rss/rss.html"
+      },
+      {
+        "name": "MarketWatch",
+        "cat": "money",
+        "feed": "https://feeds.content.dowjones.io/public/rss/mw_topstories"
+      },
+      {
+        "name": "DW",
+        "cat": "money",
+        "feed": "https://rss.dw.com/rdf/rss-en-bus"
+      },
+      {
+        "name": "BBC",
+        "cat": "health",
+        "feed": "https://feeds.bbci.co.uk/news/health/rss.xml"
+      },
+      {
+        "name": "UPI",
+        "cat": "health",
+        "feed": "https://rss.upi.com/news/health_news.rss"
+      },
+      {
+        "name": "ScienceDaily",
+        "cat": "health",
+        "feed": "https://www.sciencedaily.com/rss/health_medicine.xml"
+      },
+      {
+        "name": "UPI",
+        "cat": "sports",
+        "feed": "https://rss.upi.com/news/sports_news.rss"
+      },
+      {
+        "name": "ESPN",
+        "cat": "sports",
+        "feed": "https://www.espn.com/espn/rss/news"
+      }
+    ]
+  },
  "crosstalk": {
   "_help": "'ignore' lists topic names that should never appear. 'same' lists names that are one topic; the first name in each group is the one shown.",
   "ignore": [
