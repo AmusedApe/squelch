@@ -1,0 +1,40 @@
+name: Count the sites shows link to
+
+# Reads the listed shows' episode notes and counts which outside sites they link to. Writes candidates/sources.md.
+# Run by hand when a fresh count is wanted.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["tools/sources.py", ".github/workflows/sources.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sources
+  cancel-in-progress: true
+
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Count the links
+        run: |
+          git fetch -q origin run-data
+          git show FETCH_HEAD:feed-data.json > /tmp/feed-data.json
+          python tools/sources.py /tmp/feed-data.json
+      - name: Save the report
+        run: |
+          git add candidates/sources.md
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git -c user.name="squelch-updater" -c user.email="noreply@github.com" commit -q -m "Update the count of sites shows link to"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main
