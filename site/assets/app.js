@@ -746,8 +746,10 @@
     return img ? '<img class="art" loading="lazy" alt="" src="' + esc(img) + '">' : '<div class="art" aria-hidden="true">' + esc(initials(s.name)) + '</div>';
   }
   function renderCards() {                            // slim: the show's own page carries the rest
-    $("cards").innerHTML = D.shows.map(function (s, i) {
-      var ep = (s.episodes || [])[0], page = 'show/' + esc(s.id) + '/';
+    function az(s) { return String(s.name || "").toLowerCase().replace(/^(the|a|an)\s+/, ""); }      // alphabetical, a leading "The" set aside
+    var order = D.shows.map(function (s, i) { return i; }).sort(function (x, y) { return az(D.shows[x]).localeCompare(az(D.shows[y])); });
+    $("cards").innerHTML = order.map(function (i) {
+      var s = D.shows[i], ep = (s.episodes || [])[0], page = 'show/' + esc(s.id) + '/';
       return '<article class="card" id="card-' + esc(s.id) + '"><div class="chead">' + artOf(s) +
         '<div><h3><a href="' + page + '">' + esc(s.name) + '</a></h3><span class="when">' +
         (ep ? (isNew(ep.date) ? '<i class="tag now">new</i> ' : "") + "updated " + esc(ago(ep.date)) : "not loaded yet") + '</span><a class="cpage" href="' + page + '">show page ›</a></div>' +

@@ -908,7 +908,7 @@ def write_home_extras(out, site, shows, tpages):
     path = os.path.join(out, "index.html")
     if os.path.exists(path):
         h = open(path, encoding="utf-8").read()
-        cards = "".join('<a href="show/%s/">%s</a> ' % (E(s["id"]), E(s["name"])) for s in shows)
+        cards = "".join('<a href="show/%s/">%s</a> ' % (E(s["id"]), E(s["name"])) for s in sorted(shows, key=lambda s: re.sub(r"^(the|a|an)\s+", "", (s.get("name") or "").lower())))
         h = re.sub(r'<div class="cards" id="cards">.*?</div>', lambda m: '<div class="cards" id="cards">%s</div>' % cards, h, count=1, flags=re.S)
         tl = "".join('<a href="topic/%s/">%s</a> ' % (E(t["slug"]), E(t["label"])) for t in tpages[:30])
         h = re.sub(r'<div class="tlist" id="tlist">.*?</div>', lambda m: '<div class="tlist" id="tlist">%s</div>' % tl, h, count=1, flags=re.S)
