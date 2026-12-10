@@ -1369,7 +1369,7 @@
     function hand(id) {
       if (!live || !/^[a-z0-9]{3,16}$/.test(id || "")) return "";
       var n = counts[id] || 0, on = !!mine[id];
-      return '<button class="hlhand" type="button" data-req="' + esc(id) + '" aria-pressed="' + on + '" aria-label="' + (on ? "You asked for a take on this. " : "Ask for a take on this. ") + n + (n === 1 ? " request" : " requests") + '">' + HAND + '<span>' + n + '</span></button>';
+      return '<button class="hlhand" type="button" data-req="' + esc(id) + '" aria-pressed="' + on + '" aria-label="' + (on ? "Your hand is up for this. " : "Raise a hand for this. ") + n + (n === 1 ? " hand" : " hands") + '">' + HAND + '<span>' + n + '</span></button>';
     }
     function draw() {
       $("hl").innerHTML = H.slice(page * PER, page * PER + PER).map(function (x) {
