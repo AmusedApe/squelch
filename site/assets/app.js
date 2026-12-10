@@ -1354,6 +1354,21 @@
   // ---------- odds and ends ----------
   if ($("nshows")) $("nshows").textContent = D.shows.length;
   if (D.sample) $("samplenote").hidden = false;
+  // ---------- today's headlines: plain links out, newest first ----------
+  (function () {
+    var H = (D.headlines || []).filter(function (x) { return x && x.t && safeUrl(x.u) && x.d; }).slice(0, 8);
+    var newest = H.length ? (Date.now() - new Date(H[0].d).getTime()) / 36e5 : 99;
+    if (H.length < 3 || newest > 8) { $("navnews").hidden = true; return; }        // nothing recent: say nothing
+    function since(iso) { var m = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 6e4)); return m < 60 ? m + " min ago" : Math.round(m / 60) + " hr ago"; }
+    $("hl").innerHTML = H.map(function (x) {
+      return '<div class="hlrow"><a href="' + esc(safeUrl(x.u)) + '" rel="noopener" target="_blank">' + esc(x.t) + ' <span aria-hidden="true">↗</span></a><span class="hlmeta">' + esc(String(x.s).toLowerCase()) + ' · ' + since(x.d) + '</span></div>';
+    }).join("");
+    if (D.generated) $("hlfresh").textContent = "updated " + since(D.generated) + " · refreshes every half hour";
+    $("headlines").hidden = false;
+    $("hl").addEventListener("click", function (ev) { var a = ev.target.closest ? ev.target.closest("a") : null; if (a) track("headline", (a.parentNode.querySelector(".hlmeta").textContent || "").split(" · ")[0]); });
+  })();
+  if (SITE.feedback_url) $("navfeedback").hidden = false;
+
   if (D.generated) $("updated").textContent = "Listings updated " + new Date(D.generated).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) + ".";
   if (/^https?:/.test(location.protocol)) $("cal").href = "webcal://" + location.host + location.pathname.replace(/[^/]*$/, "") + "squelch.ics";
 })();

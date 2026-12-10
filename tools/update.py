@@ -10,7 +10,7 @@ Reads site/data/shows.json, fetches every show's podcast feed and writes:
 Uses only Python's standard library. Run:  python3 tools/update.py
 """
 import time
-import argparse, collections, datetime as dt, email.utils, html, json, os, re, sys
+import argparse, collections, concurrent.futures as cf, datetime as dt, email.utils, html, json, os, re, sys
 import urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -794,6 +794,49 @@ def write_support_page(out, site, shows):
     return len(rows)
 
 
+def read_headlines(cfg):
+    """Today's headlines for the home page: the newest items from a short list of news feeds named in shows.json
+    (headlines.sources). Title, link, outlet and time only; the story itself stays on the outlet's site. A feed that
+    fails is skipped, so one outlet having a bad day never empties the list."""
+    sources = [x for x in (cfg.get("headlines") or {}).get("sources", []) if x.get("name") and safe_link(x.get("feed"))]
+    if not sources:
+        return []
+    def one(src):
+        out = []
+        try:
+            root = ET.fromstring(fetch(src["feed"], timeout=15))
+        except Exception as e:
+            print("  headlines: could not read %s (%s)" % (src["name"], str(e)[:70]))
+            return out
+        for it in root.iter():
+            if it.tag.split("}")[-1] not in ("item", "entry"):
+                continue
+            got = {}
+            for ch in it:
+                k = ch.tag.split("}")[-1]
+                if k == "link" and not got.get("link"):
+                    got["link"] = (ch.text or "").strip() or ch.get("href") or ""
+                elif k in ("title", "pubDate", "date", "updated", "published") and not got.get(k):
+                    got[k] = " ".join((ch.text or "").split())
+            when = parse_date(got.get("pubDate", "")) or parse_iso(got.get("date") or got.get("updated") or got.get("published") or "")
+            title = html.unescape(re.sub(r"<[^>]+>", "", got.get("title", ""))).strip()
+            if title and safe_link(got.get("link")) and when and dt.timedelta(0) <= NOW - when <= dt.timedelta(hours=24):
+                out.append({"t": title[:200], "u": got["link"], "s": src["name"], "d": when.isoformat()})
+        out.sort(key=lambda x: x["d"], reverse=True)
+        print("  headlines: %s, %d from the last day" % (src["name"], len(out)))
+        return out[:6]
+    with cf.ThreadPoolExecutor(6) as ex:
+        items = [x for part in ex.map(one, sources) for x in part]
+    items.sort(key=lambda x: x["d"], reverse=True)
+    seen, out = set(), []
+    for x in items:
+        k = norm(x["t"])[:60]
+        if k not in seen:
+            seen.add(k)
+            out.append(x)
+    return out[:12]
+
+
 def write_home_extras(out, site, shows, tpages):
     """Things for search engines and AI assistants on the home page: real links to every show and current story
     inside the page (the script replaces them with the full cards), a description of the site in markup, and llms.txt."""
@@ -1342,7 +1385,8 @@ def main():
     archive = update_archive(os.path.join(a.out, "data", "archive.json"), topic_list)
     data = {"generated": when if a.offline else NOW.isoformat(), "site": site, "shows": out_shows,
             "topics": topic_list, "outliers": outliers, "archive": archive,
-            "now_playing": None if a.no_stream else now_playing(site), "sample": bool(a.sample)}
+            "now_playing": None if a.no_stream else now_playing(site), "sample": bool(a.sample),
+            "headlines": [] if a.offline else read_headlines(cfg)}
     os.makedirs(os.path.join(a.out, "data"), exist_ok=True)
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(a.out, "data", "feed-data.json"), "w", encoding="utf-8") as f:
