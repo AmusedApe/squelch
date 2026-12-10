@@ -1354,18 +1354,74 @@
   // ---------- odds and ends ----------
   if ($("nshows")) $("nshows").textContent = D.shows.length;
   if (D.sample) $("samplenote").hidden = false;
-  // ---------- today's headlines: plain links out, newest first ----------
+  // ---------- today's headlines: links out, newest first, with a request line when its service is switched on ----------
   (function () {
-    var H = (D.headlines || []).filter(function (x) { return x && x.t && safeUrl(x.u) && x.d; }).slice(0, 8);
+    var H = (D.headlines || []).filter(function (x) { return x && x.t && safeUrl(x.u) && x.d; });
     var newest = H.length ? (Date.now() - new Date(H[0].d).getTime()) / 36e5 : 99;
     if (H.length < 3 || newest > 8) { $("navnews").hidden = true; return; }        // nothing recent: say nothing
+    var PER = 8, page = 0, pages = Math.ceil(H.length / PER);
+    var api = safeUrl(SITE.requests_url || "").replace(/\/$/, ""), live = false, counts = {}, span = "week", mine = {}, device = "";
+    try { mine = JSON.parse(localStorage.getItem("squelch.requests") || "{}") || {}; } catch (e) { mine = {}; }
+    try { device = localStorage.getItem("squelch.device") || ""; if (!/^[a-z0-9]{16,40}$/.test(device)) { device = ""; for (var q = 0; q < 24; q++) device += "abcdefghijklmnopqrstuvwxyz0123456789".charAt(Math.floor(Math.random() * 36)); localStorage.setItem("squelch.device", device); } } catch (e) { device = ""; }
+    var HAND = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>';
     function since(iso) { var m = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 6e4)); return m < 60 ? m + " min ago" : Math.round(m / 60) + " hr ago"; }
-    $("hl").innerHTML = H.map(function (x) {
-      return '<div class="hlrow"><a href="' + esc(safeUrl(x.u)) + '" rel="noopener" target="_blank">' + esc(x.t) + ' <span aria-hidden="true">↗</span></a><span class="hlmeta">' + esc([x.s].concat(x.also || []).join(" + ").toLowerCase()) + ' · ' + since(x.d) + '</span></div>';
-    }).join("");
+    function hand(id) {
+      if (!live || !/^[a-z0-9]{3,16}$/.test(id || "")) return "";
+      var n = counts[id] || 0, on = !!mine[id];
+      return '<button class="hlhand" type="button" data-req="' + esc(id) + '" aria-pressed="' + on + '" aria-label="' + (on ? "You asked for a take on this. " : "Ask for a take on this. ") + n + (n === 1 ? " request" : " requests") + '">' + HAND + '<span>' + n + '</span></button>';
+    }
+    function draw() {
+      $("hl").innerHTML = H.slice(page * PER, page * PER + PER).map(function (x) {
+        return '<div class="hlrow"><div><a href="' + esc(safeUrl(x.u)) + '" rel="noopener" target="_blank">' + esc(x.t) + ' <span aria-hidden="true">↗</span></a><span class="hlmeta">' + esc([x.s].concat(x.also || []).join(" + ").toLowerCase()) + ' · ' + since(x.d) + '</span></div>' + hand(x.id) + '</div>';
+      }).join("");
+      $("hlpager").hidden = pages < 2;
+      $("hlpage").textContent = "page " + (page + 1) + " of " + pages;
+      $("hlnewer").disabled = page === 0; $("hlolder").disabled = page >= pages - 1;
+    }
+    function drawTop(top) {
+      top = (top || []).filter(function (t) { return t && t.t && safeUrl(t.u); }).slice(0, 5);
+      $("hltop").hidden = top.length < 3;                                             // a ranking of one or two is not a ranking
+      $("hltoplist").innerHTML = top.map(function (t, i) {
+        counts[t.id] = t.n;
+        return '<li><span class="num">' + (i < 9 ? "0" : "") + (i + 1) + '</span><a href="' + esc(safeUrl(t.u)) + '" rel="noopener" target="_blank">' + esc(t.t) + '</a>' + hand(t.id) + '</li>';
+      }).join("");
+    }
+    function load() {
+      if (!api) return;
+      fetch(api + "/requests?span=" + span).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+        live = true; counts = d.counts || {}; $("hlask").hidden = false; drawTop(d.top); draw();
+      }).catch(function () {});
+    }
+    function ask(id, btn) {
+      var on = !mine[id];
+      if (on) mine[id] = Date.now(); else delete mine[id];
+      counts[id] = Math.max(0, (counts[id] || 0) + (on ? 1 : -1));
+      try { localStorage.setItem("squelch.requests", JSON.stringify(mine)); } catch (e) {}
+      draw(); $("hlsay").textContent = "";
+      track("request", on ? "on" : "off");
+      fetch(api + "/request", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: id, device: device, off: !on }) })
+        .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+        .then(function (d) { if (d && typeof d.n === "number") counts[id] = d.n; load(); })
+        .catch(function (st) {
+          if (on) delete mine[id]; else mine[id] = Date.now();
+          counts[id] = Math.max(0, (counts[id] || 0) + (on ? -1 : 1));
+          try { localStorage.setItem("squelch.requests", JSON.stringify(mine)); } catch (e) {}
+          draw(); $("hlsay").textContent = st === 429 ? " That's a lot of hands for one day. Try again tomorrow." : " That one didn't go through. Try again in a minute.";
+        });
+    }
+    $("headlines").addEventListener("click", function (ev) {
+      var t = ev.target.closest ? ev.target : null; if (!t) return;
+      var b = t.closest("[data-req]"), sp = t.closest("[data-span]"), a = t.closest(".hlrow a");
+      if (b && live && device) ask(b.getAttribute("data-req"), b);
+      else if (sp) { span = sp.getAttribute("data-span"); [].forEach.call(document.querySelectorAll(".hlspans button"), function (x) { x.setAttribute("aria-pressed", x === sp); }); load(); }
+      else if (a) track("headline", (a.parentNode.querySelector(".hlmeta").textContent || "").split(" · ")[0].split(" + ")[0]);
+    });
+    $("hlnewer").addEventListener("click", function () { if (page > 0) { page--; draw(); $("headlines").scrollIntoView(); } });
+    $("hlolder").addEventListener("click", function () { if (page < pages - 1) { page++; draw(); $("headlines").scrollIntoView(); } });
     if (D.generated) $("hlfresh").textContent = "updated " + since(D.generated) + " · refreshes every half hour";
+    draw();
     $("headlines").hidden = false;
-    $("hl").addEventListener("click", function (ev) { var a = ev.target.closest ? ev.target.closest("a") : null; if (a) track("headline", (a.parentNode.querySelector(".hlmeta").textContent || "").split(" · ")[0].split(" + ")[0]); });
+    load();
   })();
   if ($("deepcuts") && !$("deepcuts").hidden) $("navcuts").hidden = false;
 

@@ -824,10 +824,21 @@ def read_headlines(cfg):
                 out.append({"t": title[:200], "u": got["link"], "s": src["name"], "d": when.isoformat()})
         out.sort(key=lambda x: x["d"], reverse=True)
         print("  headlines: %s, %d from the last day" % (src["name"], len(out)))
-        return out[:6]
+        return out[:14]
     with cf.ThreadPoolExecutor(6) as ex:
         items = [x for part in ex.map(one, sources) for x in part]
-    return merge_headlines(items)[:12]
+    # Stories this site already listed keep their line and their id, so requests made against a story stay with it.
+    base = (cfg.get("site", {}).get("url") or "").rstrip("/")
+    kept = []
+    if base:
+        try:
+            for x in json.loads(fetch(base + "/data/headlines.json", timeout=15)):
+                when = parse_iso(x.get("d") or "")
+                if x.get("id") and x.get("t") and safe_link(x.get("u")) and when and NOW - when <= dt.timedelta(hours=24):
+                    kept.append({"id": x["id"], "t": x["t"], "u": x["u"], "s": x.get("s", ""), "d": x["d"], "also": list(x.get("also") or [])})
+        except Exception as e:
+            print("  headlines: no earlier list (%s)" % str(e)[:60])
+    return merge_headlines(items, kept)[:32]
 
 
 HL_STOP = set("""a an the and or but of in on at to for from by with as is are was were be been has have had will would could should may might can
@@ -843,12 +854,15 @@ def story_words(title):
     return {w[:5] for w in re.findall(r"[a-z0-9]+", title.lower().replace("'s", "")) if w not in HL_STOP and len(w) > 2}
 
 
-def merge_headlines(items):
+def merge_headlines(items, kept=()):
     """Newest first, one line per story. Two outlets reporting the same event become one line that names both:
-    headlines are the same story when at least three, and half, of the shorter one's telling words appear in the other."""
-    items = sorted(items, key=lambda x: x["d"], reverse=True)
-    out = []
-    for x in items:
+    headlines are the same story when at least three, and half, of the shorter one's telling words appear in the other.
+    The first report of a story is the line that stays; later ones only add their outlet's name to it."""
+    out = [dict(x, _w=story_words(x["t"]), also=list(x.get("also") or [])) for x in kept]
+    have = {x["u"] for x in out}
+    for x in sorted(items, key=lambda x: x["d"]):
+        if x["u"] in have:
+            continue
         w = story_words(x["t"])
         for kept in out:
             both = w & kept["_w"]
@@ -857,11 +871,12 @@ def merge_headlines(items):
                     kept["also"].append(x["s"])
                 break
         else:
-            out.append(dict(x, _w=w, also=[]))
+            out.append(dict(x, _w=w, also=[], id=clip_key(x["u"])))
     for x in out:
         del x["_w"]
         if not x["also"]:
             del x["also"]
+    out.sort(key=lambda x: x["d"], reverse=True)
     return out
 
 
@@ -1404,6 +1419,8 @@ def main():
                     "made": any(e.get("made_transcript") for e in s.get("episodes", [])),
                     "live": bool(s.get("live")), "support": bool(s.get("support"))}
     os.makedirs(os.path.join(a.out, "data"), exist_ok=True)
+    with open(os.path.join(a.out, "data", "headlines.json"), "w", encoding="utf-8") as f:      # what the request line checks a story against
+        json.dump(data["headlines"], f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(a.out, "data", "search.json"), "w", encoding="utf-8") as f:
         json.dump(build_search(corpus, out_shows), f, ensure_ascii=False, separators=(",", ":"))
     write_share_pages(a.out, site, topic_list, out_shows)

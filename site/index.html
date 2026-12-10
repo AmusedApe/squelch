@@ -143,14 +143,28 @@
   </div>
 </section>
 
-<section class="blk" id="headlines" hidden>
+<section class="cuts hlband" id="headlines" hidden>
   <div class="wrap">
-    <div class="head hlhead">
-      <div><span class="num">04 / headlines</span><h2>Today's<br>Headlines.</h2></div>
+    <div class="hlhead">
+      <div><span class="num">04 / headlines</span><h2>Today's Headlines.</h2>
+        <p class="hllede">The official version of today, fresh off the wire and still warm.<span id="hlask" hidden> If one of these smells wrong, raise a hand. Somebody with a microphone and no sponsor ought to look into it.</span></p></div>
       <p class="hlfresh"><i aria-hidden="true"></i><span id="hlfresh"></span></p>
     </div>
-    <div class="hl" id="hl"></div>
-    <p class="hlnote">Newest first. Each headline opens on the outlet's own site.</p>
+    <div class="hlcols">
+      <div class="hlmain">
+        <div class="hl" id="hl"></div>
+        <div class="hlpager" id="hlpager" hidden><button class="btn" type="button" id="hlnewer">‹ newer</button><span class="num" id="hlpage"></span><button class="btn" type="button" id="hlolder">older ›</button></div>
+      </div>
+      <aside class="hltop" id="hltop" hidden>
+        <span class="num">the request line</span>
+        <h3>Most requested.</h3>
+        <p>The stories this crowd wants dragged into the light and taken apart.</p>
+        <div class="hlspans" role="group" aria-label="Time span"><button type="button" data-span="day" aria-pressed="false">today</button><button type="button" data-span="week" aria-pressed="true">this week</button><button type="button" data-span="month" aria-pressed="false">this month</button></div>
+        <ol id="hltoplist"></ol>
+        <p class="hlhosts">Hosts: this is your audience doing the show prep for you. The pile is right here. Nobody will ask twice.</p>
+      </aside>
+    </div>
+    <p class="hlnote">Newest first. Every headline opens on the outlet's own site. What you make of it is your business.<span id="hlsay" role="status"></span></p>
   </div>
 </section>
 
