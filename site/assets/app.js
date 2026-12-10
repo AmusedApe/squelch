@@ -473,16 +473,17 @@
     var s = deck.pop();
     var n = cur = pool.indexOf(s);
     var eps = s.episodes.filter(function (e) { return safeUrl(e.audio); });
-    var withCh = eps.filter(function (e) { return (e.chapters || []).length > 1; });
-    var opts = [];                               // every place this show could be dropped into
-    (withCh.length ? withCh : eps.slice(0, 3)).forEach(function (e) {
+    var opts = [];                               // every place this show could be dropped into: its two newest episodes only
+    eps.slice(0, 2).forEach(function (e, age) {
       var ch = e.chapters || [], good = ch.filter(function (c) { return !SKIP.test(c.title); });
-      if (ch.length > 1) (good.length ? good : ch).forEach(function (c) { opts.push({ ep: e, c: c, key: hashOf(e.audio) + ":c" + ch.indexOf(c) }); });
-      else if ((e.stops || []).length) e.stops.forEach(function (t) { opts.push({ ep: e, t: t, key: hashOf(e.audio) + ":t" + Math.floor(t / 240) }); });
-      else if (e.duration > 600) for (var q = 0; q < 8; q++) { var t = Math.floor(e.duration * (0.1 + (q + Math.random()) * 0.0875)); opts.push({ ep: e, t: t, key: hashOf(e.audio) + ":t" + Math.floor(t / 240) }); }
-      else opts.push({ ep: e, start: true, key: hashOf(e.audio) + ":0" });
+      if (ch.length > 1) (good.length ? good : ch).forEach(function (c) { opts.push({ ep: e, age: age, c: c, key: hashOf(e.audio) + ":c" + ch.indexOf(c) }); });
+      else if ((e.stops || []).length) e.stops.forEach(function (t) { opts.push({ ep: e, age: age, t: t, key: hashOf(e.audio) + ":t" + Math.floor(t / 240) }); });
+      else if (e.duration > 600) for (var q = 0; q < 8; q++) { var t = Math.floor(e.duration * (0.1 + (q + Math.random()) * 0.0875)); opts.push({ ep: e, age: age, t: t, key: hashOf(e.audio) + ":t" + Math.floor(t / 240) }); }
+      else opts.push({ ep: e, age: age, start: true, key: hashOf(e.audio) + ":0" });
     });
     var fresh = opts.filter(function (o) { return !heard[o.key]; }), pick;
+    var newest = fresh.filter(function (o) { return o.age === 0; });      // the latest episode first; the one before only once it is used up
+    if (newest.length) fresh = newest;
     if (fresh.length) pick = fresh[Math.floor(Math.random() * fresh.length)];
     else { opts.sort(function (x, y) { return (heard[x.key] || 0) - (heard[y.key] || 0); }); pick = opts[Math.floor(Math.random() * Math.min(3, opts.length))]; }
     heard[pick.key] = Date.now(); saveHeard();
