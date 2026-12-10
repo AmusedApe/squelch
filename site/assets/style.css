@@ -707,6 +707,9 @@ footer .fnote .siglinks .btn{padding:0 12px;white-space:nowrap}
 .hlhand{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:0 8px;background:none;border:0;border-radius:2px;color:var(--k);font:400 14px var(--mono);cursor:pointer;flex:none}
 .hlhand:hover{background:rgba(10,10,10,.08)}
 .hlhand[aria-pressed="true"]{background:var(--y);font-weight:700}
+.hlmore{display:block;width:100%;min-height:44px;background:none;border:0;border-top:1px solid rgba(10,10,10,.25);color:var(--k);font:400 12px var(--mono);letter-spacing:.04em;text-align:left;cursor:pointer}
+.hlmore:hover{text-decoration:underline}
+.hlmore[hidden]{display:none}
 .hltop .hlnone{border-top:1px solid rgba(10,10,10,.25);padding:14px 0;margin:0}
 .hlpager{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid rgba(10,10,10,.25);padding-top:18px}
 .hlpager .btn[disabled]{opacity:.35;cursor:default}

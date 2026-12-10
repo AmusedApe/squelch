@@ -1359,7 +1359,7 @@
     var H = (D.headlines || []).filter(function (x) { return x && x.t && safeUrl(x.u) && x.d; });
     var newest = H.length ? (Date.now() - new Date(H[0].d).getTime()) / 36e5 : 99;
     if (H.length < 3 || newest > 8) { $("navnews").hidden = true; return; }        // nothing recent: say nothing
-    var PER = 8, page = 0, pages = Math.ceil(H.length / PER);
+    var lastTop = [], allTop = false, PER = 8, page = 0, pages = Math.ceil(H.length / PER);
     var api = safeUrl(SITE.requests_url || "").replace(/\/$/, ""), live = false, counts = {}, span = "week", mine = {}, device = "";
     try { mine = JSON.parse(localStorage.getItem("squelch.requests") || "{}") || {}; } catch (e) { mine = {}; }
     try { device = localStorage.getItem("squelch.device") || ""; if (!/^[a-z0-9]{16,40}$/.test(device)) { device = ""; for (var q = 0; q < 24; q++) device += "abcdefghijklmnopqrstuvwxyz0123456789".charAt(Math.floor(Math.random() * 36)); localStorage.setItem("squelch.device", device); } } catch (e) { device = ""; }
@@ -1379,18 +1379,18 @@
       $("hlnewer").disabled = page === 0; $("hlolder").disabled = page >= pages - 1;
     }
     function drawTop(top) {
-      top = (top || []).filter(function (t) { return t && t.t && safeUrl(t.u); }).slice(0, 5);
+      top = (top || []).filter(function (t) { return t && t.t && safeUrl(t.u); }).slice(0, 10); lastTop = top;
+      $("hlmore").hidden = top.length <= 5; $("hlmore").textContent = allTop ? "show fewer" : "show more ›"; top = top.slice(0, allTop ? 10 : 5);
       $("hltop").hidden = false;
       $("hltopnone").hidden = top.length > 0;
       $("hltoplist").innerHTML = top.map(function (t, i) {
-        counts[t.id] = t.n;
         return '<li><span class="num">' + (i < 9 ? "0" : "") + (i + 1) + '</span><a href="' + esc(safeUrl(t.u)) + '" rel="noopener" target="_blank">' + esc(t.t) + '</a>' + hand(t.id) + '</li>';
       }).join("");
     }
     function load() {
       if (!api) return;
       fetch(api + "/requests?span=" + span).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
-        live = true; counts = d.counts || {}; $("hlask").hidden = false; drawTop(d.top); draw();
+        live = true; counts = d.counts || {}; (d.top || []).forEach(function (t) { if (t && counts[t.id] == null) counts[t.id] = t.n; }); $("hlask").hidden = false; drawTop(d.top); draw();
       }).catch(function () {});
     }
     function ask(id, btn) {
@@ -1398,7 +1398,7 @@
       if (on) mine[id] = Date.now(); else delete mine[id];
       counts[id] = Math.max(0, (counts[id] || 0) + (on ? 1 : -1));
       try { localStorage.setItem("squelch.requests", JSON.stringify(mine)); } catch (e) {}
-      draw(); $("hlsay").textContent = "";
+      draw(); drawTop(lastTop); $("hlsay").textContent = "";
       track("request", on ? "on" : "off");
       fetch(api + "/request", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: id, device: device, off: !on }) })
         .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
@@ -1412,6 +1412,7 @@
     }
     $("headlines").addEventListener("click", function (ev) {
       var t = ev.target.closest ? ev.target : null; if (!t) return;
+      if (t.closest("#hlmore")) { allTop = !allTop; drawTop(lastTop); return; }
       var b = t.closest("[data-req]"), sp = t.closest("[data-span]"), a = t.closest(".hlrow a");
       if (b && live && device) ask(b.getAttribute("data-req"), b);
       else if (sp) { span = sp.getAttribute("data-span"); [].forEach.call(document.querySelectorAll(".hlspans button"), function (x) { x.setAttribute("aria-pressed", x === sp); }); load(); }

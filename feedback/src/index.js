@@ -56,7 +56,7 @@ async function requestLine(request, env, url, c) {
       const rows = await env.DB.prepare("SELECT id, COUNT(*) AS n FROM requests WHERE id IN (" + ids.map((_, i) => "?" + (i + 1)).join(",") + ") GROUP BY id").bind(...ids).all();
       for (const r of rows.results || []) counts[r.id] = r.n;
     }
-    const top = await env.DB.prepare("SELECT r.id AS id, s.title AS t, s.url AS u, s.source AS s, COUNT(*) AS n FROM requests r JOIN stories s ON s.id = r.id WHERE r.at >= ?1 GROUP BY r.id ORDER BY n DESC, MAX(r.at) DESC LIMIT 5").bind(since).all();
+    const top = await env.DB.prepare("SELECT r.id AS id, s.title AS t, s.url AS u, s.source AS s, COUNT(*) AS n FROM requests r JOIN stories s ON s.id = r.id WHERE r.at >= ?1 GROUP BY r.id ORDER BY n DESC, MAX(r.at) DESC LIMIT 10").bind(since).all();
     return json({ counts, top: top.results || [] }, 200, { ...c, "cache-control": "public, max-age=15" });
   }
   if (url.pathname === "/request" && request.method === "POST") {
@@ -70,15 +70,20 @@ async function requestLine(request, env, url, c) {
       await env.DB.prepare("DELETE FROM requests WHERE id = ?1 AND device = ?2").bind(id, device).run();
       return json({ ok: true, n: await count() }, 200, c);
     }
-    const story = (await headlines()).get(id);
-    if (!story) return json({ error: "not listed" }, 404, c);                // only a headline the site is showing can be requested
+    // Only a headline the site is showing can be requested, or one already requested in the last week: a story that has
+    // hands stays open for a week after it leaves the list, so interest has time to build.
+    let story = (await headlines()).get(id);
+    if (!story) {
+      const kept = await env.DB.prepare("SELECT id FROM stories WHERE id = ?1 AND first >= ?2").bind(id, new Date(Date.now() - 7 * 864e5).toISOString()).first();
+      if (!kept) return json({ error: "not listed" }, 404, c);
+    }
     const now = new Date().toISOString(), day = now.slice(0, 10);
     const who = (await sha(day + ":squelch:" + (request.headers.get("cf-connecting-ip") || ""))).slice(0, 24);
     const mine = await env.DB.prepare("SELECT COUNT(*) AS n FROM requests WHERE who = ?1 AND at >= ?2").bind(who, day).first();
     if (mine && mine.n >= HANDS_DAY) return json({ error: "limit" }, 429, c);
     const all = await env.DB.prepare("SELECT COUNT(*) AS n FROM requests WHERE at >= ?1").bind(day).first();
     if (all && all.n >= HANDS_ALL) return json({ error: "busy" }, 429, c);
-    await env.DB.prepare("INSERT OR IGNORE INTO stories (id, title, url, source, first) VALUES (?1, ?2, ?3, ?4, ?5)").bind(id, line(story.t, 200), line(story.u, 500), line(story.s, 40), now).run();
+    if (story) await env.DB.prepare("INSERT OR IGNORE INTO stories (id, title, url, source, first) VALUES (?1, ?2, ?3, ?4, ?5)").bind(id, line(story.t, 200), line(story.u, 500), line(story.s, 40), now).run();
     await env.DB.prepare("INSERT OR IGNORE INTO requests (id, device, who, at) VALUES (?1, ?2, ?3, ?4)").bind(id, device, who, now).run();
     return json({ ok: true, n: await count() }, 200, c);
   }
