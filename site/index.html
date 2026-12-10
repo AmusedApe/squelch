@@ -148,19 +148,18 @@
   <span class="num" id="briefs"></span>
   <h3 id="brieft"></h3>
   <p id="briefb"></p>
-  <a class="btn y" id="briefgo" href="#" rel="noopener" target="_blank"></a>
+  <div class="briefacts"><a class="btn y" id="briefgo" href="#" rel="noopener" target="_blank"></a><button class="btn" type="button" id="briefsave" aria-pressed="false"></button></div>
   <p class="briefn">The outlet's own summary, word for word.</p>
 </dialog>
 <section class="cuts hlband" id="headlines" hidden>
   <div class="wrap">
     <div class="hlhead">
       <div><span class="num">04 / headlines</span><h2>Today's Headlines.</h2>
-        <p class="hllede">Fresh off the wire. Pick a section and scan.<span id="hlask" hidden> Tap the hand on the ones you want to hear more about.</span></p></div>
+        <p class="hllede">Fresh off the wire. Pick a section and scan. Tap a headline for the short version, or the bookmark to keep it for later.</p></div>
       <p class="hlfresh"><i aria-hidden="true"></i><span id="hlfresh"></span></p>
     </div>
     <div class="hlcols">
       <div class="hlmain">
-        <div class="hlspans" id="hlspans" role="group" aria-label="Time span" hidden><button type="button" data-span="day" aria-pressed="false">today</button><button type="button" data-span="week" aria-pressed="true">this week</button><button type="button" data-span="month" aria-pressed="false">this month</button></div>
         <div class="hl" id="hl"></div>
         <p class="hlnone" id="hlnone" hidden></p>
         <div class="hlpager" id="hlpager" hidden><button class="btn" type="button" id="hlnewer">‹ newer</button><span class="num" id="hlpage"></span><button class="btn" type="button" id="hlolder">older ›</button></div>
@@ -170,7 +169,7 @@
         <div class="hlcats" id="hlcats" role="group" aria-label="News sections"></div>
       </aside>
     </div>
-    <p class="hlnote">Newest first. Every headline opens on the outlet's own site. What you make of it is your business.<span id="hlsay" role="status"></span></p>
+    <p class="hlnote">Newest first. Each summary is the outlet's own, with a link to the full story on its site. Saved stories stay on this device. What you make of it is your business.</p>
   </div>
 </section>
 

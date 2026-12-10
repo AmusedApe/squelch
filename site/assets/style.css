@@ -704,15 +704,12 @@ footer .fnote .siglinks .btn{padding:0 12px;white-space:nowrap}
 .hlrow a:hover,.hltop li a:hover{text-decoration:underline;text-underline-offset:3px}
 .hlrow a span{color:#4A4A44;font-weight:500}
 .hlmeta{font:400 12px var(--mono);letter-spacing:.06em;color:#4A4A44}
-.hlhand{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:0 8px;background:none;border:0;border-radius:2px;color:var(--k);font:400 14px var(--mono);cursor:pointer;flex:none}
-.hlhand:hover{background:rgba(10,10,10,.08)}
-.hlhand[aria-pressed="true"]{background:var(--y);font-weight:700}
-.hlmore{display:block;width:100%;min-height:44px;background:none;border:0;border-top:1px solid rgba(10,10,10,.25);color:var(--k);font:400 12px var(--mono);letter-spacing:.04em;text-align:left;cursor:pointer}
-.hlmore:hover{text-decoration:underline}
-.hlmore[hidden]{display:none}
-.hltop .hlnone{border-top:1px solid rgba(10,10,10,.25);padding:14px 0;margin:0}
-.hlbrief{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;background:none;border:0;border-radius:2px;color:var(--k);cursor:pointer;flex:none;margin-right:-8px}
-.hlbrief:hover{background:rgba(10,10,10,.08)}
+.hlrow a{cursor:pointer}
+.hlsave{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;background:none;border:0;border-radius:2px;color:var(--k);cursor:pointer;flex:none}
+.hlsave:hover{background:rgba(10,10,10,.08)}
+.hlsave[aria-pressed="true"] svg{fill:var(--k)}
+.hlcats .hlsavedcat{font-family:var(--mono);font-size:13px;font-weight:400;letter-spacing:.04em}
+.briefacts{display:flex;flex-wrap:wrap;gap:10px}
 .brief{width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;background:var(--k);color:var(--w);border:1px solid var(--line);border-top:3px solid var(--y);padding:28px 28px 24px;margin:auto}
 .brief::backdrop{background:rgba(0,0,0,.7)}
 .brief .num{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--y);margin:0 48px 12px 0}
@@ -729,11 +726,7 @@ footer .fnote .siglinks .btn{padding:0 12px;white-space:nowrap}
 .hlcats button{min-height:48px;padding:0 14px;text-align:left;background:none;border:0;border-top:1px solid rgba(10,10,10,.25);color:var(--k);font:700 17px var(--sans,inherit);font-family:inherit;cursor:pointer}
 .hlcats button:hover{background:rgba(10,10,10,.08)}
 .hlcats button[aria-pressed="true"]{background:var(--k);color:#D6D3C4}
-.hlspans{display:flex;margin-bottom:8px;max-width:420px}
-.hlspans button{flex:1 1 0;min-height:44px;background:none;border:1px solid var(--k);color:var(--k);font:400 12px var(--mono);letter-spacing:.04em;cursor:pointer}
-.hlspans button+button{border-left:0}
-.hlspans button[aria-pressed="true"]{background:var(--k);color:#D6D3C4}
-.hlspans[hidden],.hlpager[hidden]{display:none}
+.hlpager[hidden]{display:none}
 .hlnone{border-top:1px solid rgba(10,10,10,.25);padding:18px 0;margin:0;color:#4A4A44}
 @media (max-width:900px){.hlcols{flex-direction:column;gap:20px}.hlmain,.hlpick{flex:none;width:100%}.hlpick{order:-1}.hlcats{flex-direction:row;flex-wrap:wrap;gap:8px;border-bottom:0}.hlcats button{border:1px solid rgba(10,10,10,.4);min-height:44px;padding:0 12px;font-size:15px}}
 .hlnote{border-top:1px solid rgba(10,10,10,.25);padding-top:16px;margin:32px 0 0;font:400 12px/1.6 var(--mono);color:#4A4A44}
