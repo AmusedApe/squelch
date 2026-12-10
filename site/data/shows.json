@@ -159,11 +159,6 @@
     "name": "UPI",
     "cat": "sports",
     "feed": "https://rss.upi.com/news/sports_news.rss"
-   },
-   {
-    "name": "ESPN",
-    "cat": "sports",
-    "feed": "https://www.espn.com/espn/rss/news"
    }
   ]
  },
