@@ -388,7 +388,30 @@
     $("tkrun").innerHTML = rows + rows;
     $("ticker").hidden = false;
     $("ticker").setAttribute("aria-label", "Live shows coming up. Go to the schedule");
-    $("tkrun").style.animationDuration = Math.max(30, Math.round($("tkrun").scrollWidth / 2 / 45)) + "s";
+    // It drifts on its own. Point at the right half and it runs ahead, the left half and it runs back: the further from the middle, the faster.
+    (function () {
+      var bar = $("ticker"), run = $("tkrun"), x = 0, v = 0, want = 0, last = 0, half = 0;
+      var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches, drift = calm ? 0 : 38;
+      want = drift;
+      bar.addEventListener("pointermove", function (ev) {
+        if (ev.pointerType === "touch") return;
+        var r = bar.getBoundingClientRect(), f = (ev.clientX - r.left) / r.width * 2 - 1;      // -1 at the left edge, 1 at the right
+        want = Math.abs(f) < 0.12 ? 0 : f * 420;
+        bar.classList.toggle("back", f < -0.12); bar.classList.toggle("fwd", f > 0.12);
+      });
+      bar.addEventListener("pointerleave", function () { want = drift; bar.classList.remove("back", "fwd"); });
+      function step(ts) {
+        requestAnimationFrame(step);
+        var dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts;
+        if (!half) half = run.scrollWidth / 2;
+        v += (want - v) * Math.min(1, dt * 6);                 // ease into the new speed
+        if (Math.abs(v) < 0.5 || !half) return;
+        x = (x + v * dt) % half; if (x < 0) x += half;
+        run.style.transform = "translateX(" + (-x).toFixed(1) + "px)";
+      }
+      requestAnimationFrame(step);
+      window.addEventListener("resize", function () { half = 0; });
+    })();
     $("ticker").addEventListener("click", function () { track("ticker"); });
   }
 
@@ -592,7 +615,8 @@
     }
     if (!quiet && tp) track("topic", tp.slug);
     current = i;
-    if (btn) btn.insertAdjacentElement("afterend", box);  // the takes open right under the topic that was picked
+    if (window.matchMedia("(min-width:821px)").matches) $("ctside").appendChild(box);   // wide screen: beside the list
+    else if (btn) btn.insertAdjacentElement("afterend", box);                           // phone: right under the topic that was picked
     box.hidden = false;
     var timed = [], rest = [];
     tp.segments.forEach(function (g, k) { (g.timed ? timed : rest).push(takeRow(g, k, !g.timed)); });
@@ -626,7 +650,9 @@
     Array.prototype.forEach.call(document.querySelectorAll("#tlist > button"), function (b) { b.addEventListener("click", function () {
       showTopic(+b.getAttribute("data-i"));
       var top = b.getBoundingClientRect().top;                         // keep the picked topic in view as the list reflows
-      if (!$("segs").hidden && (top < 0 || top > window.innerHeight * 0.45)) b.scrollIntoView({ block: "start" });
+      if ($("segs").hidden) return;
+      if ($("segs").parentNode.id === "ctside") { var st = $("ctside").getBoundingClientRect().top; if (st < 0 || st > window.innerHeight * 0.6) $("crosstalk").scrollIntoView({ block: "start" }); }
+      else if (top < 0 || top > window.innerHeight * 0.45) b.scrollIntoView({ block: "start" });
     }); });
   } else {
     $("tlist").innerHTML = '<p class="empty">no shared topics found in the last two weeks.</p>';
@@ -687,7 +713,7 @@
     hits.sort(function (x, y) { return (x[4] === 2) - (y[4] === 2); });      // exact moments first, notes last
     current = -1;
     Array.prototype.forEach.call(document.querySelectorAll("#tlist > button"), function (b) { b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-expanded", "false"); });
-    $("tlist").parentNode.insertBefore($("segs"), $("tlist")); $("segs").hidden = false;       // search results sit between the box and the topics
+    $("ctside").appendChild($("segs")); $("segs").hidden = false;       // search results sit under the search box
     var shows = Object.keys(perShow).length;
     $("segs").innerHTML = '<span class="lab">search · ' + shows + (shows === 1 ? " show" : " shows") + '</span><h3>“' + esc(q) + '”</h3>' +
       (hits.length ? hits.slice(0, 40).map(function (r, k) {
@@ -1356,47 +1382,6 @@
   // ---------- odds and ends ----------
   if ($("nshows")) $("nshows").textContent = D.shows.length;
   if (D.sample) $("samplenote").hidden = false;
-  // ---------- the screen inside the knob: a warm little scope that comes on while something plays ----------
-  (function () {
-    var cv = $("scope"), cx = cv && cv.getContext ? cv.getContext("2d") : null, raf = 0, last = 0;
-    if (!cx) return;
-    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function size() { var r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.max(2, Math.round(r.width * d)); cv.height = Math.max(2, Math.round(r.height * d)); }
-    function wave(t, amp, ph, col, lw) {
-      var w = cv.width, h = cv.height, k = 6.283 / w;
-      cx.beginPath();
-      for (var x = 0; x <= w; x += 2) {
-        var env = Math.pow(Math.sin(Math.PI * x / w), 1.6);
-        var y = h / 2 + amp * h * env * (0.55 * Math.sin(x * k * 2.2 + t * 2.1 + ph) + 0.3 * Math.sin(x * k * 5.1 - t * 1.3 + ph * 2) + 0.15 * Math.sin(x * k * 11 + t * 3.7));
-        if (x) cx.lineTo(x, y); else cx.moveTo(x, y);
-      }
-      cx.strokeStyle = col; cx.lineWidth = lw; cx.lineJoin = "round"; cx.stroke();
-    }
-    function draw(ts) {
-      raf = calm ? 0 : requestAnimationFrame(draw);
-      if (ts - last < 33 && !calm) return;                // about thirty frames a second is plenty
-      last = ts;
-      var w = cv.width, h = cv.height, t = ts / 1000, d = w / 180;
-      var g = cx.createRadialGradient(w * 0.5, h * 0.42, 0, w * 0.5, h * 0.5, w * 0.62);
-      g.addColorStop(0, "#F4E9CB"); g.addColorStop(0.6, "#DCCBA0"); g.addColorStop(1, "#A8946A");
-      cx.fillStyle = g; cx.fillRect(0, 0, w, h);
-      cx.fillStyle = "rgba(70,45,10,.07)";
-      for (var y = 0; y < h; y += Math.max(3, Math.round(3 * d))) cx.fillRect(0, y, w, 1);
-      var breathe = 0.7 + 0.3 * Math.sin(t * 0.7);
-      wave(t * 0.8, 0.2 * breathe, 1.7, "rgba(120,70,20,.22)", 2 * d);
-      wave(t, 0.26 * breathe, 0, "rgba(150,80,10,.2)", 7 * d);
-      wave(t, 0.26 * breathe, 0, "#3A2A14", 2 * d);
-      var v = cx.createRadialGradient(w / 2, h / 2, w * 0.3, w / 2, h / 2, w * 0.55);
-      v.addColorStop(0, "rgba(40,25,5,0)"); v.addColorStop(1, "rgba(40,25,5,.4)");
-      cx.fillStyle = v; cx.fillRect(0, 0, w, h);
-    }
-    function on() { if (raf) return; size(); $("rig").classList.add("scope-on"); if (calm) draw(1200); else raf = requestAnimationFrame(draw); }
-    function off() { if (raf) cancelAnimationFrame(raf); raf = 0; $("rig").classList.remove("scope-on"); }
-    aud.addEventListener("playing", on);
-    ["pause", "ended", "emptied"].forEach(function (n) { aud.addEventListener(n, off); });
-    window.addEventListener("resize", function () { if (raf) size(); });
-  })();
-
   // ---------- tips for hosts: on a phone each one opens on a tap ----------
   Array.prototype.forEach.call(document.querySelectorAll(".tiphead"), function (b) {
     b.addEventListener("click", function () {

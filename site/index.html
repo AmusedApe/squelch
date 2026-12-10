@@ -21,6 +21,8 @@
 <a class="skip" href="#crosstalk">Skip to content</a>
 
 <div class="band" id="band" role="status" hidden></div>
+<a class="ticker" id="ticker" href="#schedule" hidden><span class="tkview"><span class="tkrun" id="tkrun"></span></span></a>
+<div class="page">
 <header class="top">
   <div class="wrap">
     <a class="mark" href="#top"><img src="assets/eye.svg" alt="" width="30" height="30">squelch</a>
@@ -53,10 +55,9 @@
   <div class="wrap">
     <div>
       <h1>Cut the noise.<br>Hear the <em>signal.</em></h1>
-      <p class="sub">Mass media reads you the script. These independent podcasts pick it apart.</p>
+      <p class="sub"><span>Mass media reads you the script.</span> <span>These independent podcasts pick it apart.</span></p>
     </div>
   </div>
-  <a class="ticker" id="ticker" href="#schedule" hidden><span class="tklab">live next</span><span class="tkview"><span class="tkrun" id="tkrun"></span></span></a>
 </section>
 
 
@@ -66,7 +67,7 @@
       <div class="knobside">
         <span class="screw a"></span><span class="screw b"></span><span class="screw c"></span><span class="screw d"></span>
         <span class="lab">squelch · tune</span>
-        <div class="knobwrap"><button class="knob" id="knob" type="button" aria-label="Turn the dial to a random segment"></button><canvas class="scope" id="scope" aria-hidden="true"></canvas></div>
+        <div class="knobwrap"><button class="knob" id="knob" type="button" aria-label="Turn the dial to a random segment"></button></div>
         <div class="scale" aria-hidden="true"><span class="needle" id="needle"></span></div>
         <span class="lab kn">click the knob to explore shows</span>
       </div>
@@ -92,12 +93,17 @@
   <div class="wrap">
     <div class="head one">
       <div><span class="num">02 / crosstalk</span><h2>Trending topics.</h2></div>
+      <p>Pick a topic and hear each host's take, back to back.</p>
     </div>
-    <form class="search" id="searchform" role="search">
-      <div class="searchrow"><input id="q" type="search" placeholder="search what was said…" aria-label="Search everything that was said" autocomplete="off" enterkeyhint="search"><button class="btn sm y" type="submit">search</button></div>
-    </form>
-    <div class="segs" id="segs" aria-live="polite" hidden></div>
-    <div class="tlist" id="tlist"></div>
+    <div class="ctgrid">
+      <div class="ctside" id="ctside">
+        <form class="search" id="searchform" role="search">
+          <div class="searchrow"><input id="q" type="search" placeholder="search what was said…" aria-label="Search everything that was said" autocomplete="off" enterkeyhint="search"><button class="btn sm y" type="submit">search</button></div>
+        </form>
+        <div class="segs" id="segs" aria-live="polite" hidden></div>
+      </div>
+      <div class="tlist" id="tlist"></div>
+    </div>
   </div>
 </section>
 
@@ -292,6 +298,7 @@
   </div>
 </section>
 </main>
+</div>
 
 <footer>
   <div class="wrap">
