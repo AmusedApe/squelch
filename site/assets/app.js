@@ -1380,7 +1380,8 @@
     }
     function drawTop(top) {
       top = (top || []).filter(function (t) { return t && t.t && safeUrl(t.u); }).slice(0, 5);
-      $("hltop").hidden = top.length < 3;                                             // a ranking of one or two is not a ranking
+      $("hltop").hidden = false;
+      $("hltopnone").hidden = top.length > 0;
       $("hltoplist").innerHTML = top.map(function (t, i) {
         counts[t.id] = t.n;
         return '<li><span class="num">' + (i < 9 ? "0" : "") + (i + 1) + '</span><a href="' + esc(safeUrl(t.u)) + '" rel="noopener" target="_blank">' + esc(t.t) + '</a>' + hand(t.id) + '</li>';
