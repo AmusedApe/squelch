@@ -1419,8 +1419,6 @@ def main():
                     "made": any(e.get("made_transcript") for e in s.get("episodes", [])),
                     "live": bool(s.get("live")), "support": bool(s.get("support"))}
     os.makedirs(os.path.join(a.out, "data"), exist_ok=True)
-    with open(os.path.join(a.out, "data", "headlines.json"), "w", encoding="utf-8") as f:      # what the request line checks a story against
-        json.dump(data["headlines"], f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(a.out, "data", "search.json"), "w", encoding="utf-8") as f:
         json.dump(build_search(corpus, out_shows), f, ensure_ascii=False, separators=(",", ":"))
     write_share_pages(a.out, site, topic_list, out_shows)
@@ -1433,6 +1431,8 @@ def main():
             "now_playing": None if a.no_stream else now_playing(site), "sample": bool(a.sample),
             "headlines": [] if a.offline else read_headlines(cfg)}
     os.makedirs(os.path.join(a.out, "data"), exist_ok=True)
+    with open(os.path.join(a.out, "data", "headlines.json"), "w", encoding="utf-8") as f:      # what the request line checks a story against
+        json.dump(data.get("headlines") or [], f, ensure_ascii=False, separators=(",", ":"))
     blob = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(a.out, "data", "feed-data.json"), "w", encoding="utf-8") as f:
         f.write(blob)
