@@ -16,10 +16,22 @@
  "headlines": {
   "_help": "News feeds for the Today's Headlines section. Each needs a 'name' and the outlet's own RSS 'feed' address. Remove them all to hide the section.",
   "sources": [
-   {"name": "BBC", "feed": "https://feeds.bbci.co.uk/news/world/rss.xml"},
-   {"name": "UPI", "feed": "https://rss.upi.com/news/top_news.rss"},
-   {"name": "DW", "feed": "https://rss.dw.com/rdf/rss-en-top"},
-   {"name": "NewsNation", "feed": "https://www.newsnationnow.com/feed/"}
+   {
+    "name": "BBC",
+    "feed": "https://feeds.bbci.co.uk/news/world/rss.xml"
+   },
+   {
+    "name": "UPI",
+    "feed": "https://rss.upi.com/news/top_news.rss"
+   },
+   {
+    "name": "DW",
+    "feed": "https://rss.dw.com/rdf/rss-en-top"
+   },
+   {
+    "name": "NewsNation",
+    "feed": "https://www.newsnationnow.com/feed/"
+   }
   ]
  },
  "crosstalk": {
