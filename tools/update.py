@@ -827,14 +827,42 @@ def read_headlines(cfg):
         return out[:6]
     with cf.ThreadPoolExecutor(6) as ex:
         items = [x for part in ex.map(one, sources) for x in part]
-    items.sort(key=lambda x: x["d"], reverse=True)
-    seen, out = set(), []
+    return merge_headlines(items)[:12]
+
+
+HL_STOP = set("""a an the and or but of in on at to for from by with as is are was were be been has have had will would could should may might can
+it its his her their he she they we you i this that these those who what when where why how not no after before over under amid into out up off about against
+says say said tells told new more most first latest live update updates report reports reported news video watch amid than then now just also still
+court courts supreme case cases president presidents government governments police minister ministers state states house white city country people
+year years week weeks day days man woman men women official officials leader leaders chief talks deal plan plans bill law vote votes election war attack attacks""".split())
+
+
+def story_words(title):
+    """The words that say what a headline is about, cut to their first five letters so 'Colombian' and 'Colombia',
+    'targeted' and 'target' count as the same word."""
+    return {w[:5] for w in re.findall(r"[a-z0-9]+", title.lower().replace("'s", "")) if w not in HL_STOP and len(w) > 2}
+
+
+def merge_headlines(items):
+    """Newest first, one line per story. Two outlets reporting the same event become one line that names both:
+    headlines are the same story when at least three, and half, of the shorter one's telling words appear in the other."""
+    items = sorted(items, key=lambda x: x["d"], reverse=True)
+    out = []
     for x in items:
-        k = norm(x["t"])[:60]
-        if k not in seen:
-            seen.add(k)
-            out.append(x)
-    return out[:12]
+        w = story_words(x["t"])
+        for kept in out:
+            both = w & kept["_w"]
+            if len(both) >= 3 and len(both) >= 0.5 * min(len(w), len(kept["_w"])):
+                if x["s"] != kept["s"] and x["s"] not in kept["also"]:
+                    kept["also"].append(x["s"])
+                break
+        else:
+            out.append(dict(x, _w=w, also=[]))
+    for x in out:
+        del x["_w"]
+        if not x["also"]:
+            del x["also"]
+    return out
 
 
 def write_home_extras(out, site, shows, tpages):
