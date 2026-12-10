@@ -1403,10 +1403,34 @@
       $("brieft").textContent = x.t; $("briefb").textContent = x.b;
       $("briefgo").href = safeUrl(x.u); $("briefgo").textContent = "read it at " + x.s + " ↗";
       var on = isSaved(x.u); $("briefsave").textContent = on ? "saved ✓" : "save for later"; $("briefsave").setAttribute("aria-pressed", on);
+      var L = deck(), i = at(L);
+      $("briefpos").textContent = i < 0 ? "" : (i + 1) + " of " + L.length;
+      $("briefprev").disabled = i <= 0; $("briefnext").disabled = i < 0 || i >= L.length - 1;
     }
+    var walk = null;                                     // the stories the card steps through: the section as it was when the card opened
+    function deck() { return walk || []; }
+    function at(L) { for (var i = 0; i < L.length; i++) if (L[i].u === shown) return i; return -1; }
+    function step(by) {
+      var L = deck(), i = at(L) + by;
+      if (i < 0 || i >= L.length) return;
+      shown = L[i].u; face(L[i]); $("brief").scrollTop = 0;
+      var n = rows().map(function (r) { return r.u; }).indexOf(shown);          // keep the list behind the card on the same story's page
+      if (n >= 0 && Math.floor(n / PER) !== page) { page = Math.floor(n / PER); draw(); }
+      track("headline-brief", L[i].s);
+    }
+    $("briefprev").addEventListener("click", function () { step(-1); });
+    $("briefnext").addEventListener("click", function () { step(1); });
+    $("brief").addEventListener("keydown", function (ev) { if (ev.key === "ArrowRight") { ev.preventDefault(); step(1); } else if (ev.key === "ArrowLeft") { ev.preventDefault(); step(-1); } });
+    var sx = null, sy = 0;                               // a sideways swipe on the card does the same
+    $("brief").addEventListener("touchstart", function (ev) { sx = ev.touches[0].clientX; sy = ev.touches[0].clientY; }, { passive: true });
+    $("brief").addEventListener("touchend", function (ev) {
+      if (sx == null) return;
+      var dx = ev.changedTouches[0].clientX - sx, dy = ev.changedTouches[0].clientY - sy; sx = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+    }, { passive: true });
     $("briefx").addEventListener("click", function () { $("brief").close(); });
     $("brief").addEventListener("click", function (ev) { if (ev.target === $("brief")) $("brief").close(); });   // a tap outside the card closes it
-    $("brief").addEventListener("close", function () { shown = null; });
+    $("brief").addEventListener("close", function () { shown = null; walk = null; });
     $("briefsave").addEventListener("click", function () { if (shown) toggle(shown); });
     $("headlines").addEventListener("click", function (ev) {
       var t = ev.target.closest ? ev.target : null; if (!t) return;
@@ -1415,7 +1439,7 @@
       else if (cb) { cat = cb.getAttribute("data-cat"); page = 0; try { if (cat !== "saved") localStorage.setItem("squelch.hlcat", cat); } catch (e) {} drawCats(); draw(); track("headline-section", cat); }
       else if (a) {
         var x = find(a.getAttribute("data-open"));
-        if (x && x.b && $("brief").showModal && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey) { ev.preventDefault(); shown = x.u; face(x); $("brief").showModal(); track("headline-brief", x.s); }
+        if (x && x.b && $("brief").showModal && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey) { ev.preventDefault(); shown = x.u; walk = rows().filter(function (r) { return r.b; }); face(x); $("brief").showModal(); track("headline-brief", x.s); }
         else if (x) track("headline", x.s);              // no summary to show: the link opens the story itself
       }
     });

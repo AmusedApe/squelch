@@ -709,6 +709,10 @@ footer .fnote .siglinks .btn{padding:0 12px;white-space:nowrap}
 .hlsave:hover{background:rgba(10,10,10,.08)}
 .hlsave[aria-pressed="true"] svg{fill:var(--k)}
 .hlcats .hlsavedcat{font-family:var(--mono);font-size:13px;font-weight:400;letter-spacing:.04em}
+.briefnav{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+.briefnav .num{margin:0;color:var(--g)}
+.briefnav .btn[disabled]{opacity:.35;cursor:default}
+.briefnav .btn[disabled]:hover{background:transparent;color:var(--w)}
 .briefacts{display:flex;flex-wrap:wrap;gap:10px}
 .brief{width:min(560px,calc(100vw - 32px));max-height:calc(100vh - 48px);overflow:auto;background:var(--k);color:var(--w);border:1px solid var(--line);border-top:3px solid var(--y);padding:28px 28px 24px;margin:auto}
 .brief::backdrop{background:rgba(0,0,0,.7)}
