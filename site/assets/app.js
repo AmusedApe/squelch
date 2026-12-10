@@ -607,7 +607,7 @@
       '<small>' + esc(WHERE[g.src] + (g.timed ? clock(g.t) : "")) + ' · ' + esc(g.episode) + dot(g.date) + '</small></div></div>';
   }
   function showTopic(i, quiet) {
-    var tp = topics[i], btn = document.querySelectorAll("#tlist > button")[i], box = $("segs");
+    var tp = topics[i], btn = document.querySelectorAll("#tlist button[data-i]")[i], box = $("segs");
     if (current === i && !box.hidden && !quiet) {         // a second tap on the open topic closes it
       box.hidden = true; current = -1; btn.setAttribute("aria-pressed", "false"); btn.setAttribute("aria-expanded", "false");
       try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
@@ -615,12 +615,11 @@
     }
     if (!quiet && tp) track("topic", tp.slug);
     current = i;
-    if (window.matchMedia("(min-width:821px)").matches) $("ctside").appendChild(box);   // wide screen: beside the list
-    else if (btn) btn.insertAdjacentElement("afterend", box);                           // phone: right under the topic that was picked
+    if (btn) btn.insertAdjacentElement("afterend", box);  // the takes open right under the topic that was picked
     box.hidden = false;
     var timed = [], rest = [];
     tp.segments.forEach(function (g, k) { (g.timed ? timed : rest).push(takeRow(g, k, !g.timed)); });
-    Array.prototype.forEach.call(document.querySelectorAll("#tlist > button"), function (b, j) { b.setAttribute("aria-pressed", j === i ? "true" : "false"); b.setAttribute("aria-expanded", j === i ? "true" : "false"); });
+    Array.prototype.forEach.call(document.querySelectorAll("#tlist button[data-i]"), function (b, j) { b.setAttribute("aria-pressed", j === i ? "true" : "false"); b.setAttribute("aria-expanded", j === i ? "true" : "false"); });
     $("segs").innerHTML = '<span class="lab">' + timed.length + (timed.length === 1 ? " take" : " takes") + ' on</span><h3>' + esc(tp.label) + '</h3>' +
       '<div class="acts tools">' + (timed.length > 1 ? '<button class="btn y" type="button" id="playall">► play all takes</button>' : "") +
       '<button class="btn" type="button" id="copylink">copy link</button></div>' +
@@ -644,15 +643,14 @@
     if (!quiet) { try { history.replaceState(null, "", "#topic-" + tp.slug); } catch (e) {} }
   }
   if (topics.length) {
-    $("tlist").innerHTML = topics.map(function (tp, i) {
+    var trows = topics.map(function (tp, i) {
       return '<button type="button" aria-pressed="false" data-i="' + i + '"><span class="n">' + ("0" + (i + 1)).slice(-2) + '</span><span>' + esc(tp.label) + (isNew(tp.first) ? ' <i class="tag now">new</i>' : (TEST && tp.weeks > 1 ? ' <i class="tag">week ' + tp.weeks + '</i>' : "")) + '</span><span class="c">' + tp.count + ' shows' + (tp.newest ? '<small>' + esc(ago(tp.newest)) + '</small>' : "") + '</span></button>';
-    }).join("");
-    Array.prototype.forEach.call(document.querySelectorAll("#tlist > button"), function (b) { b.addEventListener("click", function () {
+    }), thalf = Math.ceil(trows.length / 2);
+    $("tlist").innerHTML = '<div class="tcol">' + trows.slice(0, thalf).join("") + '</div><div class="tcol">' + trows.slice(thalf).join("") + '</div>';
+    Array.prototype.forEach.call(document.querySelectorAll("#tlist button[data-i]"), function (b) { b.addEventListener("click", function () {
       showTopic(+b.getAttribute("data-i"));
       var top = b.getBoundingClientRect().top;                         // keep the picked topic in view as the list reflows
-      if ($("segs").hidden) return;
-      if ($("segs").parentNode.id === "ctside") { var st = $("ctside").getBoundingClientRect().top; if (st < 0 || st > window.innerHeight * 0.6) $("crosstalk").scrollIntoView({ block: "start" }); }
-      else if (top < 0 || top > window.innerHeight * 0.45) b.scrollIntoView({ block: "start" });
+      if (!$("segs").hidden && (top < 0 || top > window.innerHeight * 0.45)) b.scrollIntoView({ block: "start" });
     }); });
   } else {
     $("tlist").innerHTML = '<p class="empty">no shared topics found in the last two weeks.</p>';
@@ -712,8 +710,8 @@
     });
     hits.sort(function (x, y) { return (x[4] === 2) - (y[4] === 2); });      // exact moments first, notes last
     current = -1;
-    Array.prototype.forEach.call(document.querySelectorAll("#tlist > button"), function (b) { b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-expanded", "false"); });
-    $("ctside").appendChild($("segs")); $("segs").hidden = false;       // search results sit under the search box
+    Array.prototype.forEach.call(document.querySelectorAll("#tlist button[data-i]"), function (b) { b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-expanded", "false"); });
+    $("ctres").appendChild($("segs")); $("segs").hidden = false;        // search results sit above the topics
     var shows = Object.keys(perShow).length;
     $("segs").innerHTML = '<span class="lab">search · ' + shows + (shows === 1 ? " show" : " shows") + '</span><h3>“' + esc(q) + '”</h3>' +
       (hits.length ? hits.slice(0, 40).map(function (r, k) {
@@ -1272,7 +1270,7 @@
     if (h.indexOf("topic-") === 0) {
       for (var i = 0; i < topics.length; i++) if (topics[i].slug === h.slice(6)) {
         if (current !== i || $("segs").hidden) showTopic(i, true);
-        document.querySelectorAll("#tlist > button")[i].scrollIntoView({ block: "start" });
+        document.querySelectorAll("#tlist button[data-i]")[i].scrollIntoView({ block: "start" });
         return;
       }
     } else if (h.indexOf("show-") === 0 && byId[h.slice(5)]) location.replace("show/" + encodeURIComponent(h.slice(5)) + "/");   // old links to the panel

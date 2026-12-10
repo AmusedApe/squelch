@@ -91,19 +91,14 @@
 
 <section class="blk" id="crosstalk">
   <div class="wrap">
-    <div class="head one">
-      <div><span class="num">02 / crosstalk</span><h2>Trending topics.</h2></div>
-      <p>Pick a topic and hear each host's take, back to back.</p>
+    <div class="head cthead">
+      <div><span class="num">02 / crosstalk</span><h2>Trending topics.</h2><p>Pick a topic and hear each host's take, back to back.</p></div>
+      <form class="search" id="searchform" role="search">
+        <div class="searchrow"><input id="q" type="search" placeholder="search what was said…" aria-label="Search everything that was said" autocomplete="off" enterkeyhint="search"><button class="btn sm y" type="submit">search</button></div>
+      </form>
     </div>
-    <div class="ctgrid">
-      <div class="ctside" id="ctside">
-        <form class="search" id="searchform" role="search">
-          <div class="searchrow"><input id="q" type="search" placeholder="search what was said…" aria-label="Search everything that was said" autocomplete="off" enterkeyhint="search"><button class="btn sm y" type="submit">search</button></div>
-        </form>
-        <div class="segs" id="segs" aria-live="polite" hidden></div>
-      </div>
-      <div class="tlist" id="tlist"></div>
-    </div>
+    <div id="ctres"><div class="segs" id="segs" aria-live="polite" hidden></div></div>
+    <div class="tlist" id="tlist"></div>
   </div>
 </section>
 
