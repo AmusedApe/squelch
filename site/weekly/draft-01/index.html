@@ -56,9 +56,9 @@ body.signal .top{position:relative;background:#0A0A0A}
 body.signal{background:#0A0A0A}
 #signal{background:#D6D3C4;color:#0A0A0A;position:relative;overflow:hidden}
 /* newsprint grain */
-#signal::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.34;mix-blend-mode:multiply;
+#signal::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.42;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2  0 0 0 0 .17  0 0 0 0 .1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
-.sswrap{max-width:900px;margin:0 auto;padding:0 24px 72px;position:relative;z-index:2}
+.sswrap{max-width:900px;margin:0 auto;padding:36px 24px 72px;position:relative;z-index:2}
 .ssdraft{background:#0A0A0A;color:#D6D3C4;font-family:var(--mono);font-size:12px;letter-spacing:.06em;padding:10px 24px;text-align:center;position:relative;z-index:2}
 .sstop{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
 .sstop a.home{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:22px;letter-spacing:-.03em;color:#0A0A0A;text-decoration:none}
@@ -96,11 +96,11 @@ body.signal{background:#0A0A0A}
 .xwwrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:28px;align-items:start}
 .xw{display:grid;gap:0;border:2px solid #0A0A0A;background:#0A0A0A;width:100%;aspect-ratio:var(--c)/var(--r)}
 .xw i{background:#0A0A0A}
-.xw label{position:relative;background:#E9E6DA;border:1px solid #0A0A0A;display:block;min-width:0}
+.xw label{position:relative;background:#D6D3C4;border:1px solid #0A0A0A;display:block;min-width:0}
 .xw label b{position:absolute;top:1px;left:3px;font:400 9px/1 var(--mono);color:#0A0A0A;pointer-events:none}
 .xw input{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;text-align:center;font:700 clamp(13px,2.6vw,22px) var(--mono);color:#0A0A0A;text-transform:uppercase;padding:6px 0 0;caret-color:transparent;border-radius:0}
 .xw input:focus{outline:0;background:var(--y)}
-.xw label.hl{background:#F6F4EC}
+.xw label.hl{background:#E6E3D6}
 .xw label.bad input{color:#B00020;text-decoration:line-through}
 .xwclues h3{font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;border-bottom:1px solid #0A0A0A;padding-bottom:6px}
 .xwclues ol{list-style:none;margin:0 0 18px;padding:0;font-size:15px;line-height:1.4}
@@ -112,9 +112,9 @@ body.signal{background:#0A0A0A}
 @media (max-width:760px){.xwwrap{grid-template-columns:minmax(0,1fr)}}
 /* the game */
 .antsbox{position:relative;max-width:560px}
-#ants{display:block;width:100%;aspect-ratio:1;border:2px solid #0A0A0A;background:#E9E6DA;cursor:crosshair}
+#ants{display:block;width:100%;aspect-ratio:1;border:2px solid #0A0A0A;background:none;cursor:crosshair}
 #ants.live{touch-action:none}
-.antsover{position:absolute;inset:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(233,230,218,.86);text-align:center;padding:20px}
+.antsover{position:absolute;inset:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(214,211,196,.84);text-align:center;padding:20px}
 .antsover[hidden]{display:none}
 .antsover b{font-size:clamp(26px,6vw,40px);letter-spacing:-.03em}
 .antsover span{font-family:var(--mono);font-size:13px}
@@ -126,7 +126,7 @@ body.signal{background:#0A0A0A}
   <div class="ssline"><span>Sunday 13 December 2026</span><span>issue 01</span><span>15 shows</span></div>
   <header class="sshead"><h1>The Sunday<br>Signal.</h1></header>
   <div class="ssart">[ your image, 16:9 ]</div>
-  <p class="ssblurb">Fifteen talk shows put out an episode this week, better than thirty hours of it, made by people who do this because they want to. That is a lot of good listening for one Sunday. So here is one stretch from each, a few minutes apiece, including a man designing a video game about the queue for an airplane toilet. Hit play all and see who you&#x27;d like to hear more of.</p>
+  <p class="ssblurb">Fifteen talk shows put out an episode this week, better than thirty hours of it, and I&#x27;d wager you got through maybe four. So here is one stretch from each, a few minutes apiece, chosen because it made a good point or made no sense at all, as with the man designing a video game about the queue for an airplane toilet. Hit play all and let it run. Once you&#x27;ve had your fill of opinions there&#x27;s a crossword at the bottom made from this week&#x27;s clips, and a game called I&#x27;ve Got Ants, which needs no further explanation.</p>
   <div class="ssall"><button class="btn k" type="button" id="sigall">▶ play all</button><span class="num">15 clips · 42 min</span></div>
   <ol class="sslist" id="siglist">
     <li data-audio="https://op3.dev/e/media.bowlafterbowl.com/episodes/audio/Episode-471.mp3" data-a="9340" data-b="9480" data-show="bowl-after-bowl" data-ep="Episode 471 ★ What the Moistures Are">
@@ -190,12 +190,7 @@ body.signal{background:#0A0A0A}
       <div><h2>Cold gin.</h2><p>The annual Kiss episode opens with a full Paul Stanley stage-banter impression, which is the correct way to open anything.</p><small><a href="show/who-are-these-broadcasters/">Who Are These Broadcasters?</a> · 9 December 2026 · 2:54 · <a href="https://squelch.guide/c/who-are-these-broadcasters/jwkem0/?a=56&amp;b=230">share</a></small></div>
     </li>
   </ol>
-  <section class="ssx">
-    <span class="num">crosstalk</span>
-    <h2>Supreme Court.</h2>
-    <p>7 shows got into it this week: Bowl After Bowl, Just Two Good Old Boys, Millennial Media Offensive, NO ID, Planet Rage, Scanning Podcast and Unrelenting.</p>
-    <a class="btn" href="topic/supreme-court/">hear every take ›</a>
-  </section>
+
   <section class="ssgame" id="xword">
     <span class="num">the back page</span>
     <h2>Crossword.</h2>
@@ -255,7 +250,7 @@ body.signal{background:#0A0A0A}
 <script>
 (function(){
   var cv=document.getElementById("ants"); if(!cv||!cv.getContext) return;
-  var cx=cv.getContext("2d"), S=600, ants=[], splats=[], run=false, score=0, lost=0, best=0, t0=0, last=0, nextAt=0, raf=0, INK="#0A0A0A", PAPER="#E9E6DA";
+  var cx=cv.getContext("2d"), S=600, ants=[], splats=[], run=false, score=0, lost=0, best=0, t0=0, last=0, nextAt=0, raf=0, INK="#0A0A0A", PAPER="#D6D3C4";
   try{ best=+localStorage.getItem("squelch.ants.best")||0; }catch(e){}
   var $=function(i){return document.getElementById(i)};
   function hud(){ $("antscore").textContent="squashed "+score; $("antlives").textContent="in the can "+lost+" / 3"; $("antbest").textContent="best "+best; }
