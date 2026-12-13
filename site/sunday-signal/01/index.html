@@ -3,19 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Sunday Signal 01 (draft) | Squelch</title>
+<title>The Sunday Signal, issue 01 | Squelch</title>
 <base href="../../">
-<meta name="robots" content="noindex,nofollow">
-<meta name="description" content="A free guide to independent, listener-funded podcasts on news, media, politics and tech. Pick a story and hear what each show made of it.">
-<meta property="og:title" content="Squelch: independent, ad-free podcasts in one place">
-<meta property="og:description" content="Independent, listener-funded podcasts on one dial. Pick a story and hear what each show made of it.">
-<meta property="og:image" content="https://squelch.guide/assets/hero.jpg">
+
+<meta property="og:url" content="https://squelch.guide/sunday-signal/01/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Sunday Signal, issue 01">
+<meta name="twitter:description" content="One stretch from each of fifteen independent talk shows this week, a crossword made from the clips, and a game called I&#x27;ve Got Ants.">
+<meta name="twitter:image" content="https://squelch.guide/sunday-signal/01/hero.jpg">
+<link rel="canonical" href="https://squelch.guide/sunday-signal/01/">
+
+<meta name="description" content="One stretch from each of fifteen independent talk shows this week, a crossword made from the clips, and a game called I&#x27;ve Got Ants.">
+<meta property="og:title" content="The Sunday Signal, issue 01">
+<meta property="og:description" content="One stretch from each of fifteen independent talk shows this week, a crossword made from the clips, and a game called I&#x27;ve Got Ants.">
+<meta property="og:image" content="https://squelch.guide/sunday-signal/01/hero.jpg">
 <link rel="icon" type="image/svg+xml" href="assets/eye.svg">
 <link rel="alternate" type="text/calendar" title="Squelch live shows" href="squelch.ics">
 <link rel="alternate" type="application/rss+xml" title="Squelch Crosstalk" href="crosstalk.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="image" href="assets/hero.jpg" imagesrcset="assets/hero-1000.jpg 1000w, assets/hero.jpg 2000w" imagesizes="116vw" fetchpriority="high">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -122,11 +128,11 @@ body.signal{background:#0A0A0A}
 .antsbar{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:13px;max-width:560px;margin:0 0 8px}
 </style>
 <section id="signal">
-<div class="ssdraft">draft · not linked from the site · not visible to search engines</div>
+
 <div class="sswrap">
   <div class="ssline"><span>Sunday 13 December 2026</span><span>issue 01</span><span>Value for Value</span></div>
   <header class="sshead"><h1>The Sunday<br>Signal.</h1></header>
-  <div class="ssart">[ your image, 16:9 ]</div>
+  <img class="ssartimg" src="sunday-signal/01/hero.jpg" srcset="sunday-signal/01/hero-900.jpg 900w, sunday-signal/01/hero.jpg 1600w" sizes="(max-width:900px) 100vw, 852px" width="1600" height="898" alt="A woman with a cup of coffee at a diner window; Santa Claus looks in from outside.">
   <p class="ssblurb">Fifteen talk shows put out an episode this week, better than thirty hours of it, and I&#x27;d wager you got through maybe four. So here is one stretch from each, a few minutes apiece, chosen because it made a good point or made no sense at all, as with the man designing a video game about the queue for an airplane toilet. Hit play all and let it run. Once you&#x27;ve had your fill of opinions there&#x27;s a crossword at the bottom made from this week&#x27;s clips, and a game called I&#x27;ve Got Ants, which needs no further explanation.</p>
   <div class="ssall"><button class="btn k" type="button" id="sigall">▶ play all</button><span class="num">15 clips · 42 min</span></div>
   <ol class="sslist" id="siglist">
@@ -205,7 +211,7 @@ body.signal{background:#0A0A0A}
 <script>
 (function(){
   var xw=document.getElementById("xw"); if(!xw) return;
-  var W=JSON.parse(atob(xw.getAttribute("data-k"))), cell={}, dir="a", KEY="squelch.xw.draft-01";
+  var W=JSON.parse(atob(xw.getAttribute("data-k"))), cell={}, dir="a", KEY="squelch.xw.01";
   [].forEach.call(xw.querySelectorAll("label"),function(l){ cell[l.dataset.r+","+l.dataset.c]=l; });
   function at(r,c){ return cell[r+","+c]; }
   function wordAt(r,c,d){ for(var i=0;i<W.length;i++){ var w=W[i]; if(w[1]!==d) continue; var k=d==="a"?(r===w[2]?c-w[3]:-1):(c===w[3]?r-w[2]:-1); if(k>=0&&k<w[4].length) return w; } return null; }

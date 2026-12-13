@@ -1169,6 +1169,13 @@ def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
             new_urls += ["%s/show/%s/%s/" % (base, e["s"], e["p"]), "%s/show/%s/" % (base, e["s"])]
     with open(os.path.join(out, "data", "new-pages.json"), "w", encoding="utf-8") as f:
         json.dump(sorted(set(new_urls + topic_new))[:60], f)        # new episodes and stories only, never a bulk batch
+    # published issues of the Sunday Signal (hand-made pages kept in the site folder)
+    sig = os.path.join(out, "sunday-signal")
+    if os.path.isdir(sig):
+        for n in sorted(os.listdir(sig)):
+            f = os.path.join(sig, n, "index.html")
+            if os.path.isfile(f) and "noindex" not in open(f, encoding="utf-8").read(4000):
+                urls.append(("%s/sunday-signal/%s/" % (base, n), ""))
     # a list of every page, for search engines
     if base:
         with open(os.path.join(out, "sitemap.xml"), "w", encoding="utf-8") as f:
