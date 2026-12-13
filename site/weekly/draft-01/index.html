@@ -1,18 +1,64 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Sunday Signal 01 (draft) | Squelch</title>
+<base href="../../">
 <meta name="robots" content="noindex,nofollow">
-<link rel="icon" type="image/svg+xml" href="../../assets/eye.svg">
+<meta name="description" content="A free guide to independent, listener-funded podcasts on news, media, politics and tech. Pick a story and hear what each show made of it.">
+<meta property="og:title" content="Squelch: independent, ad-free podcasts in one place">
+<meta property="og:description" content="Independent, listener-funded podcasts on one dial. Pick a story and hear what each show made of it.">
+<meta property="og:image" content="https://squelch.guide/assets/hero.jpg">
+<link rel="icon" type="image/svg+xml" href="assets/eye.svg">
+<link rel="alternate" type="text/calendar" title="Squelch live shows" href="squelch.ics">
+<link rel="alternate" type="application/rss+xml" title="Squelch Crosstalk" href="crosstalk.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="assets/hero.jpg" imagesrcset="assets/hero-1000.jpg 1000w, assets/hero.jpg 2000w" imagesizes="116vw" fetchpriority="high">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap">
-<link rel="stylesheet" href="../../assets/style.css">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="signal">
+<a class="skip" href="#crosstalk">Skip to content</a>
+
+<div class="band" id="band" role="status" hidden></div>
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="#top"><img src="assets/eye.svg" alt="" width="30" height="30">squelch</a>
+    <nav aria-label="Main">
+      <a href="#dial"><span>01</span>the dial</a>
+      <a href="#crosstalk"><span>02</span>crosstalk</a>
+      <a href="#deepcuts" id="navcuts" hidden><span>03</span>deep cuts</a>
+      <a href="#headlines" id="navnews"><span>04</span>headlines</a>
+      <a href="#shows"><span>05</span>shows</a>
+      <a href="#schedule"><span>06</span>schedule</a>
+      <a href="#myclips"><span>07</span>my clips<b id="navclips"></b></a>
+      <a href="support/" id="navdonate"><span>08</span>donate</a>
+      <button class="feedicon" type="button" id="feedbtn" aria-expanded="false" aria-controls="feedbox" aria-label="Follow Crosstalk as a feed" title="Follow Crosstalk as a feed">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.6"/><path d="M3 10.5v3.4a7.1 7.1 0 0 1 7.1 7.1h3.4C13.5 15.2 8.8 10.5 3 10.5z"/><path d="M3 3.5v3.4c7.8 0 14.1 6.3 14.1 14.1h3.4C20.5 11.3 12.7 3.5 3 3.5z"/></svg>
+      </button>
+    </nav>
+    <div class="feedbox" id="feedbox" hidden>
+      <button class="pclose" type="button" id="feedclose" aria-label="Close">✕</button>
+      <p><b>Get new Crosstalk topics without visiting.</b> A feed reader app (Feedly, Inoreader, NetNewsWire and the like) checks this address for you and shows each new topic as it appears. Copy the address and paste it into the app's “add feed” box.</p>
+      <div class="feedrow"><input id="feedurl" type="text" readonly value="https://squelch.guide/crosstalk.xml" aria-label="Feed address"><button class="btn sm y" type="button" id="feedcopy">copy address</button></div>
+    </div>
+    <span class="note" id="samplenote" hidden>sample data · run the updater for real shows</span>
+  </div>
+</header>
+
+<main id="top">
 <style>
-body.ss{background:#D6D3C4;color:#0A0A0A;position:relative}
+
+body.signal main>section:not(#signal){display:none}
+body.signal .top{position:relative;background:#0A0A0A}
+body.signal{background:#0A0A0A}
+#signal{background:#D6D3C4;color:#0A0A0A;position:relative;overflow:hidden}
 /* newsprint grain */
-body.ss::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.34;mix-blend-mode:multiply;
+#signal::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.34;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2  0 0 0 0 .17  0 0 0 0 .1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
-.sswrap{max-width:900px;margin:0 auto;padding:0 24px 140px;position:relative;z-index:2}
+.sswrap{max-width:900px;margin:0 auto;padding:0 24px 72px;position:relative;z-index:2}
 .ssdraft{background:#0A0A0A;color:#D6D3C4;font-family:var(--mono);font-size:12px;letter-spacing:.06em;padding:10px 24px;text-align:center;position:relative;z-index:2}
 .sstop{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
 .sstop a.home{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:22px;letter-spacing:-.03em;color:#0A0A0A;text-decoration:none}
@@ -22,10 +68,10 @@ body.ss::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
 .ssartimg{display:block;width:100%;height:auto;margin:0 0 20px;border:1px solid #0A0A0A;filter:grayscale(1) contrast(1.05)}
 .ssblurb{font-size:20px;line-height:1.55;margin:0 0 24px;max-width:720px}
 .ssall{display:flex;align-items:center;gap:16px;margin:0 0 28px}
-.ss .btn{border-color:#0A0A0A;color:#0A0A0A;background:none}
-.ss .btn:hover{background:#0A0A0A;color:#D6D3C4}
-.ss .btn.k{background:#0A0A0A;color:#D6D3C4}
-.ss .btn.k:hover{background:var(--y);color:#0A0A0A}
+#signal .btn{border-color:#0A0A0A;color:#0A0A0A;background:none}
+#signal .btn:hover{background:#0A0A0A;color:#D6D3C4}
+#signal .btn.k{background:#0A0A0A;color:#D6D3C4}
+#signal .btn.k:hover{background:var(--y);color:#0A0A0A}
 .ssall .num,.ssx .num{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:#4A4A44}
 .sslist{list-style:none;margin:0;padding:0;border-top:1px solid #0A0A0A}
 .sslist li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:18px;padding:22px 0;border-bottom:1px solid rgba(10,10,10,.3);align-items:start}
@@ -40,142 +86,405 @@ body.ss::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
 .ssx p{font-size:18px;line-height:1.5;margin:0 0 16px;max-width:700px}
 .ssfoot{border-top:3px double #0A0A0A;margin-top:36px;padding:16px 0 0;font-size:16px;line-height:1.5;color:#0A0A0A;max-width:700px}
 .ssfoot a{color:#0A0A0A}
-/* the player that comes up from the bottom */
-.ssplayer{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#0A0A0A;color:#E4E1D6;border-top:1.5px solid var(--y);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center;padding:12px 20px calc(12px + env(safe-area-inset-bottom))}
-.ssplayer[hidden]{display:none}
-.ssplayer b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ssplayer span.sub{display:block;font-family:var(--mono);font-size:12px;color:#B4B4AE;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ssbar{grid-column:1/-1;height:6px;background:#2E2E2E;cursor:pointer}
-.ssbar i{display:block;height:100%;width:0;background:var(--y)}
-.ssctl{display:flex;gap:8px;align-items:center}
-.ssctl button{min-width:48px;height:48px;background:none;border:1px solid #E4E1D6;color:#E4E1D6;font:400 14px var(--mono);cursor:pointer;padding:0 12px}
-.ssctl button.y{background:var(--y);border-color:var(--y);color:#0A0A0A;font-weight:700}
-.ssctl .left{font-family:var(--mono);font-size:12px;color:#B4B4AE;min-width:40px;text-align:right}
-@media (max-width:560px){.sslist li{grid-template-columns:48px minmax(0,1fr);gap:14px}.sslist .playbtn{width:48px;height:48px}.ssblurb{font-size:18px}.ssplayer{grid-template-columns:minmax(0,1fr)}.ssctl{justify-content:space-between}.ssctl button{flex:1 1 0}.ssctl .left{display:none}}
-</style></head>
-<body class="ss">
+.sslist li.on h2{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-color:#0A0A0A}
+#signal a:focus-visible,#signal button:focus-visible{outline-color:#0A0A0A}
+</style>
+<section id="signal">
 <div class="ssdraft">draft · not linked from the site · not visible to search engines</div>
 <div class="sswrap">
-  <div class="sstop"><a class="home" href="../../"><img src="../../assets/eye.svg" alt="" width="26" height="26">squelch</a></div>
   <div class="ssline"><span>Sunday 13 December 2026</span><span>issue 01</span><span>17 shows</span></div>
   <header class="sshead"><h1>The Sunday<br>Signal.</h1></header>
   <div class="ssart">[ your image, 16:9 ]</div>
   <p class="ssblurb">Seventeen shows put out an episode this week, better than thirty hours of it, made by people who do this because they want to. That is a lot of good listening for one Sunday. So here is one stretch from each, a few minutes apiece, including a man designing a video game about the queue for an airplane toilet. Hit play all and see who you&#x27;d like to hear more of.</p>
-  <div class="ssall"><button class="btn k" type="button" id="playall">▶ play all</button><span class="num">17 clips · 48 min</span></div>
-  <ol class="sslist" id="list">
-    <li data-src="https://op3.dev/e/media.bowlafterbowl.com/episodes/audio/Episode-471.mp3" data-a="9340" data-b="9480" data-show="Bowl After Bowl">
+  <div class="ssall"><button class="btn k" type="button" id="sigall">▶ play all</button><span class="num">17 clips · 48 min</span></div>
+  <ol class="sslist" id="siglist">
+    <li data-audio="https://op3.dev/e/media.bowlafterbowl.com/episodes/audio/Episode-471.mp3" data-a="9340" data-b="9480" data-show="bowl-after-bowl" data-ep="Episode 471 ★ What the Moistures Are">
       <button class="playbtn" type="button" aria-label="Play this Bowl After Bowl clip">▶</button>
-      <div><h2>Which floor is the fire on?</h2><p>Tech executives are panicking in public about encryption without saying what&#x27;s actually broken. The hosts would like a floor number before anyone grabs an extinguisher.</p><small><a href="../../show/bowl-after-bowl/">Bowl After Bowl</a> · 9 December 2026 · 2:20 · <a href="https://squelch.guide/c/bowl-after-bowl/11vgpzm/?a=9340&amp;b=9480">share</a></small></div>
+      <div><h2>Which floor is the fire on?</h2><p>Tech executives are panicking in public about encryption without saying what&#x27;s actually broken. The hosts would like a floor number before anyone grabs an extinguisher.</p><small><a href="show/bowl-after-bowl/">Bowl After Bowl</a> · 9 December 2026 · 2:20 · <a href="https://squelch.guide/c/bowl-after-bowl/11vgpzm/?a=9340&amp;b=9480">share</a></small></div>
     </li>
-    <li data-src="https://media.blubrry.com/dhunplugged/www.dhunplugged.com/podcasts/dh_episode828.mp3" data-a="2180" data-b="2330" data-show="DH Unplugged">
+    <li data-audio="https://media.blubrry.com/dhunplugged/www.dhunplugged.com/podcasts/dh_episode828.mp3" data-a="2180" data-b="2330" data-show="dh-unplugged" data-ep="DHUnplugged #828: Post Quantum Christmas">
       <button class="playbtn" type="button" aria-label="Play this DH Unplugged clip">▶</button>
-      <div><h2>The secret stockpile.</h2><p>Spy agencies hoard software holes the way some men hoard coffee cans of screws. The worry is a machine patient enough to find the lot.</p><small><a href="../../show/dh-unplugged/">DH Unplugged</a> · 9 December 2026 · 2:30 · <a href="https://squelch.guide/c/dh-unplugged/12crmcs/?a=2180&amp;b=2330">share</a></small></div>
+      <div><h2>The secret stockpile.</h2><p>Spy agencies hoard software holes the way some men hoard coffee cans of screws. The worry is a machine patient enough to find the lot.</p><small><a href="show/dh-unplugged/">DH Unplugged</a> · 9 December 2026 · 2:30 · <a href="https://squelch.guide/c/dh-unplugged/12crmcs/?a=2180&amp;b=2330">share</a></small></div>
     </li>
-    <li data-src="https://media.blubrry.com/3835981/content.blubrry.com/3835981/GOD_47_I_m_Telling_Mom.mp3" data-a="1342" data-b="1478" data-show="Grumpy Old Dames">
+    <li data-audio="https://media.blubrry.com/3835981/content.blubrry.com/3835981/GOD_47_I_m_Telling_Mom.mp3" data-a="1342" data-b="1478" data-show="grumpy-old-dames" data-ep="Episode 47 &quot;I&#x27;m Telling Mom!&quot;">
       <button class="playbtn" type="button" aria-label="Play this Grumpy Old Dames clip">▶</button>
-      <div><h2>FDR tried to move Thanksgiving.</h2><p>In 1939 the president shifted the holiday a week earlier to stretch the shopping season. Congress put it back, and the Dames give him a boo for trying.</p><small><a href="../../show/grumpy-old-dames/">Grumpy Old Dames</a> · 12 December 2026 · 2:16 · <a href="https://squelch.guide/c/grumpy-old-dames/g1bqaf/?a=1342&amp;b=1478">share</a></small></div>
+      <div><h2>FDR tried to move Thanksgiving.</h2><p>In 1939 the president shifted the holiday a week earlier to stretch the shopping season. Congress put it back, and the Dames give him a boo for trying.</p><small><a href="show/grumpy-old-dames/">Grumpy Old Dames</a> · 12 December 2026 · 2:16 · <a href="https://squelch.guide/c/grumpy-old-dames/g1bqaf/?a=1342&amp;b=1478">share</a></small></div>
     </li>
-    <li data-src="https://feed.homegrownhits.xyz/assets/episodes/episode-162.mp3" data-a="0" data-b="180" data-show="Homegrown Hits">
+    <li data-audio="https://feed.homegrownhits.xyz/assets/episodes/episode-162.mp3" data-a="0" data-b="180" data-show="homegrown-hits" data-ep="Homegrown Hits - Episode 162">
       <button class="playbtn" type="button" aria-label="Play this Homegrown Hits clip">▶</button>
-      <div><h2>Episode 162.</h2><p>A music show, so there&#x27;s nothing to quote. Start at the top and let it play.</p><small><a href="../../show/homegrown-hits/">Homegrown Hits</a> · 10 December 2026 · 3:00 · <a href="https://squelch.guide/c/homegrown-hits/7tja76/?a=0&amp;b=180">share</a></small></div>
+      <div><h2>Episode 162.</h2><p>A music show, so there&#x27;s nothing to quote. Start at the top and let it play.</p><small><a href="show/homegrown-hits/">Homegrown Hits</a> · 10 December 2026 · 3:00 · <a href="https://squelch.guide/c/homegrown-hits/7tja76/?a=0&amp;b=180">share</a></small></div>
     </li>
-    <li data-src="https://www.buzzsprout.com/2047516/episodes/20257840-189-guns-courts-and-escalation.mp3" data-a="4198" data-b="4410" data-show="Just Two Good Old Boys">
+    <li data-audio="https://www.buzzsprout.com/2047516/episodes/20257840-189-guns-courts-and-escalation.mp3" data-a="4198" data-b="4410" data-show="just-two-good-old-boys" data-ep="189 Guns Courts And Escalation">
       <button class="playbtn" type="button" aria-label="Play this Just Two Good Old Boys clip">▶</button>
-      <div><h2>Take the R and the D off the ballot.</h2><p>The proposal is to print the names and leave off the party. Anyone who can&#x27;t tell the candidates apart without the letter can sit that race out.</p><small><a href="../../show/just-two-good-old-boys/">Just Two Good Old Boys</a> · 11 December 2026 · 3:32 · <a href="https://squelch.guide/c/just-two-good-old-boys/f72w4q/?a=4198&amp;b=4410">share</a></small></div>
+      <div><h2>Take the R and the D off the ballot.</h2><p>The proposal is to print the names and leave off the party. Anyone who can&#x27;t tell the candidates apart without the letter can sit that race out.</p><small><a href="show/just-two-good-old-boys/">Just Two Good Old Boys</a> · 11 December 2026 · 3:32 · <a href="https://squelch.guide/c/just-two-good-old-boys/f72w4q/?a=4198&amp;b=4410">share</a></small></div>
     </li>
-    <li data-src="https://op3.dev/e/mmo.show/podcast-download/5371/248.mp3" data-a="5280" data-b="5400" data-show="Millennial Media Offensive">
+    <li data-audio="https://op3.dev/e/mmo.show/podcast-download/5371/248.mp3" data-a="5280" data-b="5400" data-show="mmo" data-ep="MMO #248 – Indigenous Persons of Space">
       <button class="playbtn" type="button" aria-label="Play this Millennial Media Offensive clip">▶</button>
-      <div><h2>Indigenous people of space.</h2><p>A headline credited to the Pentagon, which nobody on the show could source and everybody enjoyed anyway.</p><small><a href="../../show/mmo/">Millennial Media Offensive</a> · 9 December 2026 · 2:00 · <a href="https://squelch.guide/c/mmo/1vprjrq/?a=5280&amp;b=5400">share</a></small></div>
+      <div><h2>Indigenous people of space.</h2><p>A headline credited to the Pentagon, which nobody on the show could source and everybody enjoyed anyway.</p><small><a href="show/mmo/">Millennial Media Offensive</a> · 9 December 2026 · 2:00 · <a href="https://squelch.guide/c/mmo/1vprjrq/?a=5280&amp;b=5400">share</a></small></div>
     </li>
-    <li data-src="https://mmmusic.show/podcast/166th_edition/MMMusic_166_final.mp3" data-a="0" data-b="180" data-show="Mutton, Mead &amp; Music">
+    <li data-audio="https://mmmusic.show/podcast/166th_edition/MMMusic_166_final.mp3" data-a="0" data-b="180" data-show="mutton-mead-music" data-ep="166th Edition">
       <button class="playbtn" type="button" aria-label="Play this Mutton, Mead &amp; Music clip">▶</button>
-      <div><h2>166th Edition.</h2><p>Also music. Same instructions.</p><small><a href="../../show/mutton-mead-music/">Mutton, Mead &amp; Music</a> · 11 December 2026 · 3:00 · <a href="https://squelch.guide/c/mutton-mead-music/1ybap3r/?a=0&amp;b=180">share</a></small></div>
+      <div><h2>166th Edition.</h2><p>Also music. Same instructions.</p><small><a href="show/mutton-mead-music/">Mutton, Mead &amp; Music</a> · 11 December 2026 · 3:00 · <a href="https://squelch.guide/c/mutton-mead-music/1ybap3r/?a=0&amp;b=180">share</a></small></div>
     </li>
-    <li data-src="https://nicktherat.com/radio/Nick%20the%20Rat%20S1E569.mp3" data-a="612" data-b="790" data-show="Nick the Rat Radio">
+    <li data-audio="https://nicktherat.com/radio/Nick%20the%20Rat%20S1E569.mp3" data-a="612" data-b="790" data-show="nick-the-rat" data-ep="GURPS Gospel">
       <button class="playbtn" type="button" aria-label="Play this Nick the Rat Radio clip">▶</button>
-      <div><h2>A six pack of seltzer.</h2><p>The federal hemp ban, reviewed by a man holding the product. He doubts the black market is about to start dealing in fizzy water.</p><small><a href="../../show/nick-the-rat/">Nick the Rat Radio</a> · 9 December 2026 · 2:58 · <a href="https://squelch.guide/c/nick-the-rat/6k06ec/?a=612&amp;b=790">share</a></small></div>
+      <div><h2>A six pack of seltzer.</h2><p>The federal hemp ban, reviewed by a man holding the product. He doubts the black market is about to start dealing in fizzy water.</p><small><a href="show/nick-the-rat/">Nick the Rat Radio</a> · 9 December 2026 · 2:58 · <a href="https://squelch.guide/c/nick-the-rat/6k06ec/?a=612&amp;b=790">share</a></small></div>
     </li>
-    <li data-src="https://content.rss.com/episodes/351126/3398437/noid/2026_12_09_23_37_06_26ffbc84-e40c-4add-8f85-d75c7d4c2931.mp3" data-a="1296" data-b="1500" data-show="NO ID">
+    <li data-audio="https://content.rss.com/episodes/351126/3398437/noid/2026_12_09_23_37_06_26ffbc84-e40c-4add-8f85-d75c7d4c2931.mp3" data-a="1296" data-b="1500" data-show="no-id" data-ep="58 - Incompetent Targeting">
       <button class="playbtn" type="button" aria-label="Play this NO ID clip">▶</button>
-      <div><h2>Three for the price of two.</h2><p>A network news report on a new weight-loss injection, played back so you can hear how closely it resembles the commercial.</p><small><a href="../../show/no-id/">NO ID</a> · 10 December 2026 · 3:24 · <a href="https://squelch.guide/c/no-id/1c2apay/?a=1296&amp;b=1500">share</a></small></div>
+      <div><h2>Three for the price of two.</h2><p>A network news report on a new weight-loss injection, played back so you can hear how closely it resembles the commercial.</p><small><a href="show/no-id/">NO ID</a> · 10 December 2026 · 3:24 · <a href="https://squelch.guide/c/no-id/1c2apay/?a=1296&amp;b=1500">share</a></small></div>
     </li>
-    <li data-src="https://traffic.libsyn.com/clean/secure/ourbigdumbmouth/OBDM1448.mp3?dest-id=35324" data-a="6046" data-b="6290" data-show="Our Big Dumb Mouth">
+    <li data-audio="https://traffic.libsyn.com/clean/secure/ourbigdumbmouth/OBDM1448.mp3?dest-id=35324" data-a="6046" data-b="6290" data-show="obdm" data-ep="OBDM1448 - The 10 Biggest Conspiracy Theories Ever | Epstein&#x27;s Jerky Emails | Macy&#x27;s Time Warp">
       <button class="playbtn" type="button" aria-label="Play this Our Big Dumb Mouth clip">▶</button>
-      <div><h2>Air Rage.</h2><p>Mike is building a video game about being an airline passenger. The core gameplay, as far as anyone can tell, is the line for the bathroom.</p><small><a href="../../show/obdm/">Our Big Dumb Mouth</a> · 12 December 2026 · 4:04 · <a href="https://squelch.guide/c/obdm/1t480lr/?a=6046&amp;b=6290">share</a></small></div>
+      <div><h2>Air Rage.</h2><p>Mike is building a video game about being an airline passenger. The core gameplay, as far as anyone can tell, is the line for the bathroom.</p><small><a href="show/obdm/">Our Big Dumb Mouth</a> · 12 December 2026 · 4:04 · <a href="https://squelch.guide/c/obdm/1t480lr/?a=6046&amp;b=6290">share</a></small></div>
     </li>
-    <li data-src="https://planetrage.show/podcasts/planetrage_0247.mp3" data-a="8045" data-b="8190" data-show="Planet Rage">
+    <li data-audio="https://planetrage.show/podcasts/planetrage_0247.mp3" data-a="8045" data-b="8190" data-show="planet-rage" data-ep="Planet Rage #0247 – Shitty Of Shitcago">
       <button class="playbtn" type="button" aria-label="Play this Planet Rage clip">▶</button>
-      <div><h2>Do the reading.</h2><p>The complaint is that Supreme Court justices will rule on guns without bothering to learn how one works.</p><small><a href="../../show/planet-rage/">Planet Rage</a> · 7 December 2026 · 2:25 · <a href="https://squelch.guide/c/planet-rage/1vtsxda/?a=8045&amp;b=8190">share</a></small></div>
+      <div><h2>Do the reading.</h2><p>The complaint is that Supreme Court justices will rule on guns without bothering to learn how one works.</p><small><a href="show/planet-rage/">Planet Rage</a> · 7 December 2026 · 2:25 · <a href="https://squelch.guide/c/planet-rage/1vtsxda/?a=8045&amp;b=8190">share</a></small></div>
     </li>
-    <li data-src="https://op3.dev/e/files.curry.com/PC20-280-2026-12-11-Final.mp3" data-a="4897" data-b="5080" data-show="Podcasting 2.0">
+    <li data-audio="https://op3.dev/e/files.curry.com/PC20-280-2026-12-11-Final.mp3" data-a="4897" data-b="5080" data-show="podcasting-2-0" data-ep="Episode 280: &quot;Cridle Tickle&quot;">
       <button class="playbtn" type="button" aria-label="Play this Podcasting 2.0 clip">▶</button>
-      <div><h2>The six emails.</h2><p>The Podcast Index inbox gets the same six messages forever, including one from a man who deleted his own podcast and wants it removed from everywhere, immediately. A bot is being trained to reply.</p><small><a href="../../show/podcasting-2-0/">Podcasting 2.0</a> · 11 December 2026 · 3:03 · <a href="https://squelch.guide/c/podcasting-2-0/6gjnm3/?a=4897&amp;b=5080">share</a></small></div>
+      <div><h2>The six emails.</h2><p>The Podcast Index inbox gets the same six messages forever, including one from a man who deleted his own podcast and wants it removed from everywhere, immediately. A bot is being trained to reply.</p><small><a href="show/podcasting-2-0/">Podcasting 2.0</a> · 11 December 2026 · 3:03 · <a href="https://squelch.guide/c/podcasting-2-0/6gjnm3/?a=4897&amp;b=5080">share</a></small></div>
     </li>
-    <li data-src="http://randumbthoughts.com/podcastfiles/randumbthoughts_0379.mp3" data-a="400" data-b="529" data-show="Randumb Thoughts">
+    <li data-audio="http://randumbthoughts.com/podcastfiles/randumbthoughts_0379.mp3" data-a="400" data-b="529" data-show="randumb-thoughts" data-ep="Episode #379 – AI Arms Race – Randumb Thoughts Podcast">
       <button class="playbtn" type="button" aria-label="Play this Randumb Thoughts clip">▶</button>
-      <div><h2>No gift card for Grok.</h2><p>Darren&#x27;s Christmas list is made of AI subscriptions. Most of them can&#x27;t be bought as a present, which is a hell of a gap in the market.</p><small><a href="../../show/randumb-thoughts/">Randumb Thoughts</a> · 9 December 2026 · 2:09 · <a href="https://squelch.guide/c/randumb-thoughts/ztqoon/?a=400&amp;b=529">share</a></small></div>
+      <div><h2>No gift card for Grok.</h2><p>Darren&#x27;s Christmas list is made of AI subscriptions. Most of them can&#x27;t be bought as a present, which is a hell of a gap in the market.</p><small><a href="show/randumb-thoughts/">Randumb Thoughts</a> · 9 December 2026 · 2:09 · <a href="https://squelch.guide/c/randumb-thoughts/ztqoon/?a=400&amp;b=529">share</a></small></div>
     </li>
-    <li data-src="https://scanningpodcast.com/media/episodes/2d7cf41a-162e-4900-8e82-b8e008aad597/678c8599-8764-419d-97ba-54f55d3135bd.mp3" data-a="1400" data-b="1600" data-show="Scanning Podcast">
+    <li data-audio="https://scanningpodcast.com/media/episodes/2d7cf41a-162e-4900-8e82-b8e008aad597/678c8599-8764-419d-97ba-54f55d3135bd.mp3" data-a="1400" data-b="1600" data-show="scanning" data-ep="SCANNING 006 - ALLEY ABBA">
       <button class="playbtn" type="button" aria-label="Play this Scanning Podcast clip">▶</button>
-      <div><h2>The clown show.</h2><p>A Senate hearing on how Nvidia&#x27;s chips reached China, with at least one senator who hadn&#x27;t grasped that companies get registered in Singapore.</p><small><a href="../../show/scanning/">Scanning Podcast</a> · 9 December 2026 · 3:20 · <a href="https://squelch.guide/c/scanning/1f8vjce/?a=1400&amp;b=1600">share</a></small></div>
+      <div><h2>The clown show.</h2><p>A Senate hearing on how Nvidia&#x27;s chips reached China, with at least one senator who hadn&#x27;t grasped that companies get registered in Singapore.</p><small><a href="show/scanning/">Scanning Podcast</a> · 9 December 2026 · 3:20 · <a href="https://squelch.guide/c/scanning/1f8vjce/?a=1400&amp;b=1600">share</a></small></div>
     </li>
-    <li data-src="https://unrelenting.show/podcasts/unrelenting_0215.mp3" data-a="420" data-b="534" data-show="Unrelenting">
+    <li data-audio="https://unrelenting.show/podcasts/unrelenting_0215.mp3" data-a="420" data-b="534" data-show="unrelenting" data-ep="215: Titanium Wallet">
       <button class="playbtn" type="button" aria-label="Play this Unrelenting clip">▶</button>
-      <div><h2>Bounce wrists, swap info.</h2><p>Amazon made a bracelet that trades contact details when two of them touch. The hosts work out the handshake.</p><small><a href="../../show/unrelenting/">Unrelenting</a> · 11 December 2026 · 1:54 · <a href="https://squelch.guide/c/unrelenting/1793d6h/?a=420&amp;b=534">share</a></small></div>
+      <div><h2>Bounce wrists, swap info.</h2><p>Amazon made a bracelet that trades contact details when two of them touch. The hosts work out the handshake.</p><small><a href="show/unrelenting/">Unrelenting</a> · 11 December 2026 · 1:54 · <a href="https://squelch.guide/c/unrelenting/1793d6h/?a=420&amp;b=534">share</a></small></div>
     </li>
-    <li data-src="https://content.rss.com/episodes/342741/3404905/we-get-to-do-this/2026_12_10_19_27_26_905e58de-d1a1-4f1c-b3b5-73c9a142ede7.mp3" data-a="3300" data-b="3480" data-show="We Get To Do This">
+    <li data-audio="https://content.rss.com/episodes/342741/3404905/we-get-to-do-this/2026_12_10_19_27_26_905e58de-d1a1-4f1c-b3b5-73c9a142ede7.mp3" data-a="3300" data-b="3480" data-show="we-get-to-do-this" data-ep="This is how it starts ...">
       <button class="playbtn" type="button" aria-label="Play this We Get To Do This clip">▶</button>
-      <div><h2>Q-Day is the new Y2K.</h2><p>Adam Curry spent 1999 making a public company Y2K compliant and resenting it. He recognises the sales pitch coming back around.</p><small><a href="../../show/we-get-to-do-this/">We Get To Do This</a> · 10 December 2026 · 3:00 · <a href="https://squelch.guide/c/we-get-to-do-this/cy3c4z/?a=3300&amp;b=3480">share</a></small></div>
+      <div><h2>Q-Day is the new Y2K.</h2><p>Adam Curry spent 1999 making a public company Y2K compliant and resenting it. He recognises the sales pitch coming back around.</p><small><a href="show/we-get-to-do-this/">We Get To Do This</a> · 10 December 2026 · 3:00 · <a href="https://squelch.guide/c/we-get-to-do-this/cy3c4z/?a=3300&amp;b=3480">share</a></small></div>
     </li>
-    <li data-src="https://traffic.megaphone.fm/KHWTP5093715841.mp3" data-a="56" data-b="230" data-show="Who Are These Broadcasters?">
+    <li data-audio="https://traffic.megaphone.fm/KHWTP5093715841.mp3" data-a="56" data-b="230" data-show="who-are-these-broadcasters" data-ep="Ep176 - Kissmas ‘26 with Don Jamieson &amp; Eric Zane Juvenile Delinquent">
       <button class="playbtn" type="button" aria-label="Play this Who Are These Broadcasters? clip">▶</button>
-      <div><h2>Cold gin.</h2><p>The annual Kiss episode opens with a full Paul Stanley stage-banter impression, which is the correct way to open anything.</p><small><a href="../../show/who-are-these-broadcasters/">Who Are These Broadcasters?</a> · 9 December 2026 · 2:54 · <a href="https://squelch.guide/c/who-are-these-broadcasters/jwkem0/?a=56&amp;b=230">share</a></small></div>
+      <div><h2>Cold gin.</h2><p>The annual Kiss episode opens with a full Paul Stanley stage-banter impression, which is the correct way to open anything.</p><small><a href="show/who-are-these-broadcasters/">Who Are These Broadcasters?</a> · 9 December 2026 · 2:54 · <a href="https://squelch.guide/c/who-are-these-broadcasters/jwkem0/?a=56&amp;b=230">share</a></small></div>
     </li>
   </ol>
   <section class="ssx">
     <span class="num">crosstalk</span>
     <h2>Supreme Court.</h2>
     <p>7 shows got into it this week: Bowl After Bowl, Just Two Good Old Boys, Millennial Media Offensive, NO ID, Planet Rage, Scanning Podcast and Unrelenting.</p>
-    <a class="btn" href="../../topic/supreme-court/">hear every take ›</a>
+    <a class="btn" href="topic/supreme-court/">hear every take ›</a>
   </section>
-  <p class="ssfoot">These are the shows' own recordings. If one of them improved your Sunday, <a href="../../support/">send its host a few dollars</a>.</p>
+  <p class="ssfoot">These are the shows' own recordings. If one of them improved your Sunday, <a href="support/">send its host a few dollars</a>.</p>
 </div>
-<div class="ssplayer" id="pl" hidden>
-  <div><b id="plt"></b><span class="sub" id="pls"></span></div>
-  <div class="ssctl"><span class="left" id="pll"></span><button type="button" id="plprev" aria-label="Previous">‹</button><button type="button" class="y" id="plpp" aria-label="Pause">❚❚</button><button type="button" id="plnext" aria-label="Next">›</button><button type="button" id="plx" aria-label="Close">✕</button></div>
-  <div class="ssbar" id="plbar"><i id="plfill"></i></div>
+</section>
+
+<section class="hero" aria-label="Introduction">
+  <img class="heroimg" alt="A man in a suit and a tinfoil hat, wearing headphones, tunes a vintage radio in a dark room" src="assets/hero.jpg" srcset="assets/hero-1000.jpg 1000w, assets/hero.jpg 2000w" sizes="116vw" width="2000" height="1131" fetchpriority="high" decoding="async">
+  <div class="wrap">
+    <div>
+      <h1>Cut the noise.<br>Hear the <em>signal.</em></h1>
+      <p class="sub">Mass media reads you the script. These independent podcasts pick it apart.</p>
+      <div class="lead">
+        <div class="acts two">
+          <button class="btn" type="button" id="herotrend">► trending topics</button>
+          <button class="btn" type="button" id="herospin">► spin the dial</button>
+        </div>
+      </div>
+    </div>
+    <aside class="next" aria-label="Live next">
+      <h3 class="lab">live next · your time</h3>
+      <ol id="nextlist"></ol>
+      <a class="streamlink" id="streamlink" href="https://voidzero.stream/">* voidzero stream: live shows + repeats ›</a>
+    </aside>
+  </div>
+</section>
+
+<section class="spec" aria-label="What you'll find here">
+  <div class="wrap">
+    <dl>
+      <div><dt>what's here</dt><dd>An antidote to mass media. Independent podcasts that are nobody's mouthpiece.</dd></div>
+      <div><dt>what they cover</dt><dd>Media, politics, tech, AI, money and culture, read between the lines.</dd></div>
+      <div><dt>advertisers</dt><dd>None. Nobody to keep happy.</dd></div>
+      <div><dt>paid for by</dt><dd>Listeners who choose to chip in. Free to hear, no paywall. That's value for value, or V4V.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="blk" id="dial">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">01 / the dial</span><h2>Find your next<br>V4V podcast.</h2></div>
+      <p>Don't know these shows yet? Spin the dial and land in the middle of one. Stay if it grabs you, spin again if it doesn't. V4V is value for value: every show is free to hear, with no ads. If one's worth something to you, give something back. Your call.</p>
+    </div>
+    <div class="rig" id="rig">
+      <div class="knobside">
+        <span class="screw a"></span><span class="screw b"></span><span class="screw c"></span><span class="screw d"></span>
+        <span class="lab">squelch · tune</span>
+        <button class="knob" id="knob" type="button" aria-label="Turn the dial to a random segment"></button>
+        <div class="scale" aria-hidden="true"><span class="needle" id="needle"></span></div>
+        <span class="lab">click the knob or press “turn the dial”</span>
+      </div>
+      <div class="read">
+        <div class="lcd" aria-live="polite">
+          <div class="lcdtop"><span class="lab" id="freq">ch -- / --</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+          <div class="show" id="dshow">Ready when you are</div>
+          <div class="ep" id="dep">Turn the dial to start.</div>
+          <div class="ch" id="dch"></div>
+        </div>
+        <div class="acts">
+          <button class="btn y" id="spin" type="button">↻ turn the dial</button>
+          <button class="btn" id="keep" type="button" aria-pressed="false">► keep listening</button>
+        </div>
+        <div class="links" id="dlinks"></div>
+        <button class="btn sm mine" type="button" aria-pressed="false" hidden>★ my shows only</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="crosstalk">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">02 / crosstalk</span><h2>Trending<br>topics.</h2></div>
+      <div>
+        <p>What the shows are talking about this week. Pick a topic and hear each host's take, back to back.</p>
+      </div>
+    </div>
+    <form class="search" id="searchform" role="search">
+      <label class="lab" for="q">or search everything that was said</label>
+      <div class="searchrow"><input id="q" type="search" placeholder="a name, a place, a word…" autocomplete="off" enterkeyhint="search"><button class="btn sm y" type="submit">search</button></div>
+    </form>
+    <div class="topics">
+      <div>
+        <div class="tlist" id="tlist"></div>
+      </div>
+      <div class="segs" id="segs" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="cuts" id="deepcuts" hidden>
+  <div class="wrap">
+    <div class="cutshead">
+      <div><span class="num">03 / deep cuts</span><h2>Deep cuts.</h2></div>
+      <p>B-sides from this week. The odd, the funny and the overlooked.</p>
+      <div class="cutacts"><button class="btn" type="button" id="recut" hidden>↻ another set</button><span class="num" id="cutcount"></span></div>
+    </div>
+    <ul id="only"></ul>
+  </div>
+</section>
+
+<dialog class="brief" id="brief" aria-labelledby="brieft">
+  <button class="briefx" type="button" id="briefx" aria-label="Close">✕</button>
+  <span class="num" id="briefs"></span>
+  <h3 id="brieft"></h3>
+  <p id="briefb"></p>
+  <div class="briefacts"><a class="btn y" id="briefgo" href="#" rel="noopener" target="_blank"></a><button class="btn" type="button" id="briefsave" aria-pressed="false"></button></div>
+  <div class="briefnav"><button class="btn" type="button" id="briefprev">‹ previous</button><span class="num" id="briefpos"></span><button class="btn" type="button" id="briefnext">next ›</button></div>
+</dialog>
+<section class="cuts hlband" id="headlines" hidden>
+  <div class="wrap">
+    <div class="hlhead">
+      <div><span class="num">04 / headlines</span><h2>Today's Headlines.</h2>
+        <p class="hllede">Fresh off the wire.</p></div>
+      <p class="hlfresh"><i aria-hidden="true"></i><span id="hlfresh"></span></p>
+    </div>
+    <div class="hlcols">
+      <div class="hlmain">
+        <div class="hl" id="hl"></div>
+        <p class="hlnone" id="hlnone" hidden></p>
+        <div class="hlpager" id="hlpager" hidden><button class="btn" type="button" id="hlnewer">‹ newer</button><span class="num" id="hlpage"></span><button class="btn" type="button" id="hlolder">older ›</button></div>
+      </div>
+      <aside class="hlpick">
+        <span class="num">sections</span>
+        <div class="hlcats" id="hlcats" role="group" aria-label="News sections"></div>
+      </aside>
+    </div>
+    <p class="hlnote">Saved stories stay on this device. What you make of it is your business.</p>
+  </div>
+</section>
+
+<section class="blk" id="shows">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">05 / shows</span><h2>Every show,<br>one page.</h2></div>
+      <p>Tap play for a show's latest episode. Its page has the rest: episodes, live times and how to support it.</p>
+    </div>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<section class="blk" id="schedule">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">06 / schedule</span><h2>Here's what's<br>coming up.</h2></div>
+      <p>Live shows this week. Times are shown in your time zone.</p>
+    </div>
+    <div class="zone">
+      <span class="lab" id="tz">times shown for your time zone</span>
+      <span class="acts"><button class="btn sm mine" type="button" aria-pressed="false" hidden>★ my shows only</button><a class="btn sm" id="cal" href="squelch.ics">+ add all to my calendar</a></span>
+    </div>
+    <div class="sched" id="sched"></div>
+    <div class="drift">
+      <h3 class="lab">no fixed slot</h3>
+      <ul id="drift"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="openmic" hidden>
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">open mic</span><h2>Break squelch.</h2></div>
+      <p>Got something to say? Leave a voice note, up to 90 seconds, about anything. The best ones go into a listeners' edition.</p>
+    </div>
+    <div class="mic" id="mic">
+      <div id="mic-idle">
+        <button class="btn y" type="button" id="mic-rec">● record a voice note</button>
+        <p class="lab">nothing is sent until you press send. you can listen back first.</p>
+      </div>
+      <div id="mic-live" hidden>
+        <div class="mictime" id="mic-time" aria-live="off">1:30</div>
+        <button class="btn y" type="button" id="mic-stop">■ stop</button>
+        <p class="lab">recording… it stops by itself at 90 seconds.</p>
+      </div>
+      <form id="mic-form" hidden>
+        <audio id="mic-play" controls preload="metadata"></audio>
+        <div class="micgrid">
+          <label>name or call sign<input id="mic-name" type="text" maxlength="40" required autocomplete="nickname"></label>
+          <label>X handle <span class="opt">(optional)</span><input id="mic-handle" type="text" maxlength="40" autocomplete="off" placeholder="@"></label>
+          <label class="wide">what's it about? <span class="opt">(optional)</span><input id="mic-about" type="text" maxlength="120" autocomplete="off"></label>
+        </div>
+        <label class="micok"><input id="mic-ok" type="checkbox" required> <span>I'm 18 or older, and I agree Squelch may edit and publish this recording, in whole or in part, on the site and in its podcast.</span></label>
+        <div class="acts2"><button class="btn y" type="submit" id="mic-send">send it</button><button class="btn" type="button" id="mic-redo">start over</button></div>
+      </form>
+      <p class="micmsg" id="mic-msg" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<section class="cuts" id="myclips">
+  <div class="wrap">
+    <div class="cutshead">
+      <div><span class="num">07 / my clips</span><h2>My clips.</h2></div>
+      <p>Your best bits, kept in one place. Every clip you share sends a new listener straight to the show it came from.</p>
+      <div class="cutacts"><span class="num" id="clipcount"></span></div>
+    </div>
+    <div class="clipempty" id="clipempty">
+      <h3>Nothing saved yet.</h3>
+      <ol class="clipsteps">
+        <li><span>1</span>Play any show.</li>
+        <li><span>2</span>Tap “clip this” in the player when you hear something good.</li>
+        <li><span>3</span>Drag the yellow handles to trim it, then save or share.</li>
+      </ol>
+      <button class="btn y" type="button" id="clipstart">► start listening</button>
+    </div>
+    <div class="clipfind" id="clipfind" hidden>
+      <input id="clipq" type="search" placeholder="search your clips…" autocomplete="off" aria-label="Search your clips">
+      <select id="clipshow" aria-label="Show only clips from one show"></select>
+    </div>
+    <div id="cliplist"></div>
+    <button class="btn" type="button" id="clipmore" hidden>show more</button>
+    <p class="clipnote" id="clipnote" hidden>Saved on this device only. They won't follow you to another phone or computer.</p>
+  </div>
+</section>
+
+<section class="blk" id="support">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">support</span><h2>Value for value.</h2></div>
+      <div>
+        <p>Every show here is free to hear. Value for value means that if one's worth something to you, you give back what you think it's worth, straight to the people who make it. Give a lot, a little or nothing. Every listing links to that show's own support page.</p>
+        <a class="btn y" id="supportbtn" href="support/" style="margin-top:18px">donate</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="hosts">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">for show hosts</span><h2>Get the most<br>out of Squelch.</h2></div>
+      <p>Squelch reads your public feed twice an hour. Nothing is copied: audio always plays from your own file. The more your feed says, the more places your show turns up.</p>
+    </div>
+    <ol class="tips">
+      <li><span class="lab">01</span><h3>Add chapters</h3><p>Chapters let Trending topics, Deep cuts and the dial start at the right moment. A chapters file is best. Timestamps in your show notes work too, one per line, like <code>00:16:20 The Nvidia hearings</code>.</p></li>
+      <li><span class="lab">02</span><h3>Name the topic in the title</h3><p>Topics are matched by name: people, companies, places, events. “Nvidia hearings and Jensen Huang” gets found. “Segment 3” doesn't.</p></li>
+      <li><span class="lab">03</span><h3>Publish a transcript</h3><p>A transcript in your feed (VTT or SRT) lets Squelch find a topic even when no chapter names it. Without one, Squelch makes a machine transcript of your latest episodes for search only. It's never published.</p></li>
+      <li><span class="lab">04</span><h3>Keep your audio file steady</h3><p>Clips and topic links point to a time in your file. Re-uploading an edited episode, or ads that change its length, moves every one of them.</p></li>
+      <li><span class="lab">05</span><h3>Post your live slot</h3><p>A live item in your feed puts you on the schedule and marks you “live now”. Have a regular slot? Send it and it's listed every week.</p></li>
+      <li><span class="lab">06</span><h3>Add a support link</h3><p>A funding tag in your feed becomes the “support” link on your listing. Your website and artwork come from the feed too.</p></li>
+      <li><span class="lab">07</span><h3>Share your clips</h3><p>Every clip made here links back to your show and plays from your own file. Clip your best moments and post them. Each one is a door into the episode.</p></li>
+      <li><span class="lab">08</span><h3>Join in, fix or opt out</h3><p>Want your show considered, a detail corrected or your listing removed? Use the <a href="#feedback">feedback box</a> or message <a href="https://x.com/moonmatterai" rel="noopener">Scaramanga on X</a>.</p></li>
+    </ol>
+  </div>
+</section>
+<section class="cuts" id="feedback" hidden>
+  <div class="wrap">
+    <div class="cutshead">
+      <div><span class="num">feedback</span><h2>Tell me what's missing.</h2></div>
+      <p>Suggest a show, flag something broken or tell me what would make Squelch better. Every note comes straight to me.</p>
+    </div>
+    <form class="fb" id="fbform" novalidate>
+      <span class="lab" id="fbtl">topic</span>
+      <fieldset class="fbkinds" aria-labelledby="fbtl">
+        <label><input type="radio" name="fbkind" value="add-show" checked><span>show</span></label>
+        <label><input type="radio" name="fbkind" value="broken"><span>bug</span></label>
+        <label><input type="radio" name="fbkind" value="idea"><span>idea</span></label>
+        <label><input type="radio" name="fbkind" value="other"><span>other</span></label>
+      </fieldset>
+      <label class="lab" for="fbmsg">your note</label>
+      <textarea id="fbmsg" rows="5" maxlength="2000" required></textarea>
+      <label class="lab" for="fbwho">how to reach you, if you'd like a reply</label>
+      <input id="fbwho" type="text" maxlength="120" placeholder="X handle or email (optional)" autocomplete="off">
+      <input class="fbtrap" id="fbtrap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="fbgo"><button class="btn y" type="submit" id="fbsend">send it ›</button><span class="lab" id="fbsay" aria-live="polite"></span></div>
+      <p class="fbfine">No account needed. Squelch keeps your note and your contact if you give one. Nothing else.</p>
+    </form>
+    <div class="fbdone" id="fbdone" hidden><h3>Got it. Thank you.</h3><p>Your note is on its way to Scaramanga.</p><button class="btn" type="button" id="fbagain">send another</button></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="me">
+      <img src="assets/scaramanga.jpg" alt="Scaramanga" width="96" height="96" loading="lazy">
+      <div><span class="num">a note from scaramanga</span><h2>Why I built this.</h2></div>
+    </div>
+    <div class="fnote">
+      <p>The best shows I know have no network behind them, no ad budget and no algorithm doing them favors. They have a microphone, something to say and listeners who keep them on the air. That also makes them hard to find.</p>
+      <p>Squelch is my fix. One place to tune in, hear what they're all talking about and pass the good bits on. It's free, it sells nothing and it answers to nobody. Call it a gift to the shows and to everyone who listens.</p>
+      <p>If it sent you somewhere good, tell a friend. If something's missing or broken, <span id="tellme">tell me</span>.</p>
+      <p class="sig">Scaramanga</p>
+      <p class="siglinks"><a class="btn" href="https://x.com/moonmatterai" rel="noopener">find me on X</a><a class="btn" href="support/">donate</a></p>
+    </div>
+    <p class="fine">Squelch is an independent guide. It is not affiliated with any show listed or with Voidzero Community Radio. Every show's name, artwork and audio belong to the people who make it, and audio plays from each show's own feed. Site design and artwork © 2026 Moon Matter Media. <span id="updated"></span></p>
+  </div>
+</footer>
+
+<div class="lb" id="lb" hidden></div>
+<div class="player" id="player" hidden>
+  <div class="clipper" id="clipper" hidden></div>
+  <div class="ptxt"><b id="ptitle"></b><span id="psub"></span></div>
+  <audio id="aud" preload="none"></audio>
+  <div class="pbar">
+    <div class="psegs" id="psegs"></div>
+    <div class="ptm"><span id="pnow">0:00</span><span id="pcount"></span></div>
+  </div>
+  <div class="pbtns">
+    <button class="pib" id="pprev" type="button" aria-label="Previous take" hidden>‹</button>
+    <button class="pib sm" id="prw" type="button" aria-label="Back 15 seconds">−15</button>
+    <button class="pplay" id="pplay" type="button" aria-label="Pause"></button>
+    <button class="pib" id="pnext" type="button" aria-label="Next take" hidden>›</button>
+    <button class="pib sm" id="pff" type="button" aria-label="Forward 15 seconds">+15</button>
+    <button class="btn sm" id="pclip" type="button" aria-pressed="false" hidden>clip this</button>
+    <button class="btn sm pkeep" id="pstay" type="button" hidden>keep listening to this show</button>
+    <button class="linkbtn pmore" id="pmore" type="button" hidden>next take ›</button>
+  </div>
+  <button class="pclose" id="pclose" type="button" aria-label="Close the player">✕</button>
 </div>
-<script>
-(function(){
-  var $=function(i){return document.getElementById(i)}, rows=[].slice.call(document.querySelectorAll("#list li")), aud=new Audio(), cur=-1, all=false;
-  aud.preload="none";
-  function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+("0"+s%60).slice(-2)}
-  function mark(){ rows.forEach(function(r,i){ var on=i===cur; r.classList.toggle("on",on); r.querySelector(".playbtn").textContent=on&&!aud.paused?"❚❚":"▶"; }); $("plpp").textContent=aud.paused?"▶":"❚❚"; }
-  function play(i){
-    if(i<0||i>=rows.length){ stop(); return; }
-    cur=i; var r=rows[i], a=+r.dataset.a;
-    $("plt").textContent=r.querySelector("h2").textContent; $("pls").textContent=r.dataset.show+" · "+(i+1)+" of "+rows.length;
-    $("pl").hidden=false; $("plfill").style.width="0";
-    aud.src=r.dataset.src+"#t="+a;
-    aud.addEventListener("loadedmetadata",function once(){ aud.removeEventListener("loadedmetadata",once); try{ if(Math.abs(aud.currentTime-a)>2) aud.currentTime=a; }catch(e){} });
-    aud.play().then(mark,function(){ mark(); });
-    mark();
-  }
-  function stop(){ aud.pause(); cur=-1; all=false; $("pl").hidden=true; mark(); }
-  aud.addEventListener("timeupdate",function(){
-    if(cur<0) return; var r=rows[cur], a=+r.dataset.a, b=+r.dataset.b, t=aud.currentTime;
-    $("plfill").style.width=Math.max(0,Math.min(100,(t-a)/(b-a)*100))+"%"; $("pll").textContent=fmt(b-t);
-    if(t>=b){ if(all&&cur<rows.length-1) play(cur+1); else stop(); }
-  });
-  aud.addEventListener("play",mark); aud.addEventListener("pause",mark);
-  aud.addEventListener("error",function(){ if(cur<0) return; $("pls").textContent="this one won't play right now"; if(all&&cur<rows.length-1) setTimeout(function(){ play(cur+1); },1200); });
-  $("list").addEventListener("click",function(ev){ var b=ev.target.closest&&ev.target.closest(".playbtn"); if(!b) return; var i=rows.indexOf(b.closest("li")); if(i===cur){ if(aud.paused) aud.play(); else aud.pause(); } else { all=false; play(i); } });
-  $("playall").addEventListener("click",function(){ all=true; play(0); });
-  $("plpp").addEventListener("click",function(){ if(aud.paused) aud.play(); else aud.pause(); });
-  $("plprev").addEventListener("click",function(){ play(Math.max(0,cur-1)); });
-  $("plnext").addEventListener("click",function(){ if(cur<rows.length-1) play(cur+1); else stop(); });
-  $("plx").addEventListener("click",stop);
-  $("plbar").addEventListener("click",function(ev){ if(cur<0) return; var r=rows[cur], a=+r.dataset.a, b=+r.dataset.b, q=this.getBoundingClientRect(); try{ aud.currentTime=a+(b-a)*Math.max(0,Math.min(1,(ev.clientX-q.left)/q.width)); }catch(e){} });
-})();
-</script>
-</body></html>
+
+<script src="data/feed-data.js" defer></script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>

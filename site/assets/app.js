@@ -673,6 +673,30 @@
     });
   }
 
+  // ---------- a page of picked moments (the Sunday Signal): its rows play in the usual player, one after another ----------
+  (function () {
+    var list = document.getElementById("siglist");
+    if (!list) return;
+    var rows = Array.prototype.slice.call(list.querySelectorAll("li[data-audio]"));
+    function go(i, from) {
+      var r = rows[i]; if (!r) return;
+      var id = r.getAttribute("data-show"), sh = byId[id] || { name: id }, a = +r.getAttribute("data-a"), b = +r.getAttribute("data-b");
+      setLocked(false);
+      setTour({ kind: "takes", end: b, pos: i, n: rows.length, go: go,
+        next: function () { if (i + 1 >= rows.length) { setTour(null); return; } go(i + 1); },
+        back: function () { if (i > 0) go(i - 1); } });
+      play({ audio: r.getAttribute("data-audio"), t: from || a, t0: a, title: sh.name, sub: r.querySelector("h2").textContent + " · " + (i + 1) + " of " + rows.length,
+        image: sh.image, show: id, ep: r.getAttribute("data-ep") || "", btn: r.querySelector(".playbtn") });
+      rows.forEach(function (x, k) { x.classList.toggle("on", k === i); });
+    }
+    list.addEventListener("click", function (ev) {
+      var b = ev.target.closest ? ev.target.closest(".playbtn") : null; if (!b) return;
+      track("signal", b.closest("li").getAttribute("data-show")); go(rows.indexOf(b.closest("li")));
+    });
+    var all = document.getElementById("sigall");
+    if (all) all.addEventListener("click", function () { track("signal-all"); go(0); });
+  })();
+
   // ---------- search everything said ----------
   var index = null, loading = false;
   function runSearch(q) {
