@@ -678,6 +678,7 @@
     var list = document.getElementById("siglist");
     if (!list) return;
     var rows = Array.prototype.slice.call(list.querySelectorAll("li[data-audio]"));
+    rows.forEach(function (r) { r.querySelector(".playbtn").innerHTML = PLAY; });
     function go(i, from) {
       var r = rows[i]; if (!r) return;
       var id = r.getAttribute("data-show"), sh = byId[id] || { name: id }, a = +r.getAttribute("data-a"), b = +r.getAttribute("data-b");

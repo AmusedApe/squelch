@@ -76,7 +76,8 @@ body.signal{background:#0A0A0A}
 .sslist{list-style:none;margin:0;padding:0;border-top:1px solid #0A0A0A}
 .sslist li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:18px;padding:22px 0;border-bottom:1px solid rgba(10,10,10,.3);align-items:start}
 .sslist .playbtn{width:56px;height:56px;border:1px solid #0A0A0A;background:none;color:#0A0A0A;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px}
-.sslist .playbtn:hover,.sslist li.on .playbtn{background:#0A0A0A;color:var(--y)}
+.sslist .playbtn svg{fill:#0A0A0A}
+.sslist .playbtn:hover,.sslist li.on .playbtn,.sslist .playbtn.cur{background:var(--y);border-color:#0A0A0A}
 .sslist h2{font-size:clamp(24px,4vw,34px);font-weight:700;letter-spacing:-.03em;line-height:1.08;margin:0 0 8px}
 .sslist p{font-size:18px;line-height:1.5;margin:0 0 10px;max-width:700px}
 .sslist small{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:#4A4A44}
