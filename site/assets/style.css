@@ -745,3 +745,22 @@ footer .fnote .siglinks .btn{padding:0 12px;white-space:nowrap}
 .top nav a[hidden]{display:none}
 @media (max-width:820px){.hlrow{gap:14px;padding:14px 0}.hlrow a{font-size:18px}.hllede{font-size:16px}}
 @media (max-width:560px){.top nav{gap:0 16px}.top nav a span{display:none}}
+
+/* phone menu: one button, the sections open as a list */
+.navtoggle{display:none}
+@media (max-width:700px){
+  .top .wrap{flex-wrap:nowrap;align-items:center;justify-content:space-between;position:relative}
+  .navtoggle{display:flex;flex-direction:column;justify-content:center;gap:6px;width:48px;height:48px;padding:0 11px;background:none;border:1px solid var(--line);cursor:pointer;flex:none}
+  .navtoggle i{display:block;height:2px;background:var(--w);transition:transform .2s,opacity .2s}
+  .top.open .navtoggle{border-color:var(--y)}
+  .top.open .navtoggle i{background:var(--y)}
+  .top.open .navtoggle i:nth-child(1){transform:translateY(8px) rotate(45deg)}
+  .top.open .navtoggle i:nth-child(2){opacity:0}
+  .top.open .navtoggle i:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
+  .top nav{display:none;position:absolute;left:0;right:0;top:100%;z-index:30;flex-direction:column;flex-wrap:nowrap;gap:0;background:var(--k);border-top:1px solid var(--line);border-bottom:1.5px solid var(--y);padding:0 24px 8px;box-shadow:0 24px 40px rgba(0,0,0,.6)}
+  .top.open nav{display:flex}
+  .top nav a{font-size:17px;min-height:56px;border-bottom:1px solid var(--line);justify-content:flex-start}
+  .top nav a span{display:inline-block;width:34px;margin-right:0;color:var(--y);font-size:12px}
+  .top nav .feedicon,.top .wrap>.feedicon{position:static;order:99;margin:6px 0 0 -10px;align-self:flex-start}
+  .top.open{background:var(--k)}
+}

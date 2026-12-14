@@ -698,6 +698,16 @@
     if (all) all.addEventListener("click", function () { track("signal-all"); go(0); });
   })();
 
+  // ---------- phone menu ----------
+  (function () {
+    var b = document.getElementById("navtoggle"), top = document.querySelector(".top"); if (!b || !top) return;
+    function set(open) { top.classList.toggle("open", open); b.setAttribute("aria-expanded", open); b.setAttribute("aria-label", open ? "Close menu" : "Menu"); }
+    b.addEventListener("click", function () { set(!top.classList.contains("open")); });
+    top.querySelector("nav").addEventListener("click", function (ev) { if (ev.target.closest && ev.target.closest("a")) set(false); });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") set(false); });
+    document.addEventListener("click", function (ev) { if (top.classList.contains("open") && !top.contains(ev.target)) set(false); });
+  })();
+
   // ---------- search everything said ----------
   var index = null, loading = false;
   function runSearch(q) {
