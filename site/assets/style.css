@@ -748,7 +748,7 @@ footer .fnote .siglinks .btn{padding:0 12px;white-space:nowrap}
 
 /* phone menu: one button, the sections open as a list */
 .navtoggle{display:none}
-@media (max-width:700px){
+@media (max-width:1040px){
   .top .wrap{flex-wrap:nowrap;align-items:center;justify-content:space-between;position:relative}
   .navtoggle{display:flex;flex-direction:column;justify-content:center;gap:6px;width:48px;height:48px;padding:0 11px;background:none;border:1px solid var(--line);cursor:pointer;flex:none}
   .navtoggle i{display:block;height:2px;background:var(--w);transition:transform .2s,opacity .2s}
@@ -767,5 +767,14 @@ footer .fnote .siglinks .btn{padding:0 12px;white-space:nowrap}
 
 /* the installed app */
 .navapp{display:none}
-@media (max-width:700px){.top nav .navapp:not([hidden]){display:flex;align-items:center;min-height:56px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:0;color:var(--y);font:400 17px var(--mono);text-align:left;cursor:pointer}.top nav .navapp span{display:inline-block;width:34px;color:var(--y);font-size:12px}}
+@media (max-width:1040px){.top nav .navapp:not([hidden]){display:flex;align-items:center;min-height:56px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:0;color:var(--y);font:400 17px var(--mono);text-align:left;cursor:pointer}.top nav .navapp span{display:inline-block;width:34px;color:var(--y);font-size:12px}}
 @media (display-mode:standalone){.top{padding-top:env(safe-area-inset-top)}body{-webkit-user-select:none;user-select:none;overscroll-behavior-y:none}input,textarea{-webkit-user-select:text;user-select:text}}
+
+/* desktop header on one line: logo, links, feed button */
+@media (min-width:1041px){
+  .top .wrap{flex-wrap:nowrap}
+  .top nav{flex-wrap:nowrap;white-space:nowrap;align-items:center;gap:0 22px}
+  .top nav .feedicon{margin-left:auto}
+  .top nav a span{display:none}
+}
+@media (min-width:1240px){.top nav{gap:0 16px}.top nav a span{display:inline;margin-right:4px}}
