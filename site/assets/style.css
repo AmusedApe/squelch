@@ -764,3 +764,8 @@ footer .fnote .siglinks .btn{padding:0 12px;white-space:nowrap}
   .top nav .feedicon,.top .wrap>.feedicon{position:static;order:99;margin:6px 0 0 -10px;align-self:flex-start}
   .top.open{background:var(--k)}
 }
+
+/* the installed app */
+.navapp{display:none}
+@media (max-width:700px){.top nav .navapp:not([hidden]){display:flex;align-items:center;min-height:56px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:0;color:var(--y);font:400 17px var(--mono);text-align:left;cursor:pointer}.top nav .navapp span{display:inline-block;width:34px;color:var(--y);font-size:12px}}
+@media (display-mode:standalone){.top{padding-top:env(safe-area-inset-top)}body{-webkit-user-select:none;user-select:none;overscroll-behavior-y:none}input,textarea{-webkit-user-select:text;user-select:text}}

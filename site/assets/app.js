@@ -215,6 +215,12 @@
     var inline = window.SQUELCH_INLINE && window.SQUELCH_INLINE[url.split("?")[0]];   // single-file build carries its own audio
     aud.src = inline || (url + (meta.t ? "#t=" + Math.floor(meta.t) : ""));
     $("ptitle").textContent = meta.title;
+    if ("mediaSession" in navigator && window.MediaMetadata) {            // what a locked phone or a car screen shows
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({ title: meta.sub || meta.title, artist: meta.title, album: "Squelch",
+          artwork: [{ src: safeUrl(meta.image) || new URL("assets/icon-512.png", document.baseURI).href, sizes: "512x512" }] });
+      } catch (e) {}
+    }
     $("psub").textContent = meta.sub || "";
     player.hidden = false;
     document.body.classList.add("playing");
@@ -698,12 +704,48 @@
     if (all) all.addEventListener("click", function () { track("signal-all"); go(0); });
   })();
 
+  // ---------- the installed app: lock-screen buttons, the no-connection page, and the way to add it ----------
+  (function () {
+    if ("mediaSession" in navigator) {
+      var ms = navigator.mediaSession, on = function (name, fn) { try { ms.setActionHandler(name, fn); } catch (e) {} };
+      on("play", function () { var p = aud.play(); if (p && p.catch) p.catch(function () {}); });
+      on("pause", function () { aud.pause(); });
+      on("seekbackward", function (d) { aud.currentTime = Math.max(0, aud.currentTime - ((d && d.seekOffset) || 15)); });
+      on("seekforward", function (d) { aud.currentTime = aud.currentTime + ((d && d.seekOffset) || 30); });
+      on("nexttrack", function () { if (!$("pnext").hidden) $("pnext").click(); });
+      on("previoustrack", function () { if (!$("pprev").hidden) $("pprev").click(); });
+    }
+    if ("serviceWorker" in navigator && /^https:/.test(location.protocol)) {
+      window.addEventListener("load", function () { navigator.serviceWorker.register(new URL("sw.js", document.baseURI).href).catch(function () {}); });
+    }
+    var installed = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+    var btns = document.querySelectorAll("[data-getapp]"), dlg = document.getElementById("getapp"), ask = null;
+    if (installed || !btns.length || !dlg) return;
+    var ua = navigator.userAgent || "", ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), phone = ios || /Android/.test(ua);
+    function show() { Array.prototype.forEach.call(btns, function (b) { b.hidden = false; }); }
+    window.addEventListener("beforeinstallprompt", function (ev) { ev.preventDefault(); ask = ev; show(); });
+    window.addEventListener("appinstalled", function () { Array.prototype.forEach.call(btns, function (b) { b.hidden = true; }); track("app-installed"); });
+    if (phone) show();                                   // iPhones never offer it themselves, so the way in is always shown there
+    Array.prototype.forEach.call(btns, function (b) {
+      b.addEventListener("click", function () {
+        track("get-app");
+        if (ask) { ask.prompt(); ask = null; return; }
+        $("getappb").textContent = ios ? "Tap the share button in your browser, then Add to Home Screen."
+          : /Android/.test(ua) ? "Open your browser's menu and choose Install app or Add to Home screen."
+          : "Look for the install button in your browser's address bar.";
+        if (dlg.showModal) dlg.showModal();
+      });
+    });
+    $("getappx").addEventListener("click", function () { dlg.close(); });
+    dlg.addEventListener("click", function (ev) { if (ev.target === dlg) dlg.close(); });
+  })();
+
   // ---------- phone menu ----------
   (function () {
     var b = document.getElementById("navtoggle"), top = document.querySelector(".top"); if (!b || !top) return;
     function set(open) { top.classList.toggle("open", open); b.setAttribute("aria-expanded", open); b.setAttribute("aria-label", open ? "Close menu" : "Menu"); }
     b.addEventListener("click", function () { set(!top.classList.contains("open")); });
-    top.querySelector("nav").addEventListener("click", function (ev) { if (ev.target.closest && ev.target.closest("a")) set(false); });
+    top.querySelector("nav").addEventListener("click", function (ev) { if (ev.target.closest && ev.target.closest("a, .navapp")) set(false); });
     document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") set(false); });
     document.addEventListener("click", function (ev) { if (top.classList.contains("open") && !top.contains(ev.target)) set(false); });
   })();

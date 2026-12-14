@@ -527,6 +527,13 @@ PAGE_HEAD = """<!doctype html>
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{card}">
 <link rel="icon" type="image/svg+xml" href="{up}assets/eye.svg">
+<link rel="manifest" href="{up}manifest.webmanifest">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="apple-touch-icon" href="{up}assets/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Squelch">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="alternate" type="application/rss+xml" title="{feedtitle}" href="{feed}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap">
