@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Makes the picture X and other apps show when someone shares a clip: one 1200x630 card per show,
-built from the show's own artwork. Saved to site/cards/<show id>.jpg.
+"""Makes the picture X and other apps show when someone shares a clip: a 1200x630 card built from artwork.
+Each show gets one from its own artwork (site/cards/<show id>.jpg). Each recent episode that has artwork of its own
+gets one too (site/cards/<show id>-<episode key>.jpg); a clip from an episode without one uses the show's card.
 
 Needs:  pip install pillow
 Run:    python3 tools/cards.py feed-data.json            (the data file the updater writes)
         python3 tools/cards.py feed-data.json --only unrelenting
+        python3 tools/cards.py feed-data.json --new-only         (only draw what is missing; what the hourly run does)
 """
 import argparse, io, json, os, sys, urllib.request
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -12,6 +14,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 W, H = 1200, 630
+EPISODES = 5            # how many of a show's newest episodes get a card of their own
 K, WHT, Y, G = (10, 10, 10), (245, 245, 240), (223, 239, 23), (180, 180, 174)
 font = lambda name, size: ImageFont.truetype(os.path.join(HERE, "fonts", name), size)
 
@@ -103,13 +106,33 @@ def main():
     ap.add_argument("data", help="feed-data.json from the updater")
     ap.add_argument("--out", default=os.path.join(ROOT, "site", "cards"))
     ap.add_argument("--only", default="")
+    ap.add_argument("--new-only", action="store_true", help="leave cards that already exist alone")
     a = ap.parse_args()
+    sys.path.insert(0, HERE)
+    from update import clip_key
     os.makedirs(a.out, exist_ok=True)
     shows = json.load(open(a.data, encoding="utf-8"))["shows"]
     only = [x for x in a.only.split(",") if x]
-    made = 0
+    made, wanted = 0, set()
     for s in shows:
         if only and s["id"] not in only:
+            continue
+        # recent episodes with artwork of their own
+        for ep in (s.get("episodes") or [])[:EPISODES]:
+            img = ep.get("image")
+            if not img or img == s.get("image") or not ep.get("audio"):
+                continue
+            name = "%s-%s.jpg" % (s["id"], clip_key(ep["audio"])); wanted.add(name)
+            if os.path.exists(os.path.join(a.out, name)):
+                continue
+            try:
+                make_card(fetch_art(img), s["name"]).save(os.path.join(a.out, name), quality=82, optimize=True, progressive=True)
+                made += 1
+                print("card  %s: %s" % (s["name"], (ep.get("title") or "")[:60]))
+            except Exception as e:
+                wanted.discard(name)
+                print("no episode artwork for %s: %s (%s)" % (s["name"], (ep.get("title") or "")[:50], e))
+        if a.new_only and os.path.exists(os.path.join(a.out, s["id"] + ".jpg")):
             continue
         try:
             art = fetch_art(s["image"]) if s.get("image") else initials_art(s["name"])
@@ -119,7 +142,12 @@ def main():
         make_card(art, s["name"]).save(os.path.join(a.out, s["id"] + ".jpg"), quality=88, optimize=True, progressive=True)
         made += 1
         print("card  %s" % s["name"])
-    print("%d card(s) in %s" % (made, a.out))
+    if not only:                                         # episode cards for episodes that have dropped off the recent list
+        ids = {s["id"] + ".jpg" for s in shows}
+        for f in sorted(os.listdir(a.out)):
+            if f.endswith(".jpg") and f not in ids and f not in wanted:
+                os.remove(os.path.join(a.out, f)); print("gone  %s" % f)
+    print("%d card(s) drawn in %s" % (made, a.out))
 
 
 if __name__ == "__main__":

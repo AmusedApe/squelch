@@ -1219,6 +1219,8 @@ def write_clip_pages(out, site, shows, offline=False):
     for e in entries:
         name, sid = names[e["s"]], e["s"]
         card = "%s/cards/%s.jpg" % (base, sid) if os.path.exists(os.path.join(out, "cards", sid + ".jpg")) else base + "/assets/hero.jpg"
+        if os.path.exists(os.path.join(out, "cards", "%s-%s.jpg" % (sid, e["k"]))):      # the episode's own artwork, when a card was drawn from it
+            card = "%s/cards/%s-%s.jpg" % (base, sid, e["k"])
         d = os.path.join(out, "c", sid, e["k"])
         os.makedirs(d, exist_ok=True)
         title = "Clip · %s: %s" % (name, e["t"]) if e.get("t") else "Clip · %s" % name

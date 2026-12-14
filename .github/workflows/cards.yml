@@ -1,8 +1,11 @@
 name: Make the clip cards
 
-# Draws the picture X and other apps show when someone shares a clip: one per show, from the show's own artwork.
+# Draws the picture X and other apps show when someone shares a clip: one per show from the show's artwork, and one per
+# recent episode that has artwork of its own.
 # The pictures are saved in site/cards/. Runs when the show list changes, or by hand.
 on:
+  schedule:
+    - cron: "23 * * * *"          # hourly: draw a card for any new episode that has artwork of its own
   workflow_dispatch:
     inputs:
       only:
@@ -38,7 +41,7 @@ jobs:
         run: |
           git fetch -q --depth 1 origin run-data
           git show FETCH_HEAD:feed-data.json > /tmp/feed-data.json
-          python tools/cards.py /tmp/feed-data.json --only "${{ inputs.only }}"
+          python tools/cards.py /tmp/feed-data.json --only "${{ inputs.only }}" ${{ github.event_name == 'schedule' && '--new-only' || '' }}
       - name: Save any that changed
         id: save
         run: |
