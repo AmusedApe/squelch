@@ -10,6 +10,7 @@ Reads site/data/shows.json, fetches every show's podcast feed and writes:
 Uses only Python's standard library. Run:  python3 tools/update.py
 """
 import time
+import posixpath
 import argparse, collections, concurrent.futures as cf, datetime as dt, email.utils, html, json, os, re, sys
 import urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
@@ -544,7 +545,7 @@ PAGE_HEAD = """<!doctype html>
 <header class="sp-top"><div class="wrap"><a class="sp-logo" href="{up}"><img src="{up}assets/eye.svg" alt="" width="28" height="28">squelch</a><a class="lab" href="{up}#shows">all shows ›</a></div></header>
 """
 
-SHOW_PAGE = PAGE_HEAD + """<main class="wrap">
+SHOW_PAGE = PAGE_HEAD + """<main class="wrap" data-show="{sid}">
   <section class="sp-head">
     {art}
     <div>
@@ -573,7 +574,7 @@ SHOW_PAGE = PAGE_HEAD + """<main class="wrap">
 </body></html>
 """
 
-EP_PAGE = PAGE_HEAD + """<main class="wrap">
+EP_PAGE = PAGE_HEAD + """<main class="wrap" data-show="{sid}" data-ep="{eptitle}" data-audio="{audio}">
   <p class="sp-crumb lab"><a href="../../../#shows">shows</a> › <a href="../">{name}</a></p>
   <section class="sp-head sp-ephead">
     {art}
@@ -581,7 +582,8 @@ EP_PAGE = PAGE_HEAD + """<main class="wrap">
       <span class="num">episode · {when}{length}</span>
       <h1>{eptitle}</h1>
       <p class="sp-answer">{answer}</p>
-      <audio id="a" controls preload="none" src="{audio}"></audio>
+      <p class="sp-playrow"><button class="btn y" type="button" data-t="0">► play episode</button></p>
+      <noscript><audio id="a" controls preload="none" src="{audio}"></audio></noscript>
       <div class="acts">{buttons}</div>
     </div>
   </section>
@@ -591,8 +593,6 @@ EP_PAGE = PAGE_HEAD + """<main class="wrap">
   <p class="sp-more"><a class="btn" href="../">More from {name} ›</a></p>
 </main>
 <footer class="sp-foot"><div class="wrap"><p class="fine">Squelch is an independent guide and is not affiliated with {name}. The episode's title, notes and audio belong to the people who make the show, and audio plays from the show's own host. <a href="../../../#feedback">Something wrong on this page?</a></p></div></footer>
-<script>(function(){{var m=/^#t=(\\d+)$/.exec(location.hash);if(!m)return;var a=document.getElementById("a"),t=+m[1];a.preload="metadata";a.addEventListener("loadedmetadata",function(){{try{{a.currentTime=t}}catch(x){{}}}},{{once:true}});}})();
-document.addEventListener("click",function(e){{var b=e.target.closest?e.target.closest("[data-t]"):null;if(!b)return;var a=document.getElementById("a");var t=+b.getAttribute("data-t");var go=function(){{try{{a.currentTime=t}}catch(x){{}}a.play()}};if(a.readyState>0)go();else{{a.addEventListener("loadedmetadata",go,{{once:true}});a.load()}}}});</script>
 </body></html>
 """
 
@@ -944,6 +944,41 @@ def write_home_extras(out, site, shows, tpages):
         f.write("\n".join(lines))
 
 
+_SHELL = {}
+def in_shell(out, page, rel):
+    """Puts a show or episode page inside the home page's frame (its header, player and clip tools), with the rest of
+    the home page put away, so an episode played here uses the same player as everywhere else on the site."""
+    if "t" not in _SHELL:
+        try:
+            _SHELL["t"] = open(os.path.join(out, "index.html"), encoding="utf-8").read()
+        except Exception:
+            _SHELL["t"] = ""
+    shell = _SHELL["t"]
+    mh, mm, mf = re.search(r"<head>(.*?)</head>", page, re.S), re.search(r"<main class=\"wrap\"([^>]*)>(.*?)</main>", page, re.S), re.search(r"<footer class=\"sp-foot\">(.*?)</footer>", page, re.S)
+    if not (shell and mh and mm and "<main id=\"top\">" in shell and "<body>" in shell):
+        return page
+    up = "../" * rel.strip("/").count("/") + "../"
+    def fix(m):
+        u = m.group(2)
+        if u.startswith("#"):
+            return '%s="%s%s"' % (m.group(1), rel, u)
+        if not u or re.match(r"^(?:[a-z][a-z0-9+.-]*:|//)", u, re.I):
+            return m.group(0)
+        path, sep, frag = u.partition("#")
+        q = posixpath.normpath(posixpath.join(rel, path))
+        if q.startswith(".."):
+            return m.group(0)
+        q = "./" if q == "." else q + ("/" if path.endswith("/") or path in ("..", ".") else "")
+        return '%s="%s%s%s"' % (m.group(1), q, sep, frag)
+    reroot = lambda t: re.sub(r'\b(href|src)="([^"]*)"', fix, t)
+    head = mh.group(1).replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<base href="%s">' % up, 1)
+    head = re.sub(r'(<link rel="(?:icon|manifest|apple-touch-icon|stylesheet)"[^>]*href=")%s' % re.escape(up), r"\1", head)
+    body = '<section class="sp-in"%s><div class="wrap">%s</div>%s</section>' % (mm.group(1), reroot(mm.group(2)), ('<div class="sp-foot">%s</div>' % reroot(mf.group(1))) if mf else "")
+    res = re.sub(r"<head>.*?</head>", lambda m: "<head>" + head + "</head>", shell, count=1, flags=re.S)
+    res = res.replace("<body>", '<body class="showpage inshell">', 1).replace('<a class="skip" href="#crosstalk">', '<a class="skip" href="%s#showpg">' % rel, 1)
+    return res.replace('<main id="top">', '<main id="top">\n' + body.replace('<section class="sp-in"', '<section class="sp-in" id="showpg"', 1), 1)
+
+
 def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
     """A page for every show and one for every episode, with real text on them, so they can be linked to and
     found by search engines and AI assistants. Everything links back to the show's own site."""
@@ -993,10 +1028,10 @@ def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
         ans.append("It is free to hear on this page, on the show's own site and in any podcast app.")
         btns = []
         if support:
-            btns.append('<a class="btn y" href="%s" rel="noopener">support this show</a>' % E(support))
+            btns.append('<a class="btn" href="%s" rel="noopener">support this show</a>' % E(support))
         if web:
-            btns.append('<a class="btn%s" href="%s" rel="noopener">official site</a>' % ("" if support else " y", E(web)))
-        btns.append('<a class="btn" href="../../#card-%s">► listen on Squelch</a>' % E(sid))
+            btns.append('<a class="btn" href="%s" rel="noopener">official site</a>' % E(web))
+        btns.insert(0, '<button class="btn y" type="button" data-latest>► play latest episode</button>')
         if safe_link(s.get("apple")):
             btns.append('<a class="btn" href="%s" rel="noopener">apple podcasts</a>' % E(safe_link(s["apple"])))
         if safe_link(s.get("feed")):
@@ -1013,8 +1048,8 @@ def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
         for e in eps[:10]:
             chs = [c[1] for c in e.get("ch") or []][:10]
             summ = e.get("sum") or ""
-            rows.append('<article class="sp-ep"><span class="lab">%s%s</span><h3><a href="%s/">%s</a></h3>%s%s</article>' % (
-                E(nice_date(e["d"])), E(" · " + nice_len(e["n"]) if nice_len(e["n"]) else ""), E(e["p"]), E(e["t"]),
+            rows.append('<article class="sp-ep"><button class="playbtn" type="button" data-audio="%s" data-ep="%s" aria-label="Play %s"></button><div><span class="lab">%s%s</span><h3><a href="%s/">%s</a></h3>%s%s</div></article>' % (
+                E(e["u"]), E(e["t"]), E(e["t"]), E(nice_date(e["d"])), E(" · " + nice_len(e["n"]) if nice_len(e["n"]) else ""), E(e["p"]), E(e["t"]),
                 ("<p>%s</p>" % E(summ if len(summ) <= 160 else summ[:160].rsplit(" ", 1)[0].rstrip(".,;:-– ") + "…")) if summ else "",
                 ('<p class="sp-ch"><span class="lab">in this episode</span> %s</p>' % " · ".join(E(c) for c in chs)) if chs else ""))
         if len(eps) > 10:
@@ -1038,13 +1073,13 @@ def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
         os.makedirs(d, exist_ok=True)
         art = ('<img class="sp-art" src="%s" alt="%s artwork" width="240" height="240" loading="lazy" referrerpolicy="no-referrer">' % (E(safe_link(s["image"])), E(name))) if safe_link(s.get("image")) else ""
         with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
-            f.write(SHOW_PAGE.format(robots="",
+            f.write(in_shell(out, SHOW_PAGE.format(robots="", sid=E(sid),
                 title=E("%s podcast: episodes, live times and how to support it | Squelch" % name), name=E(name), url=E(url), up="../../", card=E(card), desc=E(desc),
                 feed=E(safe_link(s.get("feed")) or base + "/crosstalk.xml"), feedtitle=E(name), counter=counter,
                 ld=J({"@context": "https://schema.org", "@graph": [series, crumbs, eplist]}),
                 art=art, about=("<p class=\"sp-about\">%s</p>" % E(about)) if about else "", answer=E(" ".join(ans)),
                 buttons="".join(btns), live=live, covered=cov_html, related=rel_html, episodes="".join(rows),
-                badge=E('<a href="%s"><img src="%s/assets/listed-on-squelch.svg" alt="Listed on Squelch" width="180" height="44"></a>' % (url, base))))
+                badge=E('<a href="%s"><img src="%s/assets/listed-on-squelch.svg" alt="Listed on Squelch" width="180" height="44"></a>' % (url, base))), "show/%s/" % sid))
         done.append(sid)
         urls.append((url, eps[0].get("d", "")))
         # a page for each episode
@@ -1064,7 +1099,6 @@ def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
             eb = ['<a class="btn y" href="%s" rel="noopener">support this show</a>' % E(support)] if support else []
             if e.get("l") or web:
                 eb.append('<a class="btn%s" href="%s" rel="noopener">%s</a>' % ("" if support else " y", E(e.get("l") or web), "episode on the show's site" if e.get("l") else "official site"))
-            eb.append('<a class="btn" href="../../../#card-%s">► listen on Squelch</a>' % E(sid))
             ch_html = ('<section class="sp-live"><h2>In this episode.</h2><ol class="sp-chl">%s</ol></section>' % "".join(
                 '<li><button type="button" data-t="%d" aria-label="Play from %s">%s</button><span>%s</span></li>' % (c[0], stamp(c[0]), stamp(c[0]), E(c[1])) for c in chs)) if chs else ""
             said_html = ('<section class="sp-live"><h2>Talked about.</h2><ul class="sp-said">%s</ul></section>' % "".join(
@@ -1095,7 +1129,7 @@ def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
             ed = os.path.join(d, e["p"])
             os.makedirs(ed, exist_ok=True)
             with open(os.path.join(ed, "index.html"), "w", encoding="utf-8") as f:
-                f.write(EP_PAGE.format(robots="" if worth else '\n<meta name="robots" content="noindex,follow">',
+                f.write(in_shell(out, EP_PAGE.format(sid=E(sid), robots="" if worth else '\n<meta name="robots" content="noindex,follow">',
                     title=E(("%s | %s" % (e["t"], name))[:110]), name=E(name), url=E(eurl), up="../../../", card=E(card), desc=E(edesc),
                     feed=E(safe_link(s.get("feed")) or base + "/crosstalk.xml"), feedtitle=E(name), counter=counter,
                     ld=J({"@context": "https://schema.org", "@graph": [epld, ecr]}),
@@ -1103,7 +1137,7 @@ def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
                     eptitle=E(e["t"]), answer=E(" ".join(a2)), audio=E(e["u"]), buttons="".join(eb),
                     summary=('<section class="sp-live"><h2>From the show\'s notes.</h2><blockquote class="sp-sum">%s</blockquote>%s</section>' % (
                         E(short), ('<p class="lab"><a href="%s" rel="noopener">read the full notes on the show\'s site ›</a></p>' % E(full)) if full else "")) if short else "",
-                    chapters=ch_html, said=said_html))
+                    chapters=ch_html, said=said_html), "show/%s/%s/" % (sid, e["p"])))
             if worth:
                 urls.append((eurl, e.get("d", "")))
                 indexable.add((e["s"], e["k"]))

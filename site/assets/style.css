@@ -778,3 +778,14 @@ footer .fnote .siglinks .btn{padding:0 12px;white-space:nowrap}
   .top nav a span{display:none}
 }
 @media (min-width:1240px){.top nav{gap:0 16px}.top nav a span{display:inline;margin-right:4px}}
+
+/* show and episode pages inside the site's own frame */
+body.inshell main>section:not(.sp-in){display:none!important}
+body.inshell>footer{display:none}
+body.inshell .top{position:relative}
+.sp-in .sp-foot{border-top:1px solid var(--line);margin-top:40px;padding:24px 0 40px}
+.sp-playrow{margin:0 0 20px}
+.sp-playrow .btn{font-size:17px;padding:14px 22px}
+.sp-ep{display:flex;gap:16px;align-items:flex-start}
+.sp-ep>div{min-width:0}
+.sp-ep .playbtn{margin-top:4px}

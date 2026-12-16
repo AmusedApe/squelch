@@ -704,6 +704,28 @@
     if (all) all.addEventListener("click", function () { track("signal-all"); go(0); });
   })();
 
+  // ---------- a show's own page and an episode's own page: they play in the usual player, so clips can be made there ----------
+  (function () {
+    var box = document.getElementById("showpg");
+    if (!box) return;
+    var id = box.getAttribute("data-show"), sh = byId[id] || { name: id }, epAudio = box.getAttribute("data-audio");
+    function imgOf(u) { var e = (sh.episodes || []).filter(function (x) { return x.audio === u; })[0]; return (e && e.image) || sh.image; }
+    function go(audio, title, t, btn) {
+      setTour(null);
+      play({ audio: audio, t: t || 0, title: sh.name, sub: title, image: imgOf(audio), show: id, ep: title, btn: btn });
+    }
+    [].forEach.call(box.querySelectorAll(".playbtn"), function (b) { b.innerHTML = PLAY; });
+    box.addEventListener("click", function (ev) {
+      var b = ev.target.closest ? ev.target.closest("[data-t],.playbtn[data-audio],[data-latest]") : null; if (!b) return;
+      if (b.hasAttribute("data-latest")) b = box.querySelector(".playbtn[data-audio]");
+      if (!b) return;
+      if (b.hasAttribute("data-t")) { if (epAudio) { track("page-play", id); go(epAudio, box.getAttribute("data-ep") || "", +b.getAttribute("data-t")); } }
+      else { track("page-play", id); go(b.getAttribute("data-audio"), b.getAttribute("data-ep") || "", 0, b); }
+    });
+    var m = /^#t=(\d+)$/.exec(location.hash);                 // a link to a moment in the episode
+    if (m && epAudio) go(epAudio, box.getAttribute("data-ep") || "", +m[1]);
+  })();
+
   // ---------- the installed app: lock-screen buttons, the no-connection page, and the way to add it ----------
   (function () {
     if ("mediaSession" in navigator) {
