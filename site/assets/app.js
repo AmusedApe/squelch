@@ -373,8 +373,8 @@
   var streamPage = safeUrl(SITE.stream_page);
   if (streamPage) $("streamlink").href = streamPage;
 
-  // ---------- live next ----------
-  var upcoming = events.filter(function (e) { return e.start > now; }).slice(0, liveNow ? 3 : 4), rows = "";
+  // ---------- new episodes (and whoever is live right now) ----------
+  var rows = "";
   if (liveNow) {
     // Send listeners to where the show streams: the stream's own page, or the show's site. Squelch doesn't carry the stream.
     // Where to hear it: the show's own live page if we know one; its own site if its feed names a stream of its own;
@@ -387,11 +387,21 @@
     rows += '<li class="now' + (sure ? "" : " maybe") + '"><time>now</time><span>' + esc(liveNow.show.name) +
       (lto ? ' <a class="linkbtn" href="' + esc(lto) + '" target="_blank" rel="noopener">' + (sure ? "listen live ›" : "tune in ›") + '</a>' : "") + '</span></li>';
   }
-  rows += upcoming.map(function (e) {
-    var d = new Date(e.start);
-    return '<li><time datetime="' + d.toISOString() + '">' + DAYS[d.getDay()] + " " + hhmm(d) + '</time><span>' + esc(e.show.name) + '</span></li>';
+  var fresh = [];
+  D.shows.forEach(function (sh) { var e = (sh.episodes || [])[0]; if (e && e.audio && e.date) fresh.push({ sh: sh, ep: e }); });
+  fresh.sort(function (x, y) { return x.ep.date < y.ep.date ? 1 : -1; });
+  fresh = fresh.slice(0, liveNow ? 3 : 4);
+  rows += fresh.map(function (f, i) {
+    return '<li><button class="playbtn sm" type="button" data-n="' + i + '" aria-label="Play ' + esc(f.sh.name) + ": " + esc(f.ep.title) + '">' + PLAY + '</button>' +
+      '<span><b>' + esc(f.sh.name) + '</b><i>' + esc(f.ep.title) + '</i><time datetime="' + esc(f.ep.date) + '">' + esc(ago(f.ep.date)) + '</time></span></li>';
   }).join("");
-  $("nextlist").innerHTML = rows || '<li><span class="lab">no live slots listed yet</span></li>';
+  $("nextlist").innerHTML = rows;
+  $("nextlist").addEventListener("click", function (ev) {
+    var b = ev.target.closest ? ev.target.closest(".playbtn[data-n]") : null, f = b && fresh[+b.getAttribute("data-n")];
+    if (!f) return;
+    track("hero-new", f.sh.id);
+    setTour(null); play({ audio: f.ep.audio, t: 0, title: f.sh.name, sub: f.ep.title, image: f.ep.image || f.sh.image, show: f.sh.id, ep: f.ep.title, btn: b });
+  });
 
 
   // ---------- schedule ----------

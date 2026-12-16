@@ -789,3 +789,12 @@ body.inshell .top{position:relative}
 .sp-ep{display:flex;gap:16px;align-items:flex-start}
 .sp-ep>div{min-width:0}
 .sp-ep .playbtn{margin-top:4px}
+
+/* the hero box: newest episodes, with whoever is live on top */
+.next li{grid-template-columns:44px minmax(0,1fr);align-items:center}
+.next li.now{grid-template-columns:auto minmax(0,1fr)}
+.next li span{min-width:0;display:grid;gap:2px}
+.next li.now span{display:block}
+.next li b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.next li i{font-style:normal;color:var(--g);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.next li span time{font-size:11px;color:var(--y);letter-spacing:.06em}
