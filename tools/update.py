@@ -811,6 +811,17 @@ def read_headlines(cfg):
     order = [c.get("id") for c in (cfg.get("headlines") or {}).get("categories", []) if c.get("id")] or ["top"]
     def span(cat):                          # the front section is a day deep; the slower sections reach back three days
         return dt.timedelta(hours=24 if cat == "top" else 72)
+    # Lines that are adverts in a headline's clothes (betting tips, promo codes, fantasy advice, where-to-watch listings) are left out.
+    skipcfg = (cfg.get("headlines") or {}).get("skip") or {}
+    skiprx = {}
+    def unwanted(title, cat):
+        if cat not in skiprx:
+            pats = [p for p in list(skipcfg.get("*") or []) + list(skipcfg.get(cat) or []) if isinstance(p, str) and p]
+            try:
+                skiprx[cat] = re.compile("|".join("(?:%s)" % p for p in pats), re.I) if pats else None
+            except re.error:
+                skiprx[cat] = None
+        return bool(skiprx[cat] and skiprx[cat].search(title or ""))
     def one(src):
         out, cat = [], src.get("cat") or "top"
         try:
@@ -832,7 +843,7 @@ def read_headlines(cfg):
                     got["blurb"] = " ".join("".join(ch.itertext()).split())
             when = parse_date(got.get("pubDate", "")) or parse_iso(got.get("date") or got.get("updated") or got.get("published") or "")
             title = html.unescape(re.sub(r"<[^>]+>", "", got.get("title", ""))).strip()
-            if title and safe_link(got.get("link")) and when and dt.timedelta(0) <= NOW - when <= span(cat):
+            if title and not unwanted(title, cat) and safe_link(got.get("link")) and when and dt.timedelta(0) <= NOW - when <= span(cat):
                 row = {"t": title[:200], "u": got["link"], "s": src["name"], "d": when.isoformat(), "c": cat}
                 # The outlet's own short summary from its feed, shown on request beside a link to the story. Never the article.
                 blurb = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", html.unescape(got.get("blurb", "")))).split())
@@ -854,7 +865,7 @@ def read_headlines(cfg):
         try:
             for x in json.loads(fetch(base + "/data/headlines.json", timeout=15)):
                 when = parse_iso(x.get("d") or "")
-                if x.get("id") and x.get("t") and safe_link(x.get("u")) and when and NOW - when <= span(x.get("c") or "top"):
+                if x.get("id") and x.get("t") and not unwanted(x["t"], x.get("c") or "top") and safe_link(x.get("u")) and when and NOW - when <= span(x.get("c") or "top"):
                     kept.append({"id": x["id"], "t": x["t"], "u": x["u"], "s": x.get("s", ""), "d": x["d"], "c": x.get("c") or "top", "also": list(x.get("also") or []), **({"b": x["b"][:320]} if x.get("b") else {})})
         except Exception as e:
             print("  headlines: no earlier list (%s)" % str(e)[:60])

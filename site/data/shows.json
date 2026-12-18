@@ -244,8 +244,52 @@
         "name": "CBS Sports",
         "cat": "sports",
         "feed": "https://www.cbssports.com/rss/headlines/"
+      },
+      {
+        "name": "New York Post",
+        "cat": "sports",
+        "feed": "https://nypost.com/sports/feed/"
+      },
+      {
+        "name": "Yahoo Sports",
+        "cat": "sports",
+        "feed": "https://sports.yahoo.com/rss/"
       }
-    ]
+    ],
+    "skip": {
+      "*": [
+        "\\bpromo codes?\\b",
+        "\\bbonus (bets?|code)\\b",
+        "\\b(kalshi|polymarket|draftkings|fanduel|betmgm|bet365|sportsbooks?)\\b",
+        "\\bbest bets?\\b",
+        "\\bparlays?\\b"
+      ],
+      "sports": [
+        "\\bodds\\b",
+        "\\bspread\\b",
+        "\\bpicks?[,:]",
+        "\\b(expert|futures|nfl|nba|mlb|nhl|football|basketball) picks\\b",
+        "\\bpicks from\\b",
+        "\\bproven model\\b",
+        "\\bpredictions?\\b",
+        "\\bbetting\\b",
+        "\\bprops?\\b",
+        "\\bfantasy (football|basketball|baseball|hockey)\\b",
+        "\\bstart/sit\\b",
+        "\\bwaiver wire\\b",
+        "\\bDFS\\b",
+        "\\bhow to watch\\b",
+        "\\bwhere to watch\\b",
+        "\\btv channels?\\b",
+        "\\blive ?stream\\b",
+        "\\bstart times?\\b",
+        "\\bkickoff times?\\b",
+        "\\bschedule[,:]",
+        "\\bscores, schedule\\b",
+        "\\btv schedule\\b",
+        "\\bfull schedule\\b"
+      ]
+    }
   },
  "crosstalk": {
   "_help": "'ignore' lists topic names that should never appear. 'same' lists names that are one topic; the first name in each group is the one shown.",
