@@ -861,11 +861,12 @@ def read_headlines(cfg):
     # Stories this site already listed keep their line and their id, so requests made against a story stay with it.
     base = (cfg.get("site", {}).get("url") or "").rstrip("/")
     kept = []
+    names = set(x["name"] for x in sources)          # a story from an outlet that has since been dropped goes with it
     if base:
         try:
             for x in json.loads(fetch(base + "/data/headlines.json", timeout=15)):
                 when = parse_iso(x.get("d") or "")
-                if x.get("id") and x.get("t") and not unwanted(x["t"], x.get("c") or "top") and safe_link(x.get("u")) and when and NOW - when <= span(x.get("c") or "top"):
+                if x.get("id") and x.get("t") and x.get("s") in names and not unwanted(x["t"], x.get("c") or "top") and safe_link(x.get("u")) and when and NOW - when <= span(x.get("c") or "top"):
                     kept.append({"id": x["id"], "t": x["t"], "u": x["u"], "s": x.get("s", ""), "d": x["d"], "c": x.get("c") or "top", "also": list(x.get("also") or []), **({"b": x["b"][:320]} if x.get("b") else {})})
         except Exception as e:
             print("  headlines: no earlier list (%s)" % str(e)[:60])

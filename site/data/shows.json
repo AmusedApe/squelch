@@ -249,11 +249,6 @@
         "name": "New York Post",
         "cat": "sports",
         "feed": "https://nypost.com/sports/feed/"
-      },
-      {
-        "name": "Yahoo Sports",
-        "cat": "sports",
-        "feed": "https://sports.yahoo.com/rss/"
       }
     ],
     "skip": {
@@ -274,7 +269,8 @@
         "\\bpredictions?\\b",
         "\\bbetting\\b",
         "\\bprops?\\b",
-        "\\bfantasy (football|basketball|baseball|hockey)\\b",
+        "\\bfantasy\\b",
+      "\\bnewsletter\\b",
         "\\bstart/sit\\b",
         "\\bwaiver wire\\b",
         "\\bDFS\\b",
