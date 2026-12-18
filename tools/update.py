@@ -793,11 +793,11 @@ def write_support_page(out, site, shows):
     counter = ('<script data-goatcounter="https://%s.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>' % E(site["counter"])) if re.match(r"^[a-z0-9-]+$", site.get("counter") or "") else ""
     os.makedirs(os.path.join(out, "support"), exist_ok=True)
     with open(os.path.join(out, "support", "index.html"), "w", encoding="utf-8") as f:
-        f.write(SUPPORT_PAGE.format(robots="", title="Support the shows | Squelch", url=E(base + "/support/"), up="../", card=E(base + "/assets/hero.jpg"),
+        f.write(in_shell(out, SUPPORT_PAGE.format(robots="", title="Support the shows | Squelch", url=E(base + "/support/"), up="../", card=E(base + "/assets/hero.jpg"),
                                     desc="Every show on Squelch runs on its listeners. Find each show's own support link here.",
                                     feed=E(base + "/crosstalk.xml"), feedtitle="Squelch Crosstalk", counter=counter,
                                     ld=json.dumps({"@context": "https://schema.org", "@type": "WebPage", "name": "Support the shows", "url": base + "/support/"}),
-                                    squelch=squelch, rows="".join(rows)))
+                                    squelch=squelch, rows="".join(rows)), "support/"))
     return len(rows)
 
 
@@ -1177,16 +1177,16 @@ def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
         td = os.path.join(out, "topic", rec["slug"])
         os.makedirs(td, exist_ok=True)
         with open(os.path.join(td, "index.html"), "w", encoding="utf-8") as f:
-            f.write(TOPIC_PAGE.format(robots="",
+            f.write(in_shell(out, TOPIC_PAGE.format(robots="",
                 title=E("%s: what independent podcasts are saying | Squelch" % rec["label"]), url=E(turl), up="../../", card=E(base + "/assets/hero.jpg"),
                 desc=E(ans[:200]), feed=E(base + "/crosstalk.xml"), feedtitle="Squelch Crosstalk", counter=counter, ld=J(tld),
                 span=E(newest if newest == oldest or not oldest else "%s to %s" % (oldest, newest)), label=E(rec["label"]), answer=E(ans), buttons=tb,
-                takes="".join(rows), more=more))
+                takes="".join(rows), more=more), "topic/%s/" % rec["slug"]))
         urls.append((turl, takes[0].get("d", "")))
     # the list of all topics
     os.makedirs(os.path.join(out, "topic"), exist_ok=True)
     with open(os.path.join(out, "topic", "index.html"), "w", encoding="utf-8") as f:
-        f.write(TOPIC_PAGE.format(robots="",
+        f.write(in_shell(out, TOPIC_PAGE.format(robots="",
             title="Topics: what independent podcasts are talking about | Squelch", url=E(base + "/topic/"), up="../", card=E(base + "/assets/hero.jpg"),
             desc="Every story the independent, ad-free podcasts on Squelch have got into, with what each show said.", feed=E(base + "/crosstalk.xml"),
             feedtitle="Squelch Crosstalk", counter=counter, ld=J({"@context": "https://schema.org", "@type": "CollectionPage", "name": "Topics on Squelch", "url": base + "/topic/"}),
@@ -1194,7 +1194,7 @@ def write_show_pages(out, site, shows, topics=(), offline=False, ignore=()):
             buttons='<a class="btn y" href="../#crosstalk">► what shows are saying this week</a>',
             takes="".join('<li><span class="lab">%s</span><div><b><a href="%s/">%s</a></b><span class="lab">%s</span></div></li>' % (
                 E(nice_date(r["takes"][0]["d"])[:-5]), E(r["slug"]), E(r["label"]), E(", ".join(dict.fromkeys(names[y["s"]] for y in r["takes"]))[:160])) for r in tpages),
-            more="").replace('href="../../', 'href="../').replace('href="../">topics', 'href="./">topics').replace("What each show said.", "All topics."))
+            more="").replace('href="../../', 'href="../').replace('href="../">topics', 'href="./">topics').replace("What each show said.", "All topics."), "topic/"))
     if tpages:
         urls.append((base + "/topic/", tpages[0]["takes"][0].get("d", "")))
     urls.append((base + "/support/", ""))

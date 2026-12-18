@@ -690,7 +690,7 @@
   }
 
   // ---------- a page of picked moments (the Sunday Signal): its rows play in the usual player, one after another ----------
-  (function () {
+  function signalPage() {
     var list = document.getElementById("siglist");
     if (!list) return;
     var rows = Array.prototype.slice.call(list.querySelectorAll("li[data-audio]"));
@@ -712,12 +712,13 @@
     });
     var all = document.getElementById("sigall");
     if (all) all.addEventListener("click", function () { track("signal-all"); go(0); });
-  })();
+  }
+  signalPage();
 
   // ---------- a show's own page and an episode's own page: they play in the usual player, so clips can be made there ----------
-  (function () {
+  function showPage() {
     var box = document.getElementById("showpg");
-    if (!box) return;
+    if (!box || !box.getAttribute("data-show")) return;
     var id = box.getAttribute("data-show"), sh = byId[id] || { name: id }, epAudio = box.getAttribute("data-audio");
     function imgOf(u) { var e = (sh.episodes || []).filter(function (x) { return x.audio === u; })[0]; return (e && e.image) || sh.image; }
     function go(audio, title, t, btn) {
@@ -734,7 +735,8 @@
     });
     var m = /^#t=(\d+)$/.exec(location.hash);                 // a link to a moment in the episode
     if (m && epAudio) go(epAudio, box.getAttribute("data-ep") || "", +m[1]);
-  })();
+  }
+  showPage();
 
   // ---------- the installed app: lock-screen buttons, the no-connection page, and the way to add it ----------
   (function () {
@@ -1364,6 +1366,58 @@
   }
   window.addEventListener("hashchange", route);
   route();
+
+  // ---------- moving between pages while something is playing: the page is swapped in place, so the audio carries on ----------
+  (function () {
+    if (!window.fetch || !window.DOMParser || !window.history || !history.pushState) return;
+    var main = $("top"), root = location.origin + "/", here = location.pathname, busy = null;
+    var OURS = /^\/(?:|support\/|topic\/(?:[^\/]+\/)?|show\/[^\/]+\/(?:[^\/]+\/)?|sunday-signal\/\d+\/)$/;
+    function own(m) { return [].filter.call(m.children, function (n) { return n.tagName === "STYLE" || n.id === "signal" || n.id === "showpg"; }); }
+    function copyHead(doc, sel) {
+      var a = document.head.querySelector(sel), b = doc.head.querySelector(sel);
+      if (a && b) { if (a.tagName === "LINK") a.setAttribute("href", b.href || b.getAttribute("href")); else a.setAttribute("content", b.getAttribute("content") || ""); }
+      else if (a && !b && a.name === "robots") a.remove();
+      else if (!a && b) document.head.appendChild(document.importNode(b, true));
+    }
+    function go(url, push) {
+      var mine = busy = {};
+      fetch(url, { credentials: "same-origin" }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+        if (mine !== busy) return;
+        var doc = new DOMParser().parseFromString(t, "text/html"), nm = doc.getElementById("top");
+        if (!nm || !doc.getElementById("player")) throw 0;
+        var b0 = doc.querySelector("base"); if (b0) b0.remove();          // read the new page's addresses against the site, not against where we are
+        var nb = doc.createElement("base"); nb.href = root; doc.head.insertBefore(nb, doc.head.firstChild);
+        own(main).forEach(function (n) { n.parentNode.removeChild(n); });
+        var first = main.firstChild;
+        own(nm).forEach(function (n) { main.insertBefore(document.importNode(n, true), first); });
+        var base = document.querySelector("base") || document.head.insertBefore(document.createElement("base"), document.head.firstChild);
+        base.setAttribute("href", root);
+        if (push) history.pushState({ sq: 1 }, "", url);
+        here = location.pathname;
+        var keep = ["playing", "lb-open"].filter(function (c) { return document.body.classList.contains(c); });
+        document.body.className = doc.body.className; keep.forEach(function (c) { document.body.classList.add(c); });
+        document.title = doc.title;
+        ["link[rel=canonical]", "meta[name=description]", "meta[name=robots]"].forEach(function (q) { copyHead(doc, q); });
+        [].forEach.call(main.querySelectorAll("#signal script, #showpg script"), function (old) {       // a page's own games and the like
+          if (old.type && !/javascript|module/.test(old.type)) return;
+          var sc = document.createElement("script"); sc.text = old.text; old.parentNode.replaceChild(sc, old);
+        });
+        signalPage(); showPage();
+        var h = location.hash.slice(1), el = h && document.getElementById(h);
+        if (el) el.scrollIntoView({ block: "start" }); else { window.scrollTo(0, 0); if (h) route(); }
+        try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: location.pathname }); } catch (e) {}
+      }).catch(function () { if (mine === busy) location.href = url; });
+    }
+    document.addEventListener("click", function (ev) {
+      if (ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      var a = ev.target.closest ? ev.target.closest("a[href]") : null;
+      if (!a || a.target || a.hasAttribute("download") || a.origin !== location.origin || !OURS.test(a.pathname)) return;
+      if (a.pathname === location.pathname) return;          // a spot on this page
+      if (player.hidden) return;                             // nothing is playing: an ordinary page load does
+      ev.preventDefault(); go(a.href, true);
+    });
+    window.addEventListener("popstate", function () { if (location.pathname !== here) go(location.href, false); });
+  })();
 
   // ---------- new since your last visit (test) ----------
   if (TEST && prev && band.hidden) {

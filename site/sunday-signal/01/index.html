@@ -270,7 +270,7 @@ body.signal{background:#0A0A0A}
   var cx=cv.getContext("2d"), S=600, ants=[], splats=[], run=false, score=0, lost=0, best=0, t0=0, last=0, nextAt=0, raf=0, INK="#0A0A0A", PAPER="#D6D3C4";
   try{ best=+localStorage.getItem("squelch.ants.best")||0; }catch(e){}
   var $=function(i){return document.getElementById(i)};
-  function hud(){ $("antscore").textContent="squashed "+score; $("antlives").textContent="in the can "+lost+" / 3"; $("antbest").textContent="best "+best; }
+  function hud(){ if(!document.body.contains(cv)){ run=false; return; } $("antscore").textContent="squashed "+score; $("antlives").textContent="in the can "+lost+" / 3"; $("antbest").textContent="best "+best; }
   function size(){ var d=Math.min(2,window.devicePixelRatio||1), w=Math.round(cv.getBoundingClientRect().width*d)||600; if(cv.width!==w){ cv.width=w; cv.height=w; } cx.setTransform(cv.width/S,0,0,cv.width/S,0,0); }
   function can(){
     cx.save(); cx.translate(S/2,S/2);
