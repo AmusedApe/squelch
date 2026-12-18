@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Sunday Signal, issue 02 (draft) | Squelch</title>
+<base href="../../">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:url" content="https://squelch.guide/sunday-signal/02/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Sunday Signal, issue 02">
+<meta name="twitter:description" content="One stretch from each of fifteen independent talk shows this week, a new crossword made from the clips, and I&#x27;ve Got Ants.">
+<meta name="twitter:image" content="https://squelch.guide/assets/hero.jpg">
+
+<meta name="description" content="One stretch from each of fifteen independent talk shows this week, a new crossword made from the clips, and I&#x27;ve Got Ants.">
+<meta property="og:title" content="The Sunday Signal, issue 02">
+<meta property="og:description" content="One stretch from each of fifteen independent talk shows this week, a new crossword made from the clips, and I&#x27;ve Got Ants.">
+<meta property="og:image" content="https://squelch.guide/assets/hero.jpg">
+<link rel="icon" type="image/svg+xml" href="assets/eye.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Squelch">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="alternate" type="text/calendar" title="Squelch live shows" href="squelch.ics">
+<link rel="alternate" type="application/rss+xml" title="Squelch Crosstalk" href="crosstalk.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="signal">
+<a class="skip" href="#crosstalk">Skip to content</a>
+
+<div class="band" id="band" role="status" hidden></div>
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="#top"><img src="assets/eye.svg" alt="" width="30" height="30">squelch</a>
+    <button class="navtoggle" id="navtoggle" type="button" aria-expanded="false" aria-controls="topnav" aria-label="Menu"><i></i><i></i><i></i></button>
+    <nav aria-label="Main" id="topnav">
+      <a href="#dial"><span>01</span>the dial</a>
+      <a href="#crosstalk"><span>02</span>crosstalk</a>
+      <a href="#deepcuts" id="navcuts" hidden><span>03</span>deep cuts</a>
+      <a href="#headlines" id="navnews"><span>04</span>headlines</a>
+      <a href="#shows"><span>05</span>shows</a>
+      <a href="#schedule"><span>06</span>schedule</a>
+      <a href="#myclips"><span>07</span>my clips<b id="navclips"></b></a>
+      <a href="support/" id="navdonate"><span>08</span>donate</a>
+      <a href="sunday-signal/01/" id="navsignal"><span>09</span>sunday signal</a>
+      <button class="navapp" type="button" data-getapp hidden><span>10</span>get the app</button>
+      <button class="feedicon" type="button" id="feedbtn" aria-expanded="false" aria-controls="feedbox" aria-label="Follow Crosstalk as a feed" title="Follow Crosstalk as a feed">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.6"/><path d="M3 10.5v3.4a7.1 7.1 0 0 1 7.1 7.1h3.4C13.5 15.2 8.8 10.5 3 10.5z"/><path d="M3 3.5v3.4c7.8 0 14.1 6.3 14.1 14.1h3.4C20.5 11.3 12.7 3.5 3 3.5z"/></svg>
+      </button>
+    </nav>
+    <div class="feedbox" id="feedbox" hidden>
+      <button class="pclose" type="button" id="feedclose" aria-label="Close">✕</button>
+      <p><b>Get new Crosstalk topics without visiting.</b> A feed reader app (Feedly, Inoreader, NetNewsWire and the like) checks this address for you and shows each new topic as it appears. Copy the address and paste it into the app's “add feed” box.</p>
+      <div class="feedrow"><input id="feedurl" type="text" readonly value="https://squelch.guide/crosstalk.xml" aria-label="Feed address"><button class="btn sm y" type="button" id="feedcopy">copy address</button></div>
+    </div>
+    <span class="note" id="samplenote" hidden>sample data · run the updater for real shows</span>
+  </div>
+</header>
+
+<main id="top">
+<style>
+
+body.signal main>section:not(#signal){display:none}
+body.signal .top{position:relative;background:#0A0A0A}
+body.signal{background:#0A0A0A}
+#signal{background:#D6D3C4;color:#0A0A0A;position:relative;overflow:hidden}
+/* newsprint grain */
+#signal::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.42;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2  0 0 0 0 .17  0 0 0 0 .1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+.sswrap{max-width:900px;margin:0 auto;padding:36px 24px 72px;position:relative;z-index:2}
+.ssdraft{background:#0A0A0A;color:#D6D3C4;font-family:var(--mono);font-size:12px;letter-spacing:.06em;padding:10px 24px;text-align:center;position:relative;z-index:2}
+.sstop{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+.sstop a.home{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:22px;letter-spacing:-.03em;color:#0A0A0A;text-decoration:none}
+.ssline{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:#4A4A44;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;border-top:3px double #0A0A0A;border-bottom:1px solid #0A0A0A;padding:8px 0}
+.sshead h1{font-size:clamp(52px,12vw,128px);font-weight:700;letter-spacing:-.05em;line-height:.9;margin:22px 0 22px}
+.ssart{aspect-ratio:16/9;border:1px dashed rgba(10,10,10,.5);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:#4A4A44;margin:0 0 20px}
+.ssartimg{display:block;width:100%;height:auto;margin:0 0 20px;border:1px solid #0A0A0A;filter:grayscale(1) contrast(1.05)}
+.ssblurb{font-size:20px;line-height:1.55;margin:0 0 24px}
+.ssall{display:flex;align-items:center;gap:16px;margin:0 0 28px}
+#signal .btn{border-color:#0A0A0A;color:#0A0A0A;background:none}
+#signal .btn:hover{background:#0A0A0A;color:#D6D3C4}
+#signal .btn.k{background:#0A0A0A;color:#D6D3C4}
+#signal .btn.k:hover{background:var(--y);color:#0A0A0A}
+.ssall .num,.ssx .num{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:#4A4A44}
+.sslist{list-style:none;margin:0;padding:0;border-top:1px solid #0A0A0A}
+.sslist li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:18px;padding:22px 0;border-bottom:1px solid rgba(10,10,10,.3);align-items:start}
+.sslist .playbtn{width:56px;height:56px;border:1px solid #0A0A0A;background:none;color:#0A0A0A;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px}
+.sslist .playbtn svg{fill:#0A0A0A}
+.sslist .playbtn:hover,.sslist li.on .playbtn,.sslist .playbtn.cur{background:var(--y);border-color:#0A0A0A}
+.sslist h2{font-size:clamp(24px,4vw,34px);font-weight:700;letter-spacing:-.03em;line-height:1.08;margin:0 0 8px}
+.sslist p{font-size:18px;line-height:1.5;margin:0 0 10px;max-width:700px}
+.sslist small{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:#4A4A44}
+.sslist small a{color:#0A0A0A}
+.ssx{padding:28px 0 0}
+.ssx h2{font-size:clamp(24px,4vw,34px);font-weight:700;letter-spacing:-.03em;margin:8px 0 8px}
+.ssx p{font-size:18px;line-height:1.5;margin:0 0 16px;max-width:700px}
+.ssfoot{border-top:3px double #0A0A0A;margin-top:36px;padding:16px 0 0;font-size:16px;line-height:1.5;color:#0A0A0A;max-width:700px}
+.ssfoot a{color:#0A0A0A}
+.sslist li.on h2{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-color:#0A0A0A}
+#signal a:focus-visible,#signal button:focus-visible{outline-color:#0A0A0A}
+/* the crossword */
+.ssgame{border-top:3px double #0A0A0A;margin-top:36px;padding-top:20px}
+.ssgame .num{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:#4A4A44}
+.ssgame h2{font-size:clamp(28px,5vw,44px);font-weight:700;letter-spacing:-.03em;margin:6px 0 6px}
+.ssgame>p{font-size:18px;margin:0 0 18px}
+.xwwrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:28px;align-items:start}
+.xw{display:grid;gap:0;border:2px solid #0A0A0A;background:#0A0A0A;width:100%;aspect-ratio:var(--c)/var(--r)}
+.xw i{background:#0A0A0A}
+.xw label{position:relative;background:#D6D3C4;border:1px solid #0A0A0A;display:block;min-width:0}
+.xw label b{position:absolute;top:1px;left:3px;font:400 9px/1 var(--mono);color:#0A0A0A;pointer-events:none}
+.xw input{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;text-align:center;font:700 clamp(16px,2.6vw,22px) var(--mono);color:#0A0A0A;text-transform:uppercase;padding:6px 0 0;caret-color:transparent;border-radius:0}
+.xw input:focus{outline:0;background:var(--y)}
+.xw label.hl{background:#E6E3D6}
+.xw label.bad input{color:#B00020;text-decoration:line-through}
+.xwclues h3{font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;border-bottom:1px solid #0A0A0A;padding-bottom:6px}
+.xwclues ol{list-style:none;margin:0 0 18px;padding:0;font-size:15px;line-height:1.4}
+.xwclues li{padding:3px 0;cursor:pointer}
+.xwclues li b{font-family:var(--mono);font-weight:700;margin-right:8px}
+.xwclues li.on{background:var(--y)}
+.xwacts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.xwacts span{font-family:var(--mono);font-size:12px;color:#4A4A44}
+@media (max-width:760px){.xwwrap{grid-template-columns:minmax(0,1fr)}}
+/* the game */
+.antsbox{position:relative;max-width:560px}
+#ants{display:block;width:100%;aspect-ratio:1;border:2px solid #0A0A0A;background:none;cursor:crosshair}
+#ants.live{touch-action:none}
+.antsover{position:absolute;inset:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(214,211,196,.84);text-align:center;padding:20px}
+.antsover[hidden]{display:none}
+.antsover b{font-size:clamp(26px,6vw,40px);letter-spacing:-.03em}
+.antsover span{font-family:var(--mono);font-size:13px}
+.antsbar{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:13px;max-width:560px;margin:0 0 8px}
+</style>
+<section id="signal">
+<div class="ssdraft">draft · not linked from the site · not visible to search engines</div>
+<div class="sswrap">
+  <div class="ssline"><span>Sunday 20 December 2026</span><span>issue 02</span><span>Value for Value</span></div>
+  <header class="sshead"><h1>The Sunday<br>Signal.</h1></header>
+  <div class="ssart">[ your image, 16:9 ]</div>
+  <p class="ssblurb">Fifteen shows again. This week they got to a tofu shortage, a doughnut chain advertising to outer space, chocolate grown in a tank, and what a man is supposed to do when nobody will sell him a tank of the other kind. One stretch from each is below, and play all will carry you through the lot in about forty minutes. The crossword at the bottom is new and made from these clips, so listen first or cheat. I&#x27;ve Got Ants returns unchanged, the ants having learned nothing.</p>
+  <div class="ssall"><button class="btn k" type="button" id="sigall">▶ play all</button><span class="num">15 clips · 42 min</span></div>
+  <ol class="sslist" id="siglist">
+    <li data-audio="https://op3.dev/e/media.bowlafterbowl.com/episodes/audio/Episode-472.mp3" data-a="4769" data-b="4990" data-show="bowl-after-bowl" data-ep="Episode 472 ★ We Was Christmas">
+      <button class="playbtn" type="button" aria-label="Play this Bowl After Bowl clip">▶</button>
+      <div><h2>A Lorian without a Manda.</h2><p>A man introduces himself to a room of freshmen with a DeLorean joke and gets the look. This week&#x27;s call-in topic was the first time you realised you were old.</p><small><a href="show/bowl-after-bowl/">Bowl After Bowl</a> · 16 December 2026 · 3:41 · <a href="https://squelch.guide/c/bowl-after-bowl/11w651v/?a=4769&amp;b=4990">share</a></small></div>
+    </li>
+    <li data-audio="https://op3.dev/e/https://www.podserve.fm/e/s02e52-hot-tips-from-the-future-WTPAHtZS.mp3" data-a="5235" data-b="5330" data-show="behind-the-sch3m3s" data-ep="S02E52: Hot Tips From The Future!">
+      <button class="playbtn" type="button" aria-label="Play this Behind the Sch3m3s clip">▶</button>
+      <div><h2>The Epstein time machine.</h2><p>Everyone wants the files and nobody asks about the time travel. Also a motto worth stitching on a pillow, concerning visitors from the future and whether they&#x27;ve come to stop you.</p><small><a href="show/behind-the-sch3m3s/">Behind the Sch3m3s</a> · 17 December 2026 · 1:35 · <a href="https://squelch.guide/c/behind-the-sch3m3s/1gsx4cp/?a=5235&amp;b=5330">share</a></small></div>
+    </li>
+    <li data-audio="https://media.blubrry.com/dhunplugged/www.dhunplugged.com/podcasts/dh_episode829.mp3" data-a="1262" data-b="1370" data-show="dh-unplugged" data-ep="DHUnplugged #829: Ghost Datacenters">
+      <button class="playbtn" type="button" aria-label="Play this DH Unplugged clip">▶</button>
+      <div><h2>Ghost datacenters.</h2><p>Texas has 429 proposed data centers asking for a place on the grid, and two thirds of them report no customers. One host offers to buy them at a discount.</p><small><a href="show/dh-unplugged/">DH Unplugged</a> · 16 December 2026 · 1:48 · <a href="https://squelch.guide/c/dh-unplugged/12dh1f1/?a=1262&amp;b=1370">share</a></small></div>
+    </li>
+    <li data-audio="https://www.buzzsprout.com/2047516/episodes/20292870-190-from-cybercabs-to-killdozers-what-could-go-wrong.mp3" data-a="5628" data-b="5745" data-show="just-two-good-old-boys" data-ep="190 From Cybercabs To Killdozers, What Could Go Wrong">
+      <button class="playbtn" type="button" aria-label="Play this Just Two Good Old Boys clip">▶</button>
+      <div><h2>Why would you need a killdozer?</h2><p>A Komatsu joke leads where you&#x27;d expect with these two. The answer to the question is that nobody will sell them a tank.</p><small><a href="show/just-two-good-old-boys/">Just Two Good Old Boys</a> · 18 December 2026 · 1:57 · <a href="https://squelch.guide/c/just-two-good-old-boys/198r2t7/?a=5628&amp;b=5745">share</a></small></div>
+    </li>
+    <li data-audio="https://op3.dev/e/mmo.show/podcast-download/5387/249.mp3" data-a="8770" data-b="8965" data-show="mmo" data-ep="MMO #249 – P.R. Op">
+      <button class="playbtn" type="button" aria-label="Play this Millennial Media Offensive clip">▶</button>
+      <div><h2>Who greenlit the tofu beat?</h2><p>A news report on Germany&#x27;s tofu shortage. The hosts check whether there&#x27;s any war coverage left to play, find none, and give in.</p><small><a href="show/mmo/">Millennial Media Offensive</a> · 16 December 2026 · 3:15 · <a href="https://squelch.guide/c/mmo/1dos7lq/?a=8770&amp;b=8965">share</a></small></div>
+    </li>
+    <li data-audio="https://nicktherat.com/radio/Nick%20the%20Rat%20S1E570.mp3" data-a="6171" data-b="6290" data-show="nick-the-rat" data-ep="Marry Wanna?">
+      <button class="playbtn" type="button" aria-label="Play this Nick the Rat Radio clip">▶</button>
+      <div><h2>Too many laws.</h2><p>The hemp ban arrives just as the THC drinks are outselling the beer, which Nick does not take for a coincidence. His position is that people should be allowed to grow things.</p><small><a href="show/nick-the-rat/">Nick the Rat Radio</a> · 16 December 2026 · 1:59 · <a href="https://squelch.guide/c/nick-the-rat/70y7wc/?a=6171&amp;b=6290">share</a></small></div>
+    </li>
+    <li data-audio="https://content.rss.com/episodes/351126/3426126/noid/2026_12_16_07_32_00_f0a001fd-6cf1-40dd-8557-a26b822efe08.mp3" data-a="5600" data-b="5830" data-show="no-id" data-ep="59 - Cheese Wheel Greed">
+      <button class="playbtn" type="button" aria-label="Play this NO ID clip">▶</button>
+      <div><h2>Cheese wheel greed.</h2><p>A Boston holiday market tosses pasta in a giant wheel of cheese for the cameras, and a viral video catches the sauce coming out of a jar. The hosts guess the price of a bowl and one of them overshoots by more than double.</p><small><a href="show/no-id/">NO ID</a> · 17 December 2026 · 3:50 · <a href="https://squelch.guide/c/no-id/axg1bv/?a=5600&amp;b=5830">share</a></small></div>
+    </li>
+    <li data-audio="https://traffic.libsyn.com/clean/secure/ourbigdumbmouth/OBDM1449.mp3?dest-id=35324" data-a="6005" data-b="6160" data-show="obdm" data-ep="OBDM1449 - Evidence of Reincarnation | Hessdalen Lights | Havana Syndrome">
+      <button class="playbtn" type="button" aria-label="Play this Our Big Dumb Mouth clip">▶</button>
+      <div><h2>Franchise opportunities, deep space.</h2><p>Dunkin&#x27; in Chile has sent its menus, recipes and legal agreements toward the stars in case anyone out there wants to open a store. The hosts go straight to the contract.</p><small><a href="show/obdm/">Our Big Dumb Mouth</a> · 17 December 2026 · 2:35 · <a href="https://squelch.guide/c/obdm/1t4xfo0/?a=6005&amp;b=6160">share</a></small></div>
+    </li>
+    <li data-audio="https://serve.podhome.fm/episode/e7120adf-fa9c-447c-c5c6-08df378c09ac/6393279718502522627f59c40b-14f2-44f2-9af6-4d89899f29b2.mp3" data-a="5608" data-b="5745" data-show="party-line" data-ep="Smoke Like Object">
+      <button class="playbtn" type="button" aria-label="Play this Party Line Show clip">▶</button>
+      <div><h2>A smoke-like object.</h2><p>Half of northern California reported a UFO that turned out to be a Google founder&#x27;s airship. Then a phrase from the news sets the hosts wondering what else smoke could possibly be like.</p><small><a href="show/party-line/">Party Line Show</a> · 13 December 2026 · 2:17 · <a href="https://squelch.guide/c/party-line/ms1u26/?a=5608&amp;b=5745">share</a></small></div>
+    </li>
+    <li data-audio="https://planetrage.show/podcasts/planetrage_0248.mp3" data-a="6329" data-b="6610" data-show="planet-rage" data-ep="Planet Rage #0248 – Everybody’s God">
+      <button class="playbtn" type="button" aria-label="Play this Planet Rage clip">▶</button>
+      <div><h2>Everybody&#x27;s God.</h2><p>A politician calls the Holy Family refugees and the hosts answer with census law, hotel logistics and a fair amount of language. The episode finds its title somewhere near the Manson Family.</p><small><a href="show/planet-rage/">Planet Rage</a> · 14 December 2026 · 4:41 · <a href="https://squelch.guide/c/planet-rage/1vuicfj/?a=6329&amp;b=6610">share</a></small></div>
+    </li>
+    <li data-audio="http://randumbthoughts.com/podcastfiles/randumbthoughts_0380.mp3" data-a="644" data-b="800" data-show="randumb-thoughts" data-ep="Episode #380 – Shredding Secrets – Randumb Thoughts Podcast">
+      <button class="playbtn" type="button" aria-label="Play this Randumb Thoughts clip">▶</button>
+      <div><h2>ChatGPT vs. the shredder.</h2><p>A man shreds four documents, lays the confetti face up, photographs it and asks a chatbot to put it back together. It does, which is bad news for anyone who owns a cross-cut shredder.</p><small><a href="show/randumb-thoughts/">Randumb Thoughts</a> · 16 December 2026 · 2:36 · <a href="https://squelch.guide/c/randumb-thoughts/10aoq6n/?a=644&amp;b=800">share</a></small></div>
+    </li>
+    <li data-audio="https://scanningpodcast.com/media/episodes/ef5f2658-f8b6-4ed2-81f9-b10c60af4472/feb53d20-d2d3-4bf7-8191-1a56e1a3456c.mp3" data-a="5720" data-b="5990" data-show="scanning" data-ep="SCANNING 007 - Bill and the Chocolate Factory">
+      <button class="playbtn" type="button" aria-label="Play this Scanning Podcast clip">▶</button>
+      <div><h2>Bill and the chocolate factory.</h2><p>A biotech firm is growing cocoa from cells in a tank and starting with expensive restaurants. The safety review was done by the company, which found the company&#x27;s chocolate to be safe.</p><small><a href="show/scanning/">Scanning Podcast</a> · 16 December 2026 · 4:30 · <a href="https://squelch.guide/c/scanning/10r70t9/?a=5720&amp;b=5990">share</a></small></div>
+    </li>
+    <li data-audio="https://unrelenting.show/podcasts/unrelenting_special_001.mp3" data-a="4095" data-b="4200" data-show="unrelenting" data-ep="Unrelenting Special 001: Legal AI">
+      <button class="playbtn" type="button" aria-label="Play this Unrelenting clip">▶</button>
+      <div><h2>No ant knows the plan.</h2><p>The case that people wired together will behave like a colony, where no single ant understands what the group is building. Offered as an inevitability, not a goal.</p><small><a href="show/unrelenting/">Unrelenting</a> · 18 December 2026 · 1:45 · <a href="https://squelch.guide/c/unrelenting/1aa09k2/?a=4095&amp;b=4200">share</a></small></div>
+    </li>
+    <li data-audio="https://content.rss.com/episodes/342741/3439594/we-get-to-do-this/2026_12_17_19_42_47_eaeb9eea-da11-494d-9c60-84e940a75d97.mp3" data-a="1640" data-b="1810" data-show="we-get-to-do-this" data-ep="Breaking News, Broken Discernement">
+      <button class="playbtn" type="button" aria-label="Play this We Get To Do This clip">▶</button>
+      <div><h2>A lion with a mouth full of rocks.</h2><p>The first trailer for the new Narnia is out, with Meryl Streep as the voice of Aslan. The review here is that it sounds like an AI voice with emphysema.</p><small><a href="show/we-get-to-do-this/">We Get To Do This</a> · 17 December 2026 · 2:50 · <a href="https://squelch.guide/c/we-get-to-do-this/lk5flj/?a=1640&amp;b=1810">share</a></small></div>
+    </li>
+    <li data-audio="https://traffic.megaphone.fm/KHWTP1880387107.mp3" data-a="1418" data-b="1580" data-show="who-are-these-broadcasters" data-ep="Ep177 - Howard Stern: Radio For Old People &amp; Karl&#x27;s Birthday Week">
+      <button class="playbtn" type="button" aria-label="Play this Who Are These Broadcasters? clip">▶</button>
+      <div><h2>Not all Santas.</h2><p>A tour of local television&#x27;s Santa interviews, working down from the big markets to Western Massachusetts. The hosts supply the commentary the station left out.</p><small><a href="show/who-are-these-broadcasters/">Who Are These Broadcasters?</a> · 16 December 2026 · 2:42 · <a href="https://squelch.guide/c/who-are-these-broadcasters/1sk2oyg/?a=1418&amp;b=1580">share</a></small></div>
+    </li>
+  </ol>
+
+  <section class="ssgame" id="xword">
+    <span class="num">the back page</span>
+    <h2>Crossword.</h2>
+    <p>Every answer is somewhere in this week's clips.</p>
+    <div class="xwwrap">
+      <div><div class="xw" id="xw" style="--r:13;--c:13;grid-template-columns:repeat(13,1fr)" data-k="W1s4LCAiYSIsIDYsIDIsICJERUxPUkVBTiJdLCBbMiwgImQiLCAwLCAzLCAiU0hSRURERVIiXSwgWzcsICJkIiwgNSwgNSwgIktPTUFUU1UiXSwgWzQsICJkIiwgMCwgOSwgIkVQU1RFSU4iXSwgWzksICJkIiwgNiwgOCwgIkFJUlNISVAiXSwgWzEsICJhIiwgMCwgMCwgIkNFTlNVUyJdLCBbMTMsICJhIiwgMTEsIDQsICJEVU5LSU4iXSwgWzEyLCAiYSIsIDksIDIsICJTQU5UQSJdLCBbMSwgImQiLCAwLCAwLCAiQ09DT0EiXSwgWzMsICJhIiwgMCwgOCwgIlRFWEFTIl0sIFsxMCwgImQiLCA4LCAyLCAiQVNMQU4iXSwgWzYsICJhIiwgMywgOSwgIlRPRlUiXSwgWzExLCAiYSIsIDgsIDgsICJSQUdVIl0sIFs1LCAiYSIsIDMsIDIsICJCRUVSIl0sIFsxNCwgImEiLCAxMiwgMSwgIkFOVCJdXQ=="><label data-r="0" data-c="0"><b>1</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 1, column 1"></label><label data-r="0" data-c="1"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 1, column 2"></label><label data-r="0" data-c="2"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 1, column 3"></label><label data-r="0" data-c="3"><b>2</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 1, column 4"></label><label data-r="0" data-c="4"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 1, column 5"></label><label data-r="0" data-c="5"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 1, column 6"></label><i></i><i></i><label data-r="0" data-c="8"><b>3</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 1, column 9"></label><label data-r="0" data-c="9"><b>4</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 1, column 10"></label><label data-r="0" data-c="10"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 1, column 11"></label><label data-r="0" data-c="11"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 1, column 12"></label><label data-r="0" data-c="12"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 1, column 13"></label><label data-r="1" data-c="0"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 2, column 1"></label><i></i><i></i><label data-r="1" data-c="3"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 2, column 4"></label><i></i><i></i><i></i><i></i><i></i><label data-r="1" data-c="9"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 2, column 10"></label><i></i><i></i><i></i><label data-r="2" data-c="0"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 3, column 1"></label><i></i><i></i><label data-r="2" data-c="3"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 3, column 4"></label><i></i><i></i><i></i><i></i><i></i><label data-r="2" data-c="9"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 3, column 10"></label><i></i><i></i><i></i><label data-r="3" data-c="0"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 4, column 1"></label><i></i><label data-r="3" data-c="2"><b>5</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 4, column 3"></label><label data-r="3" data-c="3"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 4, column 4"></label><label data-r="3" data-c="4"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 4, column 5"></label><label data-r="3" data-c="5"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 4, column 6"></label><i></i><i></i><i></i><label data-r="3" data-c="9"><b>6</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 4, column 10"></label><label data-r="3" data-c="10"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 4, column 11"></label><label data-r="3" data-c="11"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 4, column 12"></label><label data-r="3" data-c="12"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 4, column 13"></label><label data-r="4" data-c="0"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 5, column 1"></label><i></i><i></i><label data-r="4" data-c="3"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 5, column 4"></label><i></i><i></i><i></i><i></i><i></i><label data-r="4" data-c="9"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 5, column 10"></label><i></i><i></i><i></i><i></i><i></i><i></i><label data-r="5" data-c="3"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 6, column 4"></label><i></i><label data-r="5" data-c="5"><b>7</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 6, column 6"></label><i></i><i></i><i></i><label data-r="5" data-c="9"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 6, column 10"></label><i></i><i></i><i></i><i></i><i></i><label data-r="6" data-c="2"><b>8</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 7, column 3"></label><label data-r="6" data-c="3"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 7, column 4"></label><label data-r="6" data-c="4"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 7, column 5"></label><label data-r="6" data-c="5"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 7, column 6"></label><label data-r="6" data-c="6"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 7, column 7"></label><label data-r="6" data-c="7"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 7, column 8"></label><label data-r="6" data-c="8"><b>9</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 7, column 9"></label><label data-r="6" data-c="9"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 7, column 10"></label><i></i><i></i><i></i><i></i><i></i><i></i><label data-r="7" data-c="3"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 8, column 4"></label><i></i><label data-r="7" data-c="5"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 8, column 6"></label><i></i><i></i><label data-r="7" data-c="8"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 8, column 9"></label><i></i><i></i><i></i><i></i><i></i><i></i><label data-r="8" data-c="2"><b>10</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 9, column 3"></label><i></i><i></i><label data-r="8" data-c="5"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 9, column 6"></label><i></i><i></i><label data-r="8" data-c="8"><b>11</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 9, column 9"></label><label data-r="8" data-c="9"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 9, column 10"></label><label data-r="8" data-c="10"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 9, column 11"></label><label data-r="8" data-c="11"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 9, column 12"></label><i></i><i></i><i></i><label data-r="9" data-c="2"><b>12</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 10, column 3"></label><label data-r="9" data-c="3"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 10, column 4"></label><label data-r="9" data-c="4"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 10, column 5"></label><label data-r="9" data-c="5"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 10, column 6"></label><label data-r="9" data-c="6"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 10, column 7"></label><i></i><label data-r="9" data-c="8"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 10, column 9"></label><i></i><i></i><i></i><i></i><i></i><i></i><label data-r="10" data-c="2"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 11, column 3"></label><i></i><i></i><label data-r="10" data-c="5"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 11, column 6"></label><i></i><i></i><label data-r="10" data-c="8"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 11, column 9"></label><i></i><i></i><i></i><i></i><i></i><i></i><label data-r="11" data-c="2"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 12, column 3"></label><i></i><label data-r="11" data-c="4"><b>13</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 12, column 5"></label><label data-r="11" data-c="5"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 12, column 6"></label><label data-r="11" data-c="6"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 12, column 7"></label><label data-r="11" data-c="7"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 12, column 8"></label><label data-r="11" data-c="8"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 12, column 9"></label><label data-r="11" data-c="9"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 12, column 10"></label><i></i><i></i><i></i><i></i><label data-r="12" data-c="1"><b>14</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 13, column 2"></label><label data-r="12" data-c="2"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 13, column 3"></label><label data-r="12" data-c="3"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 13, column 4"></label><i></i><i></i><i></i><i></i><label data-r="12" data-c="8"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 13, column 9"></label><i></i><i></i><i></i><i></i></div>
+        <div class="xwacts"><button class="btn" type="button" id="xwcheck">check</button><button class="btn" type="button" id="xwclear">clear</button><span id="xwsay" role="status"></span></div></div>
+      <div class="xwclues"><h3>Across</h3><ol><li data-n="1" data-d="a"><b>1</b>Why Joseph went to Bethlehem</li><li data-n="3" data-d="a"><b>3</b>Home of 429 would-be data centers</li><li data-n="5" data-d="a"><b>5</b>Losing to THC drinks, per Nick the Rat</li><li data-n="6" data-d="a"><b>6</b>Shortage on the German news</li><li data-n="8" data-d="a"><b>8</b>Car joke lost on freshmen</li><li data-n="11" data-d="a"><b>11</b>What came out of the jar at the cheese wheel</li><li data-n="12" data-d="a"><b>12</b>Interviewed on local TV, repeatedly</li><li data-n="13" data-d="a"><b>13</b>Chain recruiting franchisees in deep space</li><li data-n="14" data-d="a"><b>14</b>It doesn&#x27;t know the plan</li></ol><h3>Down</h3><ol><li data-n="1" data-d="d"><b>1</b>Grown in a tank, certified by its maker</li><li data-n="2" data-d="d"><b>2</b>What the chatbot undid</li><li data-n="4" data-d="d"><b>4</b>His time machine goes undiscussed</li><li data-n="7" data-d="d"><b>7</b>Maker of the killdozer</li><li data-n="9" data-d="d"><b>9</b>Northern California&#x27;s UFO, as it turned out</li><li data-n="10" data-d="d"><b>10</b>Streep&#x27;s lion</li></ol></div>
+    </div>
+  </section>
+<script>
+(function(){
+  var xw=document.getElementById("xw"); if(!xw) return;
+  var W=JSON.parse(atob(xw.getAttribute("data-k"))), cell={}, dir="a", KEY="squelch.xw.02";
+  [].forEach.call(xw.querySelectorAll("label"),function(l){ cell[l.dataset.r+","+l.dataset.c]=l; });
+  function at(r,c){ return cell[r+","+c]; }
+  function wordAt(r,c,d){ for(var i=0;i<W.length;i++){ var w=W[i]; if(w[1]!==d) continue; var k=d==="a"?(r===w[2]?c-w[3]:-1):(c===w[3]?r-w[2]:-1); if(k>=0&&k<w[4].length) return w; } return null; }
+  function light(l){
+    var r=+l.dataset.r,c=+l.dataset.c, w=wordAt(r,c,dir)||wordAt(r,c,dir==="a"?"d":"a"); if(w&&w[1]!==dir) dir=w[1];
+    [].forEach.call(xw.querySelectorAll(".hl"),function(x){x.classList.remove("hl")});
+    [].forEach.call(document.querySelectorAll(".xwclues li.on"),function(x){x.classList.remove("on")});
+    if(!w) return;
+    for(var i=0;i<w[4].length;i++){ var x=w[1]==="a"?at(w[2],w[3]+i):at(w[2]+i,w[3]); if(x) x.classList.add("hl"); }
+    var li=document.querySelector('.xwclues li[data-n="'+w[0]+'"][data-d="'+w[1]+'"]'); if(li) li.classList.add("on");
+  }
+  function move(l,by){ var r=+l.dataset.r,c=+l.dataset.c, n=dir==="a"?at(r,c+by):at(r+by,c); if(n){ n.querySelector("input").focus(); } }
+  function save(){ var o={}; for(var k in cell){ var v=cell[k].querySelector("input").value; if(v) o[k]=v; } try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} }
+  try{ var o=JSON.parse(localStorage.getItem(KEY)||"{}"); for(var k in o) if(cell[k]) cell[k].querySelector("input").value=String(o[k]).slice(0,1); }catch(e){}
+  xw.addEventListener("focusin",function(ev){ var l=ev.target.closest("label"); if(l) light(l); });
+  xw.addEventListener("click",function(ev){ var l=ev.target.closest("label"); if(!l) return; if(l.classList.contains("cur")){ var r=+l.dataset.r,c=+l.dataset.c,o=dir==="a"?"d":"a"; if(wordAt(r,c,o)){ dir=o; light(l); } } [].forEach.call(xw.querySelectorAll(".cur"),function(x){x.classList.remove("cur")}); l.classList.add("cur"); });
+  xw.addEventListener("input",function(ev){ var i=ev.target, l=i.closest("label"); i.value=i.value.replace(/[^a-z]/gi,"").slice(-1).toUpperCase(); l.classList.remove("bad"); save(); if(i.value) move(l,1); });
+  xw.addEventListener("keydown",function(ev){
+    var l=ev.target.closest("label"); if(!l) return; var r=+l.dataset.r,c=+l.dataset.c, k=ev.key, n=null;
+    if(k==="Backspace"&&!ev.target.value){ move(l,-1); return; }
+    if(k==="ArrowRight") n=at(r,c+1); else if(k==="ArrowLeft") n=at(r,c-1); else if(k==="ArrowDown") n=at(r+1,c); else if(k==="ArrowUp") n=at(r-1,c); else return;
+    ev.preventDefault(); dir=(k==="ArrowRight"||k==="ArrowLeft")?"a":"d"; if(n) n.querySelector("input").focus(); else light(l);
+  });
+  [].forEach.call(document.querySelectorAll(".xwclues li"),function(li){ li.addEventListener("click",function(){ var w=W.filter(function(x){return x[0]===+li.dataset.n&&x[1]===li.dataset.d})[0]; if(!w) return; dir=w[1]; at(w[2],w[3]).querySelector("input").focus(); }); });
+  document.getElementById("xwcheck").addEventListener("click",function(){
+    var want={}, wrong=0, empty=0; W.forEach(function(w){ for(var i=0;i<w[4].length;i++){ want[(w[1]==="a"?w[2]+","+(w[3]+i):(w[2]+i)+","+w[3])]=w[4][i]; } });
+    for(var k in cell){ var v=cell[k].querySelector("input").value; if(!v){ empty++; cell[k].classList.remove("bad"); } else if(v!==want[k]){ wrong++; cell[k].classList.add("bad"); } else cell[k].classList.remove("bad"); }
+    document.getElementById("xwsay").textContent=wrong?wrong+" wrong":(empty?empty+" squares to go":"Done. Go outside.");
+  });
+  document.getElementById("xwclear").addEventListener("click",function(){ for(var k in cell){ cell[k].querySelector("input").value=""; cell[k].classList.remove("bad"); } save(); document.getElementById("xwsay").textContent=""; });
+})();
+</script>
+  <section class="ssgame" id="antsgame">
+    <span class="num">the back page</span>
+    <h2>I've Got Ants.</h2>
+    <p>They want your pop. Squash them.</p>
+    <div class="antsbar"><span id="antscore">squashed 0</span><span id="antlives">in the can 0 / 3</span><span id="antbest">best 0</span></div>
+    <div class="antsbox">
+      <canvas id="ants" width="600" height="600" aria-label="I've Got Ants, a game. Tap the ants before they reach the can."></canvas>
+      <div class="antsover" id="antsover"><b id="antsmsg">I've Got Ants.</b><span id="antssub">tap or click the ants</span><button class="btn k" type="button" id="antsgo">start</button></div>
+    </div>
+  </section>
+<script>
+(function(){
+  var cv=document.getElementById("ants"); if(!cv||!cv.getContext) return;
+  var cx=cv.getContext("2d"), S=600, ants=[], splats=[], run=false, score=0, lost=0, best=0, t0=0, last=0, nextAt=0, raf=0, INK="#0A0A0A", PAPER="#D6D3C4";
+  try{ best=+localStorage.getItem("squelch.ants.best")||0; }catch(e){}
+  var $=function(i){return document.getElementById(i)};
+  function hud(){ if(!document.body.contains(cv)){ run=false; return; } $("antscore").textContent="squashed "+score; $("antlives").textContent="in the can "+lost+" / 3"; $("antbest").textContent="best "+best; }
+  function size(){ var d=Math.min(2,window.devicePixelRatio||1), w=Math.round(cv.getBoundingClientRect().width*d)||600; if(cv.width!==w){ cv.width=w; cv.height=w; } cx.setTransform(cv.width/S,0,0,cv.width/S,0,0); }
+  function can(){
+    cx.save(); cx.translate(S/2,S/2);
+    cx.fillStyle="rgba(10,10,10,.12)"; cx.beginPath(); cx.arc(5,7,46,0,6.283); cx.fill();
+    cx.fillStyle=PAPER; cx.strokeStyle=INK; cx.lineWidth=4; cx.beginPath(); cx.arc(0,0,44,0,6.283); cx.fill(); cx.stroke();
+    cx.lineWidth=2; cx.beginPath(); cx.arc(0,0,36,0,6.283); cx.stroke();
+    cx.fillStyle=INK; cx.beginPath(); cx.ellipse(0,12,11,15,0,0,6.283); cx.fill();                 // the opening
+    cx.fillStyle=PAPER; cx.lineWidth=2.5; cx.beginPath(); cx.ellipse(0,-9,9,14,0,0,6.283); cx.fill(); cx.stroke();   // the tab
+    cx.beginPath(); cx.arc(0,-14,3.5,0,6.283); cx.stroke(); cx.fillStyle=INK; cx.beginPath(); cx.arc(0,-1,2.2,0,6.283); cx.fill();
+    cx.restore();
+  }
+  function ant(a,t){
+    cx.save(); cx.translate(a.x,a.y); cx.rotate(a.h); cx.fillStyle=INK; cx.strokeStyle=INK; cx.lineWidth=1.6; cx.lineCap="round";
+    var sw=Math.sin(t*18+a.ph)*4;
+    for(var i=-1;i<=1;i++){ var k=i%2?sw:-sw; cx.beginPath(); cx.moveTo(i*5,0); cx.lineTo(i*6+k,-11); cx.moveTo(i*5,0); cx.lineTo(i*6-k,11); cx.stroke(); }
+    cx.beginPath(); cx.ellipse(-9,0,7.5,5.5,0,0,6.283); cx.fill(); cx.beginPath(); cx.ellipse(0,0,4.5,3.5,0,0,6.283); cx.fill(); cx.beginPath(); cx.ellipse(8,0,4.5,4.2,0,0,6.283); cx.fill();
+    cx.beginPath(); cx.moveTo(11,-2); cx.lineTo(17,-7+sw*.4); cx.moveTo(11,2); cx.lineTo(17,7-sw*.4); cx.stroke();
+    cx.restore();
+  }
+  function splat(p,now){
+    var k=1-(now-p.t)/1400; if(k<=0) return false;
+    cx.save(); cx.translate(p.x,p.y); cx.rotate(p.h); cx.globalAlpha=k; cx.fillStyle=INK;
+    cx.beginPath(); cx.ellipse(0,0,13,8,0,0,6.283); cx.fill();
+    for(var i=0;i<7;i++){ var a=i*0.9+p.h*3, r=15+((i*37)%9); cx.beginPath(); cx.arc(Math.cos(a)*r,Math.sin(a)*r,1.6+(i%3),0,6.283); cx.fill(); }
+    cx.restore(); return true;
+  }
+  function spawn(el){
+    var a=Math.random()*6.283, R=S*0.74, sp=46+Math.min(150,el*3.1)+Math.random()*18;
+    ants.push({x:S/2+Math.cos(a)*R, y:S/2+Math.sin(a)*R, h:0, sp:sp, ph:Math.random()*6, w:(Math.random()-.5)*1.4});
+  }
+  function frame(ts){
+    raf=requestAnimationFrame(frame);
+    var now=ts/1000, dt=Math.min(.05,now-last||0); last=now; var el=now-t0;
+    size(); cx.clearRect(0,0,S,S);
+    splats=splats.filter(function(p){ return splat(p,ts); });
+    if(run){
+      if(now>=nextAt){ spawn(el); nextAt=now+Math.max(.26,1.15-el*0.016); }
+      for(var i=ants.length-1;i>=0;i--){
+        var a=ants[i], dx=S/2-a.x, dy=S/2-a.y, d=Math.sqrt(dx*dx+dy*dy), aim=Math.atan2(dy,dx)+Math.sin(now*2.2+a.ph)*0.45*a.w;
+        a.h=aim; a.x+=Math.cos(aim)*a.sp*dt; a.y+=Math.sin(aim)*a.sp*dt;
+        if(d<46){ ants.splice(i,1); lost++; hud(); if(lost>=3){ over(); break; } }
+      }
+    }
+    ants.forEach(function(a){ ant(a,now); });
+    can();
+  }
+  function over(){
+    run=false; cv.classList.remove("live");
+    var rec=score>best; if(rec){ best=score; try{ localStorage.setItem("squelch.ants.best",best); }catch(e){} }
+    hud(); $("antsmsg").textContent=rec?"New best: "+score:"They got the pop."; $("antssub").textContent=rec?"the ants will remember this":"squashed "+score+" · best "+best; $("antsgo").textContent="again"; $("antsover").hidden=false;
+  }
+  function start(){ ants.length=0; splats=[]; score=0; lost=0; hud(); $("antsover").hidden=true; cv.classList.add("live"); t0=performance.now()/1000; last=t0; nextAt=t0+.4; run=true; if(!raf) raf=requestAnimationFrame(frame); }
+  cv.addEventListener("pointerdown",function(ev){
+    if(!run) return; ev.preventDefault();
+    var r=cv.getBoundingClientRect(), x=(ev.clientX-r.left)/r.width*S, y=(ev.clientY-r.top)/r.height*S, hit=-1, bd=ev.pointerType==="mouse"?26:38;
+    for(var i=0;i<ants.length;i++){ var d=Math.hypot(ants[i].x-x,ants[i].y-y); if(d<bd){ bd=d; hit=i; } }
+    if(hit>=0){ var a=ants.splice(hit,1)[0]; splats.push({x:a.x,y:a.y,h:a.h,t:performance.now()}); score++; hud(); }
+  });
+  $("antsgo").addEventListener("click",start);
+  cv.__ants=ants;
+  hud(); size(); can();
+  window.addEventListener("resize",function(){ if(!run){ size(); cx.clearRect(0,0,S,S); can(); } });
+})();
+</script>
+  <p class="ssfoot">These are the shows' own recordings. If one of them improved your Sunday, <a href="support/">send its host a few dollars</a>.</p>
+</div>
+</section>
+
+<section class="hero" aria-label="Introduction">
+  <img class="heroimg" alt="A man in a suit and a tinfoil hat, wearing headphones, tunes a vintage radio in a dark room" src="assets/hero.jpg" srcset="assets/hero-1000.jpg 1000w, assets/hero.jpg 2000w" sizes="116vw" width="2000" height="1131" fetchpriority="high" decoding="async">
+  <div class="wrap">
+    <div>
+      <h1>Cut the noise.<br>Hear the <em>signal.</em></h1>
+      <p class="sub">Mass media reads you the script. These independent podcasts pick it apart.</p>
+      <div class="lead">
+        <div class="acts two">
+          <button class="btn" type="button" id="herotrend">► trending topics</button>
+          <button class="btn" type="button" id="herospin">► spin the dial</button>
+        </div>
+      </div>
+    </div>
+    <aside class="next" aria-label="New episodes">
+      <h3 class="lab">new episodes</h3>
+      <ol id="nextlist"></ol>
+      <a class="streamlink" id="streamlink" href="https://voidzero.stream/">* voidzero stream: live shows + repeats ›</a>
+    </aside>
+  </div>
+</section>
+
+<section class="spec" aria-label="What you'll find here">
+  <div class="wrap">
+    <dl>
+      <div><dt>what's here</dt><dd>An antidote to mass media. Independent podcasts that are nobody's mouthpiece.</dd></div>
+      <div><dt>what they cover</dt><dd>Media, politics, tech, AI, money and culture, read between the lines.</dd></div>
+      <div><dt>advertisers</dt><dd>None. Nobody to keep happy.</dd></div>
+      <div><dt>paid for by</dt><dd>Listeners who choose to chip in. Free to hear, no paywall. That's value for value, or V4V.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="blk" id="dial">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">01 / the dial</span><h2>Find your next<br>V4V podcast.</h2></div>
+      <p>Don't know these shows yet? Spin the dial and land in the middle of one. Stay if it grabs you, spin again if it doesn't. V4V is value for value: every show is free to hear, with no ads. If one's worth something to you, give something back. Your call.</p>
+    </div>
+    <div class="rig" id="rig">
+      <div class="knobside">
+        <span class="screw a"></span><span class="screw b"></span><span class="screw c"></span><span class="screw d"></span>
+        <span class="lab">squelch · tune</span>
+        <button class="knob" id="knob" type="button" aria-label="Turn the dial to a random segment"></button>
+        <div class="scale" aria-hidden="true"><span class="needle" id="needle"></span></div>
+        <span class="lab">click the knob or press “turn the dial”</span>
+      </div>
+      <div class="read">
+        <div class="lcd" aria-live="polite">
+          <div class="lcdtop"><span class="lab" id="freq">ch -- / --</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+          <div class="show" id="dshow">Ready when you are</div>
+          <div class="ep" id="dep">Turn the dial to start.</div>
+          <div class="ch" id="dch"></div>
+        </div>
+        <div class="acts">
+          <button class="btn y" id="spin" type="button">↻ turn the dial</button>
+          <button class="btn" id="keep" type="button" aria-pressed="false">► keep listening</button>
+        </div>
+        <div class="links" id="dlinks"></div>
+        <button class="btn sm mine" type="button" aria-pressed="false" hidden>★ my shows only</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="crosstalk">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">02 / crosstalk</span><h2>Trending<br>topics.</h2></div>
+      <div>
+        <p>What the shows are talking about this week. Pick a topic and hear each host's take, back to back.</p>
+      </div>
+    </div>
+    <form class="search" id="searchform" role="search">
+      <label class="lab" for="q">or search everything that was said</label>
+      <div class="searchrow"><input id="q" type="search" placeholder="a name, a place, a word…" autocomplete="off" enterkeyhint="search"><button class="btn sm y" type="submit">search</button></div>
+    </form>
+    <div class="topics">
+      <div>
+        <div class="tlist" id="tlist"></div>
+      </div>
+      <div class="segs" id="segs" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="cuts" id="deepcuts" hidden>
+  <div class="wrap">
+    <div class="cutshead">
+      <div><span class="num">03 / deep cuts</span><h2>Deep cuts.</h2></div>
+      <p>B-sides from this week. The odd, the funny and the overlooked.</p>
+      <div class="cutacts"><button class="btn" type="button" id="recut" hidden>↻ another set</button><span class="num" id="cutcount"></span></div>
+    </div>
+    <ul id="only"></ul>
+  </div>
+</section>
+
+<dialog class="brief" id="getapp" aria-labelledby="getappt">
+  <button class="briefx" type="button" id="getappx" aria-label="Close">✕</button>
+  <span class="num">the app</span>
+  <h3 id="getappt">Squelch on your home screen.</h3>
+  <p id="getappb"></p>
+</dialog>
+<dialog class="brief" id="brief" aria-labelledby="brieft">
+  <button class="briefx" type="button" id="briefx" aria-label="Close">✕</button>
+  <span class="num" id="briefs"></span>
+  <h3 id="brieft"></h3>
+  <p id="briefb"></p>
+  <div class="briefacts"><a class="btn y" id="briefgo" href="#" rel="noopener" target="_blank"></a><button class="btn" type="button" id="briefsave" aria-pressed="false"></button></div>
+  <div class="briefnav"><button class="btn" type="button" id="briefprev">‹ previous</button><span class="num" id="briefpos"></span><button class="btn" type="button" id="briefnext">next ›</button></div>
+</dialog>
+<section class="cuts hlband" id="headlines" hidden>
+  <div class="wrap">
+    <div class="hlhead">
+      <div><span class="num">04 / headlines</span><h2>Today's Headlines.</h2>
+        <p class="hllede">Fresh off the wire.</p></div>
+      <p class="hlfresh"><i aria-hidden="true"></i><span id="hlfresh"></span></p>
+    </div>
+    <div class="hlcols">
+      <div class="hlmain">
+        <div class="hl" id="hl"></div>
+        <p class="hlnone" id="hlnone" hidden></p>
+        <div class="hlpager" id="hlpager" hidden><button class="btn" type="button" id="hlnewer">‹ newer</button><span class="num" id="hlpage"></span><button class="btn" type="button" id="hlolder">older ›</button></div>
+      </div>
+      <aside class="hlpick">
+        <span class="num">sections</span>
+        <div class="hlcats" id="hlcats" role="group" aria-label="News sections"></div>
+      </aside>
+    </div>
+    <p class="hlnote">Saved stories stay on this device. What you make of it is your business.</p>
+  </div>
+</section>
+
+<section class="blk" id="shows">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">05 / shows</span><h2>Every show,<br>one page.</h2></div>
+      <p>Tap play for a show's latest episode. Its page has the rest: episodes, live times and how to support it.</p>
+    </div>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<section class="blk" id="schedule">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">06 / schedule</span><h2>Here's what's<br>coming up.</h2></div>
+      <p>Live shows this week. Times are shown in your time zone.</p>
+    </div>
+    <div class="zone">
+      <span class="lab" id="tz">times shown for your time zone</span>
+      <span class="acts"><button class="btn sm mine" type="button" aria-pressed="false" hidden>★ my shows only</button><a class="btn sm" id="cal" href="squelch.ics">+ add all to my calendar</a></span>
+    </div>
+    <div class="sched" id="sched"></div>
+    <div class="drift">
+      <h3 class="lab">no fixed slot</h3>
+      <ul id="drift"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="openmic" hidden>
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">open mic</span><h2>Break squelch.</h2></div>
+      <p>Got something to say? Leave a voice note, up to 90 seconds, about anything. The best ones go into a listeners' edition.</p>
+    </div>
+    <div class="mic" id="mic">
+      <div id="mic-idle">
+        <button class="btn y" type="button" id="mic-rec">● record a voice note</button>
+        <p class="lab">nothing is sent until you press send. you can listen back first.</p>
+      </div>
+      <div id="mic-live" hidden>
+        <div class="mictime" id="mic-time" aria-live="off">1:30</div>
+        <button class="btn y" type="button" id="mic-stop">■ stop</button>
+        <p class="lab">recording… it stops by itself at 90 seconds.</p>
+      </div>
+      <form id="mic-form" hidden>
+        <audio id="mic-play" controls preload="metadata"></audio>
+        <div class="micgrid">
+          <label>name or call sign<input id="mic-name" type="text" maxlength="40" required autocomplete="nickname"></label>
+          <label>X handle <span class="opt">(optional)</span><input id="mic-handle" type="text" maxlength="40" autocomplete="off" placeholder="@"></label>
+          <label class="wide">what's it about? <span class="opt">(optional)</span><input id="mic-about" type="text" maxlength="120" autocomplete="off"></label>
+        </div>
+        <label class="micok"><input id="mic-ok" type="checkbox" required> <span>I'm 18 or older, and I agree Squelch may edit and publish this recording, in whole or in part, on the site and in its podcast.</span></label>
+        <div class="acts2"><button class="btn y" type="submit" id="mic-send">send it</button><button class="btn" type="button" id="mic-redo">start over</button></div>
+      </form>
+      <p class="micmsg" id="mic-msg" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<section class="cuts" id="myclips">
+  <div class="wrap">
+    <div class="cutshead">
+      <div><span class="num">07 / my clips</span><h2>My clips.</h2></div>
+      <p>Your best bits, kept in one place. Every clip you share sends a new listener straight to the show it came from.</p>
+      <div class="cutacts"><span class="num" id="clipcount"></span></div>
+    </div>
+    <div class="clipempty" id="clipempty">
+      <h3>Nothing saved yet.</h3>
+      <ol class="clipsteps">
+        <li><span>1</span>Play any show.</li>
+        <li><span>2</span>Tap “clip this” in the player when you hear something good.</li>
+        <li><span>3</span>Drag the yellow handles to trim it, then save or share.</li>
+      </ol>
+      <button class="btn y" type="button" id="clipstart">► start listening</button>
+    </div>
+    <div class="clipfind" id="clipfind" hidden>
+      <input id="clipq" type="search" placeholder="search your clips…" autocomplete="off" aria-label="Search your clips">
+      <select id="clipshow" aria-label="Show only clips from one show"></select>
+    </div>
+    <div id="cliplist"></div>
+    <button class="btn" type="button" id="clipmore" hidden>show more</button>
+    <p class="clipnote" id="clipnote" hidden>Saved on this device only. They won't follow you to another phone or computer.</p>
+  </div>
+</section>
+
+<section class="blk" id="support">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">support</span><h2>Value for value.</h2></div>
+      <div>
+        <p>Every show here is free to hear. Value for value means that if one's worth something to you, you give back what you think it's worth, straight to the people who make it. Give a lot, a little or nothing. Every listing links to that show's own support page.</p>
+        <a class="btn y" id="supportbtn" href="support/" style="margin-top:18px">donate</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="hosts">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">for show hosts</span><h2>Get the most<br>out of Squelch.</h2></div>
+      <p>Squelch reads your public feed twice an hour. Nothing is copied: audio always plays from your own file. The more your feed says, the more places your show turns up.</p>
+    </div>
+    <ol class="tips">
+      <li><span class="lab">01</span><h3>Add chapters</h3><p>Chapters let Trending topics, Deep cuts and the dial start at the right moment. A chapters file is best. Timestamps in your show notes work too, one per line, like <code>00:16:20 The Nvidia hearings</code>.</p></li>
+      <li><span class="lab">02</span><h3>Name the topic in the title</h3><p>Topics are matched by name: people, companies, places, events. “Nvidia hearings and Jensen Huang” gets found. “Segment 3” doesn't.</p></li>
+      <li><span class="lab">03</span><h3>Publish a transcript</h3><p>A transcript in your feed (VTT or SRT) lets Squelch find a topic even when no chapter names it. Without one, Squelch makes a machine transcript of your latest episodes for search only. It's never published.</p></li>
+      <li><span class="lab">04</span><h3>Keep your audio file steady</h3><p>Clips and topic links point to a time in your file. Re-uploading an edited episode, or ads that change its length, moves every one of them.</p></li>
+      <li><span class="lab">05</span><h3>Post your live slot</h3><p>A live item in your feed puts you on the schedule and marks you “live now”. Have a regular slot? Send it and it's listed every week.</p></li>
+      <li><span class="lab">06</span><h3>Add a support link</h3><p>A funding tag in your feed becomes the “support” link on your listing. Your website and artwork come from the feed too.</p></li>
+      <li><span class="lab">07</span><h3>Share your clips</h3><p>Every clip made here links back to your show and plays from your own file. Clip your best moments and post them. Each one is a door into the episode.</p></li>
+      <li><span class="lab">08</span><h3>Join in, fix or opt out</h3><p>Want your show considered, a detail corrected or your listing removed? Use the <a href="#feedback">feedback box</a> or message <a href="https://x.com/moonmatterai" rel="noopener">Scaramanga on X</a>.</p></li>
+    </ol>
+  </div>
+</section>
+<section class="cuts" id="feedback" hidden>
+  <div class="wrap">
+    <div class="cutshead">
+      <div><span class="num">feedback</span><h2>Tell me what's missing.</h2></div>
+      <p>Suggest a show, flag something broken or tell me what would make Squelch better. Every note comes straight to me.</p>
+    </div>
+    <form class="fb" id="fbform" novalidate>
+      <span class="lab" id="fbtl">topic</span>
+      <fieldset class="fbkinds" aria-labelledby="fbtl">
+        <label><input type="radio" name="fbkind" value="add-show" checked><span>show</span></label>
+        <label><input type="radio" name="fbkind" value="broken"><span>bug</span></label>
+        <label><input type="radio" name="fbkind" value="idea"><span>idea</span></label>
+        <label><input type="radio" name="fbkind" value="other"><span>other</span></label>
+      </fieldset>
+      <label class="lab" for="fbmsg">your note</label>
+      <textarea id="fbmsg" rows="5" maxlength="2000" required></textarea>
+      <label class="lab" for="fbwho">how to reach you, if you'd like a reply</label>
+      <input id="fbwho" type="text" maxlength="120" placeholder="X handle or email (optional)" autocomplete="off">
+      <input class="fbtrap" id="fbtrap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="fbgo"><button class="btn y" type="submit" id="fbsend">send it ›</button><span class="lab" id="fbsay" aria-live="polite"></span></div>
+      <p class="fbfine">No account needed. Squelch keeps your note and your contact if you give one. Nothing else.</p>
+    </form>
+    <div class="fbdone" id="fbdone" hidden><h3>Got it. Thank you.</h3><p>Your note is on its way to Scaramanga.</p><button class="btn" type="button" id="fbagain">send another</button></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="me">
+      <img src="assets/scaramanga.jpg" alt="Scaramanga" width="96" height="96" loading="lazy">
+      <div><span class="num">a note from scaramanga</span><h2>Why I built this.</h2></div>
+    </div>
+    <div class="fnote">
+      <p>The best shows I know have no network behind them, no ad budget and no algorithm doing them favors. They have a microphone, something to say and listeners who keep them on the air. That also makes them hard to find.</p>
+      <p>Squelch is my fix. One place to tune in, hear what they're all talking about and pass the good bits on. It's free, it sells nothing and it answers to nobody. Call it a gift to the shows and to everyone who listens.</p>
+      <p>If it sent you somewhere good, tell a friend. If something's missing or broken, <span id="tellme">tell me</span>.</p>
+      <p class="sig">Scaramanga</p>
+      <p class="siglinks"><a class="btn" href="https://x.com/moonmatterai" rel="noopener">find me on X</a><a class="btn" href="support/">donate</a><button class="btn" type="button" data-getapp hidden>get the app</button></p>
+    </div>
+    <p class="fine">Squelch is an independent guide. It is not affiliated with any show listed or with Voidzero Community Radio. Every show's name, artwork and audio belong to the people who make it, and audio plays from each show's own feed. Site design and artwork © 2026 Moon Matter Media. <span id="updated"></span></p>
+  </div>
+</footer>
+
+<div class="lb" id="lb" hidden></div>
+<div class="player" id="player" hidden>
+  <div class="clipper" id="clipper" hidden></div>
+  <div class="ptxt"><b id="ptitle"></b><span id="psub"></span></div>
+  <audio id="aud" preload="none"></audio>
+  <div class="pbar">
+    <div class="psegs" id="psegs"></div>
+    <div class="ptm"><span id="pnow">0:00</span><span id="pcount"></span></div>
+  </div>
+  <div class="pbtns">
+    <button class="pib" id="pprev" type="button" aria-label="Previous take" hidden>‹</button>
+    <button class="pib sm" id="prw" type="button" aria-label="Back 15 seconds">−15</button>
+    <button class="pplay" id="pplay" type="button" aria-label="Pause"></button>
+    <button class="pib" id="pnext" type="button" aria-label="Next take" hidden>›</button>
+    <button class="pib sm" id="pff" type="button" aria-label="Forward 15 seconds">+15</button>
+    <button class="btn sm" id="pclip" type="button" aria-pressed="false" hidden>clip this</button>
+    <button class="btn sm pkeep" id="pstay" type="button" hidden>keep listening to this show</button>
+    <button class="linkbtn pmore" id="pmore" type="button" hidden>next take ›</button>
+  </div>
+  <button class="pclose" id="pclose" type="button" aria-label="Close the player">✕</button>
+</div>
+
+<script src="data/feed-data.js" defer></script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>
