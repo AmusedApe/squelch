@@ -169,12 +169,12 @@ body.signal{background:#0A0A0A}
 .ssweird li.ssspot{display:flex;align-items:center;justify-content:center;padding:18px 0}
 .ssweird li.ssspot img{width:min(300px,88%);height:auto}
 .ssgrid .scart,.ssweird li.ssspot{position:relative;isolation:isolate}
-.ssgrid .scart::before,.ssweird li.ssspot::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:min(370px,88%);aspect-ratio:1;border-radius:50%;background:#FAF9F4;transform:translate(-56%,-47%)}
-.ssgrid li.scalt .scart::before{transform:translate(-44%,-47%)}
+.ssgrid .scart::before,.ssweird li.ssspot::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:min(370px,88%);aspect-ratio:1;background:url(sunday-signal/disc.png) center/contain no-repeat;transform:translate(-56%,-47%) rotate(-25deg)}
+.ssgrid li.scalt .scart::before{transform:translate(-44%,-47%) rotate(140deg)}
 .ssweird li.ssspot{padding:44px 0 50px}
-.ssweird li.ssspot::before{width:min(300px,84%);transform:translate(-50%,-50%)}
+.ssweird li.ssspot::before{width:min(300px,84%);transform:translate(-50%,-50%) rotate(60deg)}
 @media(min-width:821px){.ssgrid li.scfeat .scart{min-height:390px;display:grid;place-items:center}}
-@media(max-width:820px){.ssgrid li.scfeat .scart{margin:44px 0 58px}.ssgrid .scart::before,.ssgrid li.scalt .scart::before{width:min(300px,84%);transform:translate(-52%,-49%)}}
+@media(max-width:820px){.ssgrid li.scfeat .scart{margin:44px 0 58px}.ssgrid .scart::before,.ssgrid li.scalt .scart::before{width:min(300px,84%);transform:translate(-52%,-49%) rotate(-25deg)}.ssgrid li.scalt .scart::before{transform:translate(-48%,-49%) rotate(140deg)}}
 
 /* the laid-out clip section */
 .sslist.ssgrid{border-top:3px double #0A0A0A}
