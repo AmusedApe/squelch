@@ -49,7 +49,7 @@
       <a href="#schedule"><span>06</span>schedule</a>
       <a href="#myclips"><span>07</span>my clips<b id="navclips"></b></a>
       <a href="support/" id="navdonate"><span>08</span>donate</a>
-      <a href="sunday-signal/01/" id="navsignal"><span>09</span>sunday signal</a>
+      <a href="sunday-signal/02/" id="navsignal"><span>09</span>sunday signal</a>
       <button class="navapp" type="button" data-getapp hidden><span>10</span>get the app</button>
       <button class="feedicon" type="button" id="feedbtn" aria-expanded="false" aria-controls="feedbox" aria-label="Follow Crosstalk as a feed" title="Follow Crosstalk as a feed">
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.6"/><path d="M3 10.5v3.4a7.1 7.1 0 0 1 7.1 7.1h3.4C13.5 15.2 8.8 10.5 3 10.5z"/><path d="M3 3.5v3.4c7.8 0 14.1 6.3 14.1 14.1h3.4C20.5 11.3 12.7 3.5 3 3.5z"/></svg>
@@ -103,6 +103,7 @@ body.signal{background:#0A0A0A}
 .ssx p{font-size:18px;line-height:1.5;margin:0 0 16px;max-width:700px}
 .ssfoot{border-top:3px double #0A0A0A;margin-top:36px;padding:16px 0 0;font-size:16px;line-height:1.5;color:#0A0A0A;max-width:700px}
 .ssfoot a{color:#0A0A0A}
+#signal .ssgame p.ysintro{max-width:640px;margin:0 0 8px}
 .sslist li.on h2{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-color:#0A0A0A}
 #signal a:focus-visible,#signal button:focus-visible{outline-color:#0A0A0A}
 /* the crossword */
@@ -136,11 +137,95 @@ body.signal{background:#0A0A0A}
 .antsover b{font-size:clamp(26px,6vw,40px);letter-spacing:-.03em}
 .antsover span{font-family:var(--mono);font-size:13px}
 .antsbar{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:13px;max-width:560px;margin:0 0 8px}
+
+.ssx{border-top:3px double #0A0A0A;margin-top:36px;padding-top:20px}
+.ssx .num{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:#4A4A44}
+.ssx h2{font-size:clamp(28px,5vw,44px);font-weight:700;letter-spacing:-.03em;margin:6px 0 14px}
+.ssweird ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 34px}
+.ssweird li{border-top:1px solid rgba(10,10,10,.35);padding:14px 0 16px}
+.ssweird h3{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:0 0 6px}
+.ssweird p{font-size:16.5px;line-height:1.45;margin:0 0 8px}
+.ssweird a{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:#0A0A0A}
+.ssfc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:2px solid #0A0A0A}
+.ssfc>div{padding:12px 10px 14px;border-left:1px solid rgba(10,10,10,.35);min-width:0}
+.ssfc>div:first-child{border-left:0}
+.ssfc b{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.ssfc i{display:flex;align-items:flex-end;gap:3px;height:26px;margin:10px 0 8px}
+.ssfc i s{display:block;width:6px;background:rgba(10,10,10,.18);text-decoration:none}
+.ssfc i s.on{background:#0A0A0A}
+.ssfc em{display:block;font-style:normal;font-size:15px;font-weight:700;line-height:1.25;margin:0 0 8px}
+.ssfc a{display:block;font-size:13.5px;line-height:1.3;color:#0A0A0A;text-decoration:none;margin-top:5px}
+.ssfc a span{display:block;font-family:var(--mono);font-size:11px;color:#4A4A44}
+.ssfc a:hover{text-decoration:underline}
+#signal p.ssfcnote{font-family:var(--mono);font-size:12px;color:#4A4A44;margin:10px 0 0}
+@media (max-width:820px){ .ssfc{grid-template-columns:1fr} .ssfc>div{border-left:0;border-top:1px solid rgba(10,10,10,.35);display:grid;grid-template-columns:64px 1fr;gap:0 12px;padding:12px} .ssfc>div:first-child{border-top:0} .ssfc b{grid-row:1} .ssfc i{grid-row:2;grid-column:1;margin:8px 0 0} .ssfc em{grid-column:2;grid-row:1;margin:0} .ssfc .who{grid-column:2;grid-row:2} .ssfc a{display:inline-block;margin:4px 14px 0 0} .ssfc a span{display:inline;margin-left:5px} }
+.ssback a{display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:center;color:#0A0A0A;text-decoration:none;border-top:1px solid rgba(10,10,10,.35);padding:14px 0}
+.ssback img{width:132px;height:74px;object-fit:cover;border:2px solid #0A0A0A;display:block;background:#0A0A0A}
+.ssback b{display:block;font-size:20px;letter-spacing:-.01em}
+.ssback span{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:#4A4A44}
+.ssback a:hover b{text-decoration:underline}
+.ssline a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.ssline a:hover{color:#0A0A0A}
+.sslist li.ssspot{display:block;text-align:center;padding:26px 0 30px}
+.sslist li.ssspot img{width:min(300px,62%);height:auto;display:inline-block}
+.ssweird li.ssspot{display:flex;align-items:center;justify-content:center;padding:18px 0}
+.ssweird li.ssspot img{width:min(300px,88%);height:auto}
+.ssgrid .scart,.ssweird li.ssspot{position:relative;isolation:isolate}
+.ssgrid .scart::before,.ssweird li.ssspot::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:min(370px,88%);aspect-ratio:1;background:url(sunday-signal/disc.png) center/contain no-repeat;transform:translate(-56%,-47%) rotate(-25deg)}
+.ssgrid li.scalt .scart::before{transform:translate(-44%,-47%) rotate(140deg)}
+.ssweird li.ssspot{padding:44px 0 50px}
+.ssweird li.ssspot::before{width:min(300px,84%);transform:translate(-50%,-50%) rotate(60deg)}
+@media(min-width:821px){.ssgrid li.scfeat .scart{min-height:390px;display:grid;place-items:center}}
+@media(max-width:820px){.ssgrid li.scfeat .scart{margin:44px 0 58px}.ssgrid .scart::before,.ssgrid li.scalt .scart::before{width:min(300px,84%);transform:translate(-52%,-49%) rotate(-25deg)}.ssgrid li.scalt .scart::before{transform:translate(-48%,-49%) rotate(140deg)}}
+
+/* the laid-out clip section */
+.sslist.ssgrid{border-top:3px double #0A0A0A}
+.sslist.ssgrid>li{display:block;padding:28px 0 30px;border-bottom:1px solid rgba(10,10,10,.3)}
+.ssgrid .sctop{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.ssgrid .playbtn{width:46px;height:46px;flex:none}
+.ssgrid .scmeta{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:#4A4A44}
+.ssgrid .scmeta a{color:#0A0A0A}
+.ssgrid h2{font-size:clamp(24px,3vw,29px);line-height:1.1;letter-spacing:-.025em;margin:0 0 8px}
+.ssgrid p{font-size:17px;line-height:1.5;margin:0 0 10px;max-width:none}
+.ssgrid small a{color:#4A4A44}
+.sslist.ssgrid>li.sclead{padding:38px 40px 42px;background:#0A0A0A;color:#D6D3C4;border:0;margin:8px 0 0}
+.ssgrid li.sclead h2,.ssgrid li.sclead p{color:#D6D3C4}
+.ssgrid li.sclead a,.ssgrid li.sclead .scmeta,.ssgrid li.sclead small{color:#A9A698}
+.ssgrid li.sclead .scmeta a{color:#D6D3C4}
+@media(max-width:820px){.sslist.ssgrid>li.sclead{padding:28px 22px 30px;margin:8px -12px 0}}
+.ssgrid li.sclead h2{font-size:clamp(36px,7vw,62px);line-height:.98;letter-spacing:-.045em;margin:0 0 14px}
+.ssgrid li.sclead p{font-size:clamp(18px,2.2vw,21px);max-width:660px}
+.ssgrid li.sclead .playbtn{width:62px;height:62px;background:#D6D3C4;border-color:#D6D3C4}
+.ssgrid li.sclead .playbtn svg{fill:#0A0A0A}
+.ssgrid li.sclead .playbtn:hover svg,.ssgrid li.sclead.on .playbtn svg{fill:#0A0A0A}
+.ssgrid li.sclead .playbtn:hover,.ssgrid li.sclead.on .playbtn{background:var(--y)}
+.sslist.ssgrid>li.scfeat{border-top:3px double #0A0A0A;border-bottom:3px double #0A0A0A;margin-top:-1px;padding:26px 0 30px}
+.ssgrid .scart{margin:0 0 18px;text-align:center}
+.ssgrid .scart img{width:min(340px,80%);height:auto;display:inline-block}
+.ssgrid li.scfeat h2{font-size:clamp(28px,3.6vw,38px);letter-spacing:-.03em}
+.sslist.ssgrid>li.scq{text-align:center;padding:40px 4% 38px}
+.ssgrid blockquote{font-family:Georgia,"Times New Roman",Times,serif;font-style:italic;font-weight:400;font-size:clamp(27px,4.6vw,44px);line-height:1.14;letter-spacing:-.01em;margin:0 auto 14px;max-width:16em}
+.ssgrid cite{font-family:var(--mono);font-style:normal;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#4A4A44}
+@media (min-width:860px){
+  .sslist.ssgrid{display:grid;grid-template-columns:1fr 1fr}
+  .ssgrid li.sclead,.ssgrid li.scfeat,.ssgrid li.scq,.ssgrid li.scwide{grid-column:1 / -1}
+  .sslist.ssgrid>li.scl{padding-right:30px}
+  .sslist.ssgrid>li.scr{padding-left:30px;border-left:1px solid rgba(10,10,10,.3)}
+  .sslist.ssgrid>li.scfeat{display:grid;grid-template-columns:1fr 1fr;gap:0 44px;align-items:center;padding:34px 0 36px}
+  .ssgrid li.scfeat .scart{margin:0}
+  .ssgrid li.scfeat.scalt .scart{order:2}
+  .ssgrid li.scwide p{max-width:660px}
+}
+/* checking the cuts: add ?edit to the address */
+.scedit{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 0;font-family:var(--mono);font-size:12px}
+.scedit button{font:inherit;background:#0A0A0A;color:#D6D3C4;border:0;padding:7px 9px;cursor:pointer}
+.scedit b{padding:0 4px}
+#scout{width:100%;min-height:120px;font-family:var(--mono);font-size:12px;margin:10px 0 0;background:#EDEBE0;border:2px solid #0A0A0A;padding:10px}
 </style>
 <section id="signal">
 
 <div class="sswrap">
-  <div class="ssline"><span>Sunday 13 December 2026</span><span>issue 01</span><span>Value for Value</span></div>
+  <div class="ssline"><span>Sunday 13 December 2026</span><span>issue 01</span><span>Value for Value · <a href="support/">Donate</a></span></div>
   <header class="sshead"><h1>The Sunday<br>Signal.</h1></header>
   <img class="ssartimg" src="sunday-signal/01/hero.jpg" srcset="sunday-signal/01/hero-900.jpg 900w, sunday-signal/01/hero.jpg 1600w" sizes="(max-width:900px) 100vw, 852px" width="1600" height="898" alt="A woman with a cup of coffee at a diner window; Santa Claus looks in from outside.">
   <p class="ssblurb">Fifteen talk shows put out an episode this week, better than thirty hours of it, and I&#x27;d wager you got through maybe four. So here is one stretch from each, a few minutes apiece, chosen because it made a good point or made no sense at all, as with the man designing a video game about the queue for an airplane toilet. Hit play all and let it run. Once you&#x27;ve had your fill of opinions there&#x27;s a crossword at the bottom made from this week&#x27;s clips, and a game called I&#x27;ve Got Ants, which needs no further explanation.</p>
@@ -207,11 +292,35 @@ body.signal{background:#0A0A0A}
       <div><h2>Cold gin.</h2><p>The annual Kiss episode opens with a full Paul Stanley stage-banter impression, which is the correct way to open anything.</p><small><a href="show/who-are-these-broadcasters/">Who Are These Broadcasters?</a> · 9 December 2026 · 2:54 · <a href="https://squelch.guide/c/who-are-these-broadcasters/jwkem0/?a=56&amp;b=230">share</a></small></div>
     </li>
   </ol>
+<script>
+(function(){
+  if(!/[?&]edit\b/.test(location.search)) return;
+  var list=document.getElementById("siglist"); if(!list) return;
+  var rows=[].slice.call(list.querySelectorAll("li[data-audio]")), out=document.createElement("textarea"); out.id="scout"; out.readOnly=true;
+  function f(t){ t=Math.round(t); return Math.floor(t/60)+":"+("0"+t%60).slice(-2); }
+  function dump(){ out.value=rows.map(function(r){ return r.getAttribute("data-show")+"  start "+r.getAttribute("data-a")+"  end "+r.getAttribute("data-b")+"   ("+f(r.getAttribute("data-a"))+" to "+f(r.getAttribute("data-b"))+")"; }).join("\n"); }
+  rows.forEach(function(r){
+    var bar=document.createElement("div"); bar.className="scedit"; var lab=document.createElement("b");
+    function show(){ lab.textContent=f(r.getAttribute("data-a"))+" to "+f(r.getAttribute("data-b")); dump(); }
+    function hear(from){ var a=r.getAttribute("data-a"); r.setAttribute("data-a",from); r.querySelector(".playbtn").click(); setTimeout(function(){ r.setAttribute("data-a",a); },400); }
+    [["start -5","a",-5],["start +5","a",5],["hear start",null,0],["end -5","b",-5],["end +5","b",5],["hear end",null,1]].forEach(function(d){
+      var b=document.createElement("button"); b.type="button"; b.textContent=d[0];
+      b.addEventListener("click",function(ev){ ev.stopPropagation();
+        if(d[1]){ r.setAttribute("data-"+d[1],Math.max(0,+r.getAttribute("data-"+d[1])+d[2])); show(); hear(d[1]==="a"?+r.getAttribute("data-a"):Math.max(0,+r.getAttribute("data-b")-6)); }
+        else hear(d[2]?Math.max(0,+r.getAttribute("data-b")-8):+r.getAttribute("data-a")); });
+      bar.appendChild(b); });
+    bar.appendChild(lab); (r.querySelector(".scbody")||r).appendChild(bar); show();
+  });
+  list.parentNode.insertBefore(out,list.nextSibling); dump();
+})();
+</script>
+
+
 
   <section class="ssgame" id="xword">
     <span class="num">the back page</span>
     <h2>Crossword.</h2>
-    <p>Every answer is somewhere in this week's clips.</p>
+    <p>Every answer is somewhere in this week&#x27;s clips.</p>
     <div class="xwwrap">
       <div><div class="xw" id="xw" style="--r:13;--c:13;grid-template-columns:repeat(13,1fr)" data-k="W1sxMSwgImEiLCA2LCAyLCAiSU5KRUNUSU9OIl0sIFsxLCAiZCIsIDAsIDksICJTSU5HQVBPUkUiXSwgWzksICJkIiwgNCwgMywgIlBFTlRBR09OIl0sIFsxMiwgImEiLCA4LCA1LCAiQlJBQ0VMRVQiXSwgWzEwLCAiZCIsIDUsIDEyLCAiU0VMVFpFUiJdLCBbNSwgImQiLCAxLCA3LCAiQkFMTE9UIl0sIFs2LCAiYSIsIDIsIDIsICJOVklESUEiXSwgWzgsICJhIiwgNCwgMCwgIkhFTVAiXSwgWzEzLCAiYSIsIDEwLCAxLCAiR1JPSyJdLCBbNywgImEiLCAzLCA5LCAiR1VOUyJdLCBbMiwgImQiLCAwLCAxMiwgIktJU1MiXSwgWzE0LCAiYSIsIDEwLCA5LCAiRklSRSJdLCBbNCwgImQiLCAxLCA1LCAiUURBWSJdLCBbMTQsICJkIiwgMTAsIDksICJGRFIiXSwgWzMsICJkIiwgMSwgMCwgIkJBVEhST09NIl1d"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><label data-r="0" data-c="9"><b>1</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 1, column 10"></label><i></i><i></i><label data-r="0" data-c="12"><b>2</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 1, column 13"></label><label data-r="1" data-c="0"><b>3</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 2, column 1"></label><i></i><i></i><i></i><i></i><label data-r="1" data-c="5"><b>4</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 2, column 6"></label><i></i><label data-r="1" data-c="7"><b>5</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 2, column 8"></label><i></i><label data-r="1" data-c="9"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 2, column 10"></label><i></i><i></i><label data-r="1" data-c="12"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 2, column 13"></label><label data-r="2" data-c="0"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 3, column 1"></label><i></i><label data-r="2" data-c="2"><b>6</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 3, column 3"></label><label data-r="2" data-c="3"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 3, column 4"></label><label data-r="2" data-c="4"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 3, column 5"></label><label data-r="2" data-c="5"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 3, column 6"></label><label data-r="2" data-c="6"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 3, column 7"></label><label data-r="2" data-c="7"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 3, column 8"></label><i></i><label data-r="2" data-c="9"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 3, column 10"></label><i></i><i></i><label data-r="2" data-c="12"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 3, column 13"></label><label data-r="3" data-c="0"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 4, column 1"></label><i></i><i></i><i></i><i></i><label data-r="3" data-c="5"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 4, column 6"></label><i></i><label data-r="3" data-c="7"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 4, column 8"></label><i></i><label data-r="3" data-c="9"><b>7</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 4, column 10"></label><label data-r="3" data-c="10"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 4, column 11"></label><label data-r="3" data-c="11"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 4, column 12"></label><label data-r="3" data-c="12"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 4, column 13"></label><label data-r="4" data-c="0"><b>8</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 5, column 1"></label><label data-r="4" data-c="1"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 5, column 2"></label><label data-r="4" data-c="2"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 5, column 3"></label><label data-r="4" data-c="3"><b>9</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 5, column 4"></label><i></i><label data-r="4" data-c="5"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 5, column 6"></label><i></i><label data-r="4" data-c="7"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 5, column 8"></label><i></i><label data-r="4" data-c="9"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 5, column 10"></label><i></i><i></i><i></i><label data-r="5" data-c="0"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 6, column 1"></label><i></i><i></i><label data-r="5" data-c="3"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 6, column 4"></label><i></i><i></i><i></i><label data-r="5" data-c="7"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 6, column 8"></label><i></i><label data-r="5" data-c="9"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 6, column 10"></label><i></i><i></i><label data-r="5" data-c="12"><b>10</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 6, column 13"></label><label data-r="6" data-c="0"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 7, column 1"></label><i></i><label data-r="6" data-c="2"><b>11</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 7, column 3"></label><label data-r="6" data-c="3"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 7, column 4"></label><label data-r="6" data-c="4"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 7, column 5"></label><label data-r="6" data-c="5"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 7, column 6"></label><label data-r="6" data-c="6"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 7, column 7"></label><label data-r="6" data-c="7"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 7, column 8"></label><label data-r="6" data-c="8"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 7, column 9"></label><label data-r="6" data-c="9"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 7, column 10"></label><label data-r="6" data-c="10"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 7, column 11"></label><i></i><label data-r="6" data-c="12"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 7, column 13"></label><label data-r="7" data-c="0"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 8, column 1"></label><i></i><i></i><label data-r="7" data-c="3"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 8, column 4"></label><i></i><i></i><i></i><i></i><i></i><label data-r="7" data-c="9"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 8, column 10"></label><i></i><i></i><label data-r="7" data-c="12"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 8, column 13"></label><label data-r="8" data-c="0"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 9, column 1"></label><i></i><i></i><label data-r="8" data-c="3"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 9, column 4"></label><i></i><label data-r="8" data-c="5"><b>12</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 9, column 6"></label><label data-r="8" data-c="6"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 9, column 7"></label><label data-r="8" data-c="7"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 9, column 8"></label><label data-r="8" data-c="8"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 9, column 9"></label><label data-r="8" data-c="9"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 9, column 10"></label><label data-r="8" data-c="10"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 9, column 11"></label><label data-r="8" data-c="11"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 9, column 12"></label><label data-r="8" data-c="12"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 9, column 13"></label><i></i><i></i><i></i><label data-r="9" data-c="3"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 10, column 4"></label><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><label data-r="9" data-c="12"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 10, column 13"></label><i></i><label data-r="10" data-c="1"><b>13</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 11, column 2"></label><label data-r="10" data-c="2"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 11, column 3"></label><label data-r="10" data-c="3"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 11, column 4"></label><label data-r="10" data-c="4"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 11, column 5"></label><i></i><i></i><i></i><i></i><label data-r="10" data-c="9"><b>14</b><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 11, column 10"></label><label data-r="10" data-c="10"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 11, column 11"></label><label data-r="10" data-c="11"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 11, column 12"></label><label data-r="10" data-c="12"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 11, column 13"></label><i></i><i></i><i></i><label data-r="11" data-c="3"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 12, column 4"></label><i></i><i></i><i></i><i></i><i></i><label data-r="11" data-c="9"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 12, column 10"></label><i></i><i></i><label data-r="11" data-c="12"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 12, column 13"></label><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><label data-r="12" data-c="9"><input type="text" inputmode="text" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="row 13, column 10"></label><i></i><i></i><i></i></div>
         <div class="xwacts"><button class="btn" type="button" id="xwcheck">check</button><button class="btn" type="button" id="xwclear">clear</button><span id="xwsay" role="status"></span></div></div>
@@ -335,6 +444,12 @@ body.signal{background:#0A0A0A}
   window.addEventListener("resize",function(){ if(!run){ size(); cx.clearRect(0,0,S,S); can(); } });
 })();
 </script>
+
+  <section class="ssx ssback">
+    <span class="num">the archive</span>
+    <h2>Earlier editions.</h2>
+    <a href="sunday-signal/02/"><img src="sunday-signal/02/hero-900.jpg" alt="" width="132" height="74" loading="lazy"><div><b>The Sunday Signal, issue 02</b><span>Sunday 20 December 2026</span></div></a>
+  </section>
   <p class="ssfoot">These are the shows' own recordings. If one of them improved your Sunday, <a href="support/">send its host a few dollars</a>.</p>
 </div>
 </section>
@@ -352,8 +467,8 @@ body.signal{background:#0A0A0A}
         </div>
       </div>
     </div>
-    <aside class="next" aria-label="Live next">
-      <h3 class="lab">live next · your time</h3>
+    <aside class="next" aria-label="New episodes">
+      <h3 class="lab">new episodes</h3>
       <ol id="nextlist"></ol>
       <a class="streamlink" id="streamlink" href="https://voidzero.stream/">* voidzero stream: live shows + repeats ›</a>
     </aside>
