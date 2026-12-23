@@ -327,6 +327,7 @@
  "shows": [
   {
    "id": "party-line",
+   "own_transcript": true,
    "name": "Party Line Show",
    "website": "https://www.partylineshow.com/",
    "support": "https://www.partylineshow.com/donate",
@@ -442,6 +443,7 @@
   },
   {
    "id": "nick-the-rat",
+   "own_transcript": true,
    "name": "Nick the Rat Radio",
    "apple_id": "1233413473",
    "schedule": [
@@ -490,6 +492,7 @@
   },
   {
    "id": "just-two-good-old-boys",
+   "own_transcript": true,
    "name": "Just Two Good Old Boys",
    "feed": "https://rss.buzzsprout.com/2047516.rss",
    "apple_id": "1654378989",
@@ -567,6 +570,7 @@
   },
   {
    "id": "no-id",
+   "own_transcript": true,
    "name": "NO ID",
    "website": "https://noidshow.com/",
    "apple_id": "1845879197",

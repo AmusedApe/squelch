@@ -85,7 +85,7 @@ def jobs_from_feeds(cfg, done, only=None):
         except Exception as e:
             print("skip  %-28s could not read feed: %s" % (show["name"], e)); continue
         why = None
-        if has_tr: why = "publishes its own transcript"
+        if has_tr and not show.get("own_transcript"): why = "publishes its own transcript"
         elif not audio: why = "no audio in feed"
         elif audio_key(audio) in done: why = "already transcribed"
         elif not date or date < cutoff: why = "latest episode is older than %d days" % MAX_AGE_DAYS

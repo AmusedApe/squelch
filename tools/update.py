@@ -344,7 +344,15 @@ def parse_feed(xml_bytes, deep=True):
             ep["chapters"] = notes_timestamps(desc_html)
             ep["chapter_source"] = "notes" if ep["chapters"] else ""
         if deep and n < TRANSCRIPT_EPISODES:
-            trs = [(t.get("type", ""), t.get("url", "")) for t in it.findall("podcast:transcript", NS) if t.get("url")]
+            # A transcript Squelch made from the audio itself wins: its timings match what plays.
+            # (Some shows' published transcripts run on a different clock from their audio.)
+            cues = made_transcript(ep["audio"]) if ep["audio"] else []
+            if len(cues) > 20:
+                ep["_windows"] = windows(cues)
+                ep["stops"] = sentence_stops(cues)
+                ep["_cues"] = cues
+                ep["made_transcript"] = True
+            trs = [] if ep["_windows"] else [(t.get("type", ""), t.get("url", "")) for t in it.findall("podcast:transcript", NS) if t.get("url")]
             order = lambda x: 0 if "json" in x[0] else 1 if "vtt" in x[0] else 2 if ("srt" in x[0] or "subrip" in x[0]) else 9
             for mime, turl in sorted(trs, key=order):
                 if order((mime, turl)) == 9:
