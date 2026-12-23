@@ -431,7 +431,7 @@ body.signal{background:#0A0A0A}
     var rec=score>best; if(rec){ best=score; try{ localStorage.setItem("squelch.ants.best",best); }catch(e){} }
     hud(); $("antsmsg").textContent=rec?"New best: "+score:"They got the pop."; $("antssub").textContent=rec?"the ants will remember this":"squashed "+score+" · best "+best; $("antsgo").textContent="again"; $("antsover").hidden=false;
   }
-  function start(){ ants.length=0; splats=[]; score=0; lost=0; hud(); $("antsover").hidden=true; cv.classList.add("live"); t0=performance.now()/1000; last=t0; nextAt=t0+.4; run=true; if(!raf) raf=requestAnimationFrame(frame); }
+  function start(){ try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:"do/game-ants",title:"game-ants",event:true});}catch(e){} ants.length=0; splats=[]; score=0; lost=0; hud(); $("antsover").hidden=true; cv.classList.add("live"); t0=performance.now()/1000; last=t0; nextAt=t0+.4; run=true; if(!raf) raf=requestAnimationFrame(frame); }
   cv.addEventListener("pointerdown",function(ev){
     if(!run) return; ev.preventDefault();
     var r=cv.getBoundingClientRect(), x=(ev.clientX-r.left)/r.width*S, y=(ev.clientY-r.top)/r.height*S, hit=-1, bd=ev.pointerType==="mouse"?26:38;

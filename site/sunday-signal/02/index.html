@@ -830,7 +830,7 @@ body.signal{background:#0A0A0A}
     verdict={rec:rec,line:score<8?"STAGE FRIGHT.":score<30?"A RESPECTABLE EVENING.":score<70?"THE NEIGHBOURHOOD WILL TALK.":"THEY'LL NAME A STORM AFTER YOU."};
     $("yssub").hidden=true; $("ysgo").textContent="AGAIN"; setTimeout(function(){ if(mode==="over") $("ysov").hidden=false; },700);
   }
-  function start(){
+  function start(){ try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:"do/game-yellowsnow",title:"game-yellowsnow",event:true});}catch(e){}
     var pod=document.getElementById("aud"); if(pod&&!pod.paused&&soundOn&&!AC){ soundOn=false; $("yssnd").textContent="sound off"; $("yssnd").setAttribute("aria-pressed","false"); }   // an episode is playing: the game starts muted
     audio(); FREEZE=false; crit=[]; pops=[]; drops=[]; bottles=[]; empties=[]; ufo=null; score=0; tank=100; beers=0; glug=0; snowman.soak=0; snowman.gone=false; stains=[]; hud(); $("ysov").hidden=true;
     t0=last=performance.now()/1000; nextAt=t0+.4; nextBeerAt=t0+5; nextHo=t0+4; mode="play"; if(AC){ musicAt=AC.currentTime+.5; musicI=0; } sfx("zip");
