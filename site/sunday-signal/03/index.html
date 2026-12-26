@@ -511,14 +511,14 @@ body.signal{background:#0A0A0A}
   }
   function strike(now,w,why){
     strikes++; caughtBy=w; mode="caught"; phaseT=0; down=false; pid=null; cont=0; sfx("caught"); sfx("gasp");
-    var L={hatch:["Mother.","Is that bourbon?","We can smell it from the table.","That’s the third bottle, Mum.","She’s topping it up again.","The vicar had two cups of that."],
-      door:["That’s my bottle.","Save some for me.","I hid that behind the boiler.","Pour, woman. I’ll keep watch.","Your sister never measured either."],
-      kid:["What’s that, Granny?","I’m telling.","Is it meant to make my lips go numb?","Why does Christmas smell like the garage?","Mum says you’re not allowed near the good glasses."],
-      dad:["Smile, Mother. It’s all on tape.","This one’s going to the reunion.","Hold it, the light’s wrong. Pour again.","Forty minutes of footage and you’re in all of it."],
-      cousin:["Ooh, is that the diet one?","Is it gluten free?","Three cups and I can’t feel my jumper.","Does it go with antibiotics?","Last year it went straight to my chest."],
-      santa:["You’ve just made the naughty list. Welcome.","Leave the bottle. Skip the cookies.","I’ve eight reindeer to drive. Make it a double.","Mrs Claus must never know I was here."],
-      yeti:["*The yeti saw everything.","*He will tell the other yetis.","*Nobody will believe either of you."]}[w.who&&w.k!=="hatch"&&w.k!=="door"?w.who:w.k];
-    line=L[Math.floor(Math.random()*L.length)]; var E=["It’s vanilla.","It’s for the cake.","Nobody’s helping me in here!","Medicinal.","It’s cooking sherry.","I’m seventy-eight. Report me.","I gave birth to three of you. I’ll drink what I like.","The recipe says to taste.","Your father proposed on this stuff.","The doctor said one glass. He never said what size.","It kills whatever’s in the eggs."]; excuse=E[Math.floor(Math.random()*E.length)];
+    var L={hatch:["Mother.","Is that bourbon?","We can smell it from the table, Mom.","That’s the third bottle, Mom.","She’s spiking it again.","Pastor Dave had two cups of that."],
+      door:["Hey, that’s my bottle.","Save me a swig.","I hid that behind the water heater.","Keep pouring. I’ll stand lookout.","Your sister never measured either."],
+      kid:["What’s that, Grandma?","I’m telling.","Is it supposed to make my lips go numb?","Why does Christmas smell like the garage?","Mom says you’re not allowed near the good glasses."],
+      dad:["Smile, Ma. It’s all on tape.","This one’s going to the family reunion.","Hold it, the light’s bad. Pour again.","Forty minutes of tape and you’re in all of it."],
+      cousin:["Ooh, is that the diet kind?","Is it gluten free?","Three cups and I can’t feel my sweater.","Can I have this with antibiotics?","Last year it went straight to my chest."],
+      santa:["You just made the naughty list. Welcome.","Leave the bottle. Skip the cookies.","I got eight reindeer to drive. Make it a double.","Mrs. Claus can never know I was here."],
+      yeti:["*The yeti saw everything.","*He’s going to tell the other yetis.","*Nobody’s going to believe either of you."]}[w.who&&w.k!=="hatch"&&w.k!=="door"?w.who:w.k];
+    line=L[Math.floor(Math.random()*L.length)]; var E=["It’s vanilla.","It’s for the fruitcake.","Nobody’s helping me in here!","It’s medicinal.","It’s cooking sherry.","I’m seventy-eight. Call the cops.","I gave birth to three of you. I’ll drink what I want.","The recipe says season to taste.","Your father proposed on this stuff.","The doctor said one glass. He didn’t say what size.","It kills whatever’s in the eggs."]; excuse=E[Math.floor(Math.random()*E.length)];
   }
   function over(now){
     mode="over"; down=false; var rec=score>best&&score>0; if(rec){ best=score; try{ localStorage.setItem("squelch.eggnog.best",Math.floor(best)); }catch(e){} } hud(); sfx("over");
@@ -573,7 +573,7 @@ body.signal{background:#0A0A0A}
       var l1=line.charAt(0)==="*"?line.slice(1):"“"+line+"”", two=phaseT>.8; if(phaseT>.15) caption(two?[l1,"“"+excuse+"”"]:[l1],30);
     }
     hudTop(now);
-    if(mode==="toast"){ card([["CHRISTMAS "+(1986+round),26,"bold"],["Nobody noticed.",58,"bold italic"]],170); if(phaseT>.5) caption(["“"+["To your health.","One for the cook.","Quality control.","To absent husbands.","Same again next year.","And they wonder why I’m cheerful."][round%6]+"”"],32); }
+    if(mode==="toast"){ card([["CHRISTMAS "+(1986+round),26,"bold"],["Nobody noticed.",58,"bold italic"]],170); if(phaseT>.5) caption(["“"+["Here’s to me.","One for the cook.","Quality control.","To ex-husbands.","Same time next year.","And they wonder why I’m so jolly."][round%6]+"”"],32); }
     if(mode==="bell") card([["DINNER IS SERVED",26,"bold"],["Under-proof.",58,"bold italic"],["Granny faces it sober.",26,"italic"]],190);
     if(mode==="title") logo(now);
     if(mode==="over"){
