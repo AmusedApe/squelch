@@ -463,7 +463,7 @@ body.signal{background:#0A0A0A}
 
   // ================= the artwork: ink drawings, cut out and layered =================
   var ART="sunday-signal/03/eggnog/", IMG={}, ready=0, NAMES=["plate.jpg","g_idle","g_pour","g_hide","g_caught","g_swig","f1b","f1f","f2b","f2f","f3b","f3f","uncle","kid","dad","cousin","santa","yeti","winbars","bowl","dog"];
-  NAMES.forEach(function(n){ var im=new Image(); im.onload=function(){ ready++; }; im.src=ART+(n.indexOf(".")>0?n:n+".webp"); IMG[n.replace(".jpg","")]=im; });
+  NAMES.forEach(function(n){ var im=new Image(); im.onload=function(){ ready++; }; im.src=ART+(n.indexOf(".")>0?n:n+".webp")+"?v=4"; IMG[n.replace(".jpg","")]=im; });
   var GR={x:78,y:257,w:447,h:352}, MOUTH=[416,522], HC=[445,250,227,188], HX=[490,560,630];
   function spr(n,x,y,w,h){ var im=IMG[n]; if(!im||!im.naturalWidth) return; if(!h) h=w*im.naturalHeight/im.naturalWidth; c.drawImage(im,x,y,w,h); }
   function sprH(n,cx,y,h,sx,rot){ var im=IMG[n]; if(!im||!im.naturalWidth) return; var w=h*im.naturalWidth/im.naturalHeight; c.save(); c.translate(cx,y+h); c.rotate(rot||0); c.scale(sx,1); c.drawImage(im,-w/2,-h,w,h); c.restore(); }
@@ -481,13 +481,13 @@ body.signal{background:#0A0A0A}
   }
   function doorway(now){ var w=Wt[3], k=rise(w,.3,.12,.22); if(k<=0) return; clip(71,190,167,414); spr("uncle",-2-(1-k)*150,292,213); c.restore(); qmark(150,240,w); }
   function windowR(now){ var w=Wt[5], k=rise(w,.3,.12,.22); if(k<=0) return; var e=1-Math.pow(1-k,2); if(w.who==="santa") spr("santa",560+(1-e)*380,540+(1-e)*40,380); else spr("cousin",560+(1-e)*380,520+(1-e)*40,400); qmark(600,500,w); }
-  function yeti(now){ var w=Wt[7], k=rise(w,.3,.14,.25); if(k>0){ clip(683,158,167,278); spr("yeti",622,292+(1-k)*200,210); c.restore(); } c.drawImage(IMG.winbars,676,150,182,296); if(k>0) qmark(650,170,w); }
+  function yeti(now){ var w=Wt[7], k=rise(w,.3,.14,.25); if(k>0){ clip(734.3,157.8,130.4,217.1); spr("yeti",686.7,262.5+(1-k)*160,164.0); c.restore(); } c.drawImage(IMG.winbars,728.7,151.3,142.0,231.3); if(k>0) qmark(700,172,w); }
   function dog(now){ var w=Wt[6], k=rise(w,.35,.14,.25); if(k<=0) return; clip(480,300,260,307); spr("dog",505,480+(1-k)*200,190); c.restore(); }
   function kid(now){ var w=Wt[4], k=rise(w,.28,.12,.22); if(k<=0) return; var e=1-Math.pow(1-k,2); if(w.who==="dad") spr("dad",-70-(1-e)*400,500+(1-e)*40,430); else spr("kid",-36-(1-e)*330,574+(1-e)*40,330); qmark(w.who==="dad"?300:292,w.who==="dad"?520:640,w); }
   function granny(now){
     var pr=pouring(now), hide=!pr&&(mode==="play"||mode==="title")&&anyLook(), n=mode==="caught"?"g_caught":mode==="toast"?"g_swig":pr?"g_pour":hide?"g_hide":"g_idle";
     var sway=Math.sin(now*2.1)*tipsy*.012, hop=hic>0?-12*hic:0, j=pr?Math.sin(now*34)*1.2:0;
-    clip(0,0,S,606); c.translate(GR.x+GR.w*.5,606); c.rotate(sway); c.translate(-(GR.x+GR.w*.5),-606);
+    clip(0,0,S,601); c.translate(GR.x+GR.w*.5,601); c.rotate(sway); c.translate(-(GR.x+GR.w*.5),-601);
     var q=n==="g_hide"?[5,31,.92]:[0,0,1]; spr(n,GR.x+q[0],GR.y+q[1]+hop+j,GR.w*q[2],GR.h*q[2]); c.restore();
     if(hic>0){ c.globalAlpha=Math.min(1,hic*2); st("hic!",392,304-(1-hic)*26,34,"italic",8); c.globalAlpha=1; }
   }
@@ -565,7 +565,7 @@ body.signal{background:#0A0A0A}
     update(now,dt); music();
     c.drawImage(IMG.plate,0,0,S,S);
     yeti(now); hatch(now); doorway(now);
-    dog(now); granny(now); spr("bowl",364.75,465.82,180.18,193.36);
+    dog(now); granny(now); if(!pouring(now)&&mode!=="caught") spr("bowl",364.75,465.82,180.18,193.36);
     kid(now); windowR(now);
     pops=pops.filter(function(p){ p.t+=dt; var k=p.t/1.2; if(k>=1) return false; c.globalAlpha=k>.7?(1-k)/.3:1; st(p.s,p.x,p.y-k*46,p.big?34:28,"italic",9); c.globalAlpha=1; return true; });
     if(mode==="caught"){
