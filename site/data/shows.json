@@ -343,6 +343,7 @@
   },
   {
    "id": "scanning",
+   "own_transcript": true,
    "name": "Scanning Podcast",
    "website": "https://scanningpodcast.com/",
    "apple_id": "6830724963",
@@ -555,6 +556,7 @@
   },
   {
    "id": "we-get-to-do-this",
+   "own_transcript": true,
    "name": "We Get To Do This",
    "website": "https://www.wgtdt.com/",
    "apple_id": "1837497754",
