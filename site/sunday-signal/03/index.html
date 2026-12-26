@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Sunday Signal, issue 03 | Squelch</title>
+<base href="../../">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:url" content="https://squelch.guide/sunday-signal/03/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Sunday Signal, issue 03">
+<meta name="twitter:description" content="A few minutes from each of this week&#x27;s independent talk shows, plus the week&#x27;s odd news.">
+<meta name="twitter:image" content="https://squelch.guide/assets/hero.jpg">
+
+<meta name="description" content="A few minutes from each of this week&#x27;s independent talk shows, plus the week&#x27;s odd news.">
+<meta property="og:title" content="The Sunday Signal, issue 03">
+<meta property="og:description" content="A few minutes from each of this week&#x27;s independent talk shows, plus the week&#x27;s odd news.">
+<meta property="og:image" content="https://squelch.guide/assets/hero.jpg">
+<link rel="icon" type="image/svg+xml" href="assets/eye.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Squelch">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="alternate" type="text/calendar" title="Squelch live shows" href="squelch.ics">
+<link rel="alternate" type="application/rss+xml" title="Squelch Crosstalk" href="crosstalk.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="signal">
+<a class="skip" href="#crosstalk">Skip to content</a>
+
+<div class="band" id="band" role="status" hidden></div>
+<header class="top">
+  <div class="wrap">
+    <a class="mark" href="#top"><img src="assets/eye.svg" alt="" width="30" height="30">squelch</a>
+    <button class="navtoggle" id="navtoggle" type="button" aria-expanded="false" aria-controls="topnav" aria-label="Menu"><i></i><i></i><i></i></button>
+    <nav aria-label="Main" id="topnav">
+      <a href="#dial"><span>01</span>the dial</a>
+      <a href="#crosstalk"><span>02</span>crosstalk</a>
+      <a href="#deepcuts" id="navcuts" hidden><span>03</span>deep cuts</a>
+      <a href="#headlines" id="navnews"><span>04</span>headlines</a>
+      <a href="#shows"><span>05</span>shows</a>
+      <a href="#schedule"><span>06</span>schedule</a>
+      <a href="#myclips"><span>07</span>my clips<b id="navclips"></b></a>
+      <a href="support/" id="navdonate"><span>08</span>donate</a>
+      <a href="sunday-signal/02/" id="navsignal"><span>09</span>sunday signal</a>
+      <button class="navapp" type="button" data-getapp hidden><span>10</span>get the app</button>
+      <button class="feedicon" type="button" id="feedbtn" aria-expanded="false" aria-controls="feedbox" aria-label="Follow Crosstalk as a feed" title="Follow Crosstalk as a feed">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.6"/><path d="M3 10.5v3.4a7.1 7.1 0 0 1 7.1 7.1h3.4C13.5 15.2 8.8 10.5 3 10.5z"/><path d="M3 3.5v3.4c7.8 0 14.1 6.3 14.1 14.1h3.4C20.5 11.3 12.7 3.5 3 3.5z"/></svg>
+      </button>
+    </nav>
+    <div class="feedbox" id="feedbox" hidden>
+      <button class="pclose" type="button" id="feedclose" aria-label="Close">✕</button>
+      <p><b>Get new Crosstalk topics without visiting.</b> A feed reader app (Feedly, Inoreader, NetNewsWire and the like) checks this address for you and shows each new topic as it appears. Copy the address and paste it into the app's “add feed” box.</p>
+      <div class="feedrow"><input id="feedurl" type="text" readonly value="https://squelch.guide/crosstalk.xml" aria-label="Feed address"><button class="btn sm y" type="button" id="feedcopy">copy address</button></div>
+    </div>
+    <span class="note" id="samplenote" hidden>sample data · run the updater for real shows</span>
+  </div>
+</header>
+
+<main id="top">
+<style>
+
+body.signal main>section:not(#signal){display:none}
+body.signal .top{position:relative;background:#0A0A0A}
+body.signal{background:#0A0A0A}
+#signal{background:#D6D3C4;color:#0A0A0A;position:relative;overflow:hidden}
+/* newsprint grain */
+#signal::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.42;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2  0 0 0 0 .17  0 0 0 0 .1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+.sswrap{max-width:900px;margin:0 auto;padding:36px 24px 72px;position:relative;z-index:2}
+.ssdraft{background:#0A0A0A;color:#D6D3C4;font-family:var(--mono);font-size:12px;letter-spacing:.06em;padding:10px 24px;text-align:center;position:relative;z-index:2}
+.sstop{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 0}
+.sstop a.home{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:22px;letter-spacing:-.03em;color:#0A0A0A;text-decoration:none}
+.ssline{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:#4A4A44;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;border-top:3px double #0A0A0A;border-bottom:1px solid #0A0A0A;padding:8px 0}
+.sshead h1{font-size:clamp(52px,12vw,128px);font-weight:700;letter-spacing:-.05em;line-height:.9;margin:22px 0 22px}
+.ssart{aspect-ratio:16/9;border:1px dashed rgba(10,10,10,.5);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:#4A4A44;margin:0 0 20px}
+.ssartimg{display:block;width:100%;height:auto;margin:0 0 20px;border:1px solid #0A0A0A;filter:grayscale(1) contrast(1.05)}
+.ssblurb{font-size:20px;line-height:1.55;margin:0 0 24px}
+.ssall{display:flex;align-items:center;gap:16px;margin:0 0 28px}
+#signal .btn{border-color:#0A0A0A;color:#0A0A0A;background:none}
+#signal .btn:hover{background:#0A0A0A;color:#D6D3C4}
+#signal .btn.k{background:#0A0A0A;color:#D6D3C4}
+#signal .btn.k:hover{background:var(--y);color:#0A0A0A}
+.ssall .num,.ssx .num{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:#4A4A44}
+.sslist{list-style:none;margin:0;padding:0;border-top:1px solid #0A0A0A}
+.sslist li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:18px;padding:22px 0;border-bottom:1px solid rgba(10,10,10,.3);align-items:start}
+.sslist .playbtn{width:56px;height:56px;border:1px solid #0A0A0A;background:none;color:#0A0A0A;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px}
+.sslist .playbtn svg{fill:#0A0A0A}
+.sslist .playbtn:hover,.sslist li.on .playbtn,.sslist .playbtn.cur{background:var(--y);border-color:#0A0A0A}
+.sslist h2{font-size:clamp(24px,4vw,34px);font-weight:700;letter-spacing:-.03em;line-height:1.08;margin:0 0 8px}
+.sslist p{font-size:18px;line-height:1.5;margin:0 0 10px;max-width:700px}
+.sslist small{font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:#4A4A44}
+.sslist small a{color:#0A0A0A}
+.ssx{padding:28px 0 0}
+.ssx h2{font-size:clamp(24px,4vw,34px);font-weight:700;letter-spacing:-.03em;margin:8px 0 8px}
+.ssx p{font-size:18px;line-height:1.5;margin:0 0 16px;max-width:700px}
+.ssfoot{border-top:3px double #0A0A0A;margin-top:36px;padding:16px 0 0;font-size:16px;line-height:1.5;color:#0A0A0A;max-width:700px}
+.ssfoot a{color:#0A0A0A}
+#signal .ssgame p.ysintro{max-width:640px;margin:0 0 8px}
+.sslist li.on h2{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-color:#0A0A0A}
+#signal a:focus-visible,#signal button:focus-visible{outline-color:#0A0A0A}
+/* the crossword */
+.ssgame{border-top:3px double #0A0A0A;margin-top:36px;padding-top:20px}
+.ssgame .num{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:#4A4A44}
+.ssgame h2{font-size:clamp(28px,5vw,44px);font-weight:700;letter-spacing:-.03em;margin:6px 0 6px}
+.ssgame>p{font-size:18px;margin:0 0 18px}
+.xwwrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:28px;align-items:start}
+.xw{display:grid;gap:0;border:2px solid #0A0A0A;background:#0A0A0A;width:100%;aspect-ratio:var(--c)/var(--r)}
+.xw i{background:#0A0A0A}
+.xw label{position:relative;background:#D6D3C4;border:1px solid #0A0A0A;display:block;min-width:0}
+.xw label b{position:absolute;top:1px;left:3px;font:400 9px/1 var(--mono);color:#0A0A0A;pointer-events:none}
+.xw input{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;text-align:center;font:700 clamp(16px,2.6vw,22px) var(--mono);color:#0A0A0A;text-transform:uppercase;padding:6px 0 0;caret-color:transparent;border-radius:0}
+.xw input:focus{outline:0;background:var(--y)}
+.xw label.hl{background:#E6E3D6}
+.xw label.bad input{color:#B00020;text-decoration:line-through}
+.xwclues h3{font:700 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;border-bottom:1px solid #0A0A0A;padding-bottom:6px}
+.xwclues ol{list-style:none;margin:0 0 18px;padding:0;font-size:15px;line-height:1.4}
+.xwclues li{padding:3px 0;cursor:pointer}
+.xwclues li b{font-family:var(--mono);font-weight:700;margin-right:8px}
+.xwclues li.on{background:var(--y)}
+.xwacts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.xwacts span{font-family:var(--mono);font-size:12px;color:#4A4A44}
+@media (max-width:760px){.xwwrap{grid-template-columns:minmax(0,1fr)}}
+/* the game */
+.antsbox{position:relative;max-width:560px}
+#ants{display:block;width:100%;aspect-ratio:1;border:2px solid #0A0A0A;background:none;cursor:crosshair}
+#ants.live{touch-action:none}
+.antsover{position:absolute;inset:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(214,211,196,.84);text-align:center;padding:20px}
+.antsover[hidden]{display:none}
+.antsover b{font-size:clamp(26px,6vw,40px);letter-spacing:-.03em}
+.antsover span{font-family:var(--mono);font-size:13px}
+.antsbar{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:13px;max-width:560px;margin:0 0 8px}
+
+.ssx{border-top:3px double #0A0A0A;margin-top:36px;padding-top:20px}
+.ssx .num{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:#4A4A44}
+.ssx h2{font-size:clamp(28px,5vw,44px);font-weight:700;letter-spacing:-.03em;margin:6px 0 14px}
+.ssweird ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 34px}
+.ssweird li{border-top:1px solid rgba(10,10,10,.35);padding:14px 0 16px}
+.ssweird h3{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:0 0 6px}
+.ssweird p{font-size:16.5px;line-height:1.45;margin:0 0 8px}
+.ssweird a{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:#0A0A0A}
+.ssfc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:2px solid #0A0A0A}
+.ssfc>div{padding:12px 10px 14px;border-left:1px solid rgba(10,10,10,.35);min-width:0}
+.ssfc>div:first-child{border-left:0}
+.ssfc b{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.ssfc i{display:flex;align-items:flex-end;gap:3px;height:26px;margin:10px 0 8px}
+.ssfc i s{display:block;width:6px;background:rgba(10,10,10,.18);text-decoration:none}
+.ssfc i s.on{background:#0A0A0A}
+.ssfc em{display:block;font-style:normal;font-size:15px;font-weight:700;line-height:1.25;margin:0 0 8px}
+.ssfc a{display:block;font-size:13.5px;line-height:1.3;color:#0A0A0A;text-decoration:none;margin-top:5px}
+.ssfc a span{display:block;font-family:var(--mono);font-size:11px;color:#4A4A44}
+.ssfc a:hover{text-decoration:underline}
+#signal p.ssfcnote{font-family:var(--mono);font-size:12px;color:#4A4A44;margin:10px 0 0}
+@media (max-width:820px){ .ssfc{grid-template-columns:1fr} .ssfc>div{border-left:0;border-top:1px solid rgba(10,10,10,.35);display:grid;grid-template-columns:64px 1fr;gap:0 12px;padding:12px} .ssfc>div:first-child{border-top:0} .ssfc b{grid-row:1} .ssfc i{grid-row:2;grid-column:1;margin:8px 0 0} .ssfc em{grid-column:2;grid-row:1;margin:0} .ssfc .who{grid-column:2;grid-row:2} .ssfc a{display:inline-block;margin:4px 14px 0 0} .ssfc a span{display:inline;margin-left:5px} }
+.ssback a{display:grid;grid-template-columns:132px 1fr;gap:16px;align-items:center;color:#0A0A0A;text-decoration:none;border-top:1px solid rgba(10,10,10,.35);padding:14px 0}
+.ssback img{width:132px;height:74px;object-fit:cover;border:2px solid #0A0A0A;display:block;background:#0A0A0A}
+.ssback b{display:block;font-size:20px;letter-spacing:-.01em}
+.ssback span{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:#4A4A44}
+.ssback a:hover b{text-decoration:underline}
+.ssline a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.ssline a:hover{color:#0A0A0A}
+.sslist li.ssspot{display:block;text-align:center;padding:26px 0 30px}
+.sslist li.ssspot img{width:min(300px,62%);height:auto;display:inline-block}
+.ssweird li.ssspot{display:flex;align-items:center;justify-content:center;padding:18px 0}
+.ssweird li.ssspot img{width:min(300px,88%);height:auto}
+.ssgrid .scart,.ssweird li.ssspot{position:relative;isolation:isolate}
+.ssgrid .scart::before,.ssweird li.ssspot::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:min(370px,88%);aspect-ratio:1;background:url(sunday-signal/disc.png) center/contain no-repeat;transform:translate(-56%,-47%) rotate(-25deg)}
+.ssgrid li.scalt .scart::before{transform:translate(-44%,-47%) rotate(140deg)}
+.ssweird li.ssspot{padding:44px 0 50px}
+.ssweird li.ssspot::before{width:min(300px,84%);transform:translate(-50%,-50%) rotate(60deg)}
+@media(min-width:821px){.ssgrid li.scfeat .scart{min-height:390px;display:grid;place-items:center}}
+@media(max-width:820px){.ssgrid li.scfeat .scart{margin:44px 0 58px}.ssgrid .scart::before,.ssgrid li.scalt .scart::before{width:min(300px,84%);transform:translate(-52%,-49%) rotate(-25deg)}.ssgrid li.scalt .scart::before{transform:translate(-48%,-49%) rotate(140deg)}}
+
+/* the laid-out clip section */
+.sslist.ssgrid{border-top:3px double #0A0A0A}
+.sslist.ssgrid>li{display:block;padding:28px 0 30px;border-bottom:1px solid rgba(10,10,10,.3)}
+.ssgrid .sctop{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.ssgrid .playbtn{width:46px;height:46px;flex:none}
+.ssgrid .scmeta{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:#4A4A44}
+.ssgrid .scmeta a{color:#0A0A0A}
+.ssgrid h2{font-size:clamp(24px,3vw,29px);line-height:1.1;letter-spacing:-.025em;margin:0 0 8px}
+.ssgrid p{font-size:17px;line-height:1.5;margin:0 0 10px;max-width:none}
+.ssgrid small a{color:#4A4A44}
+.sslist.ssgrid>li.sclead{padding:38px 40px 42px;background:#0A0A0A;color:#D6D3C4;border:0;margin:8px 0 0}
+.ssgrid li.sclead h2,.ssgrid li.sclead p{color:#D6D3C4}
+.ssgrid li.sclead a,.ssgrid li.sclead .scmeta,.ssgrid li.sclead small{color:#A9A698}
+.ssgrid li.sclead .scmeta a{color:#D6D3C4}
+@media(max-width:820px){.sslist.ssgrid>li.sclead{padding:28px 22px 30px;margin:8px -12px 0}}
+.ssgrid li.sclead h2{font-size:clamp(36px,7vw,62px);line-height:.98;letter-spacing:-.045em;margin:0 0 14px}
+.ssgrid li.sclead p{font-size:clamp(18px,2.2vw,21px);max-width:660px}
+.ssgrid li.sclead .playbtn{width:62px;height:62px;background:#D6D3C4;border-color:#D6D3C4}
+.ssgrid li.sclead .playbtn svg{fill:#0A0A0A}
+.ssgrid li.sclead .playbtn:hover svg,.ssgrid li.sclead.on .playbtn svg{fill:#0A0A0A}
+.ssgrid li.sclead .playbtn:hover,.ssgrid li.sclead.on .playbtn{background:var(--y)}
+.sslist.ssgrid>li.scfeat{border-top:3px double #0A0A0A;border-bottom:3px double #0A0A0A;margin-top:-1px;padding:26px 0 30px}
+.ssgrid .scart{margin:0 0 18px;text-align:center}
+.ssgrid .scart img{width:min(340px,80%);height:auto;display:inline-block}
+.ssgrid li.scfeat h2{font-size:clamp(28px,3.6vw,38px);letter-spacing:-.03em}
+.sslist.ssgrid>li.scq{text-align:center;padding:40px 4% 38px}
+.ssgrid blockquote{font-family:Georgia,"Times New Roman",Times,serif;font-style:italic;font-weight:400;font-size:clamp(27px,4.6vw,44px);line-height:1.14;letter-spacing:-.01em;margin:0 auto 14px;max-width:16em}
+.ssgrid cite{font-family:var(--mono);font-style:normal;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#4A4A44}
+@media (min-width:860px){
+  .sslist.ssgrid{display:grid;grid-template-columns:1fr 1fr}
+  .ssgrid li.sclead,.ssgrid li.scfeat,.ssgrid li.scq,.ssgrid li.scwide{grid-column:1 / -1}
+  .sslist.ssgrid>li.scl{padding-right:30px}
+  .sslist.ssgrid>li.scr{padding-left:30px;border-left:1px solid rgba(10,10,10,.3)}
+  .sslist.ssgrid>li.scfeat{display:grid;grid-template-columns:1fr 1fr;gap:0 44px;align-items:center;padding:34px 0 36px}
+  .ssgrid li.scfeat .scart{margin:0}
+  .ssgrid li.scfeat.scalt .scart{order:2}
+  .ssgrid li.scwide p{max-width:660px}
+}
+/* checking the cuts: add ?edit to the address */
+.scedit{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 0;font-family:var(--mono);font-size:12px}
+.scedit button{font:inherit;background:#0A0A0A;color:#D6D3C4;border:0;padding:7px 9px;cursor:pointer}
+.scedit b{padding:0 4px}
+#scout{width:100%;min-height:120px;font-family:var(--mono);font-size:12px;margin:10px 0 0;background:#EDEBE0;border:2px solid #0A0A0A;padding:10px}
+</style>
+<section id="signal">
+
+<div class="sswrap">
+  <div class="ssline"><span>Sunday 27 December 2026</span><span>issue 03</span><span>Value for Value · <a href="support/">Donate</a></span></div>
+  <header class="sshead"><h1>The Sunday<br>Signal.</h1></header>
+  <div class="ssart">[ your image, 16:9 ]</div>
+  <p class="ssblurb">It is the week between Christmas and New Year, when nobody is certain what day it is and nobody much cares. A young man has reinvented the bucket, PETA has taken its concerns about reindeer to the North American Aerospace Defense Command, and the clergy of Dijon turn out to have once burned Father Christmas in front of the children. The people behind the microphones worked through the holiday so you wouldn’t have to think for yourself.</p>
+  <div class="ssall"><button class="btn k" type="button" id="sigall">▶ play all</button><span class="num">7 clips · 18 min</span></div>
+  <ol class="sslist ssgrid" id="siglist">
+    <li class="sc sclead" data-audio="https://content.rss.com/episodes/351126/3460291/noid/2026_12_23_07_06_13_30da7bf1-f719-47b7-830a-523c21ae674a.mp3" data-a="6336" data-b="6516" data-show="no-id" data-ep="60 - Poaching Poker Club">
+      <div class="scbody">
+        <div class="sctop"><button class="playbtn" type="button" aria-label="Play this NO ID clip">▶</button><span class="scmeta"><a href="show/no-id/">NO ID</a> · 3:00</span></div>
+        <h2>The bucket, reinvented</h2><p>A 26-year-old has given the five-gallon bucket a flat edge, priced it at $19 and sold out in a day. Fox News is enchanted. The hosts wait patiently for the black-and-white footage of people failing to operate the old kind.</p><small><a href="https://squelch.guide/c/no-id/bfv03k/?a=6336&amp;b=6516">share this clip</a></small>
+      </div>
+    </li>
+    <li class="sc scl" data-audio="https://planetrage.show/podcasts/planetrage_0248.mp3" data-a="8522" data-b="8606" data-show="planet-rage" data-ep="Planet Rage #0248 – Everybody’s God">
+      <div class="scbody">
+        <div class="sctop"><button class="playbtn" type="button" aria-label="Play this Planet Rage clip">▶</button><span class="scmeta"><a href="show/planet-rage/">Planet Rage</a> · 1:24</span></div>
+        <h2>Keith always clears the bar</h2><p>The case for closing nearly every show with Keith Olbermann, made by two men who have never once played his Monday video and thought he had a point. There is also the matter of the brick.</p><small><a href="https://squelch.guide/c/planet-rage/1vuicfj/?a=8522&amp;b=8606">share this clip</a></small>
+      </div>
+    </li>
+    <li class="sc scr" data-audio="https://serve.podhome.fm/episode/e7120adf-fa9c-447c-c5c6-08df378c09ac/639334043270756630e42a5197-5027-42a1-9ac9-1e16f24ddfa1.mp3" data-a="527" data-b="610" data-show="party-line" data-ep="Anti-Nepo Baby Christmas">
+      <div class="scbody">
+        <div class="sctop"><button class="playbtn" type="button" aria-label="Play this Party Line Show clip">▶</button><span class="scmeta"><a href="show/party-line/">Party Line Show</a> · 1:23</span></div>
+        <h2>Baby’s First Christmas, 1984</h2><p>A tree bought off a lot around the turn of the century comes home with an ornament already in it, dated fifteen years earlier. The lot denies everything. It has gone on the tree every year since, because nobody wants to find out what happens otherwise.</p><small><a href="https://squelch.guide/c/party-line/1g5o6xa/?a=527&amp;b=610">share this clip</a></small>
+      </div>
+    </li>
+    <li class="sc scl" data-audio="https://nicktherat.com/radio/Nick%20the%20Rat%20S1E571.mp3" data-a="1270" data-b="1404" data-show="nick-the-rat" data-ep="Hail Santa">
+      <div class="scbody">
+        <div class="sctop"><button class="playbtn" type="button" aria-label="Play this Nick the Rat Radio clip">▶</button><span class="scmeta"><a href="show/nick-the-rat/">Nick the Rat Radio</a> · 2:14</span></div>
+        <h2>The day they burned Santa</h2><p>The clergy of Dijon once set fire to an eight-foot straw Father Christmas in front of the town’s children, to make a point about commercialism. The town produced a live replacement the following evening. Nick considers it a pretty cool story.</p><small><a href="https://squelch.guide/c/nick-the-rat/71nmyl/?a=1270&amp;b=1404">share this clip</a></small>
+      </div>
+    </li>
+    <li class="sc scr" data-audio="https://traffic.libsyn.com/clean/secure/ourbigdumbmouth/OBDM1450.mp3?dest-id=35324" data-a="6467" data-b="6686" data-show="obdm" data-ep="OBDM1450 - The Christmas Gift Guide | AI Lie Detector | Spain&#x27;s Christmas Lights Problem">
+      <div class="scbody">
+        <div class="sctop"><button class="playbtn" type="button" aria-label="Play this Our Big Dumb Mouth clip">▶</button><span class="scmeta"><a href="show/obdm/">Our Big Dumb Mouth</a> · 3:39</span></div>
+        <h2>Refer all questions to the North Pole</h2><p>PETA would like NORAD to track a Santa without reindeer and has supplied a rendering with jets. A Colorado news crew canvasses the public. NORAD’s official statement is the only sensible thing anybody says.</p><small><a href="https://squelch.guide/c/obdm/1tlvh60/?a=6467&amp;b=6686">share this clip</a></small>
+      </div>
+    </li>
+    <li class="sc scl" data-audio="https://media.blubrry.com/dhunplugged/www.dhunplugged.com/podcasts/dh_episode830.mp3" data-a="2998" data-b="3197" data-show="dh-unplugged" data-ep="DHUnplugged #830: The Fright Before XMAS">
+      <div class="scbody">
+        <div class="sctop"><button class="playbtn" type="button" aria-label="Play this DH Unplugged clip">▶</button><span class="scmeta"><a href="show/dh-unplugged/">DH Unplugged</a> · 3:19</span></div>
+        <h2>The box nobody opened</h2><p>Apple’s $4,000 headset has become hard to find in Apple’s own stores, and one host still has an Oculus sealed in its box. Talk turns to smart contact lenses and the question of who, exactly, would be holding his eyelids open.</p><small><a href="https://squelch.guide/c/dh-unplugged/12uf2x1/?a=2998&amp;b=3197">share this clip</a></small>
+      </div>
+    </li>
+    <li class="sc scr" data-audio="https://traffic.libsyn.com/secure/thatlarryshow/That_LARRY_SHOW_-_Episode_505.mp3?dest-id=451120" data-a="1762" data-b="1973" data-show="that-larry-show" data-ep="Episode 505: That LARRY SHOW&#x27;s 10th Birthday! + The Tale of Larry&#x27;s Christmas Star">
+      <div class="scbody">
+        <div class="sctop"><button class="playbtn" type="button" aria-label="Play this That Larry Show clip">▶</button><span class="scmeta"><a href="show/that-larry-show/">That Larry Show</a> · 3:31</span></div>
+        <h2>Late home on Christmas Eve</h2><p>Larry at five, in a house with three tiny bedrooms and a blue electric star on the church steeple down the street, waiting up with his mother for a father who should have been back hours ago. No jokes in this one. It earns its place.</p><small><a href="https://squelch.guide/c/that-larry-show/1sfz5ww/?a=1762&amp;b=1973">share this clip</a></small>
+      </div>
+    </li>
+  </ol>
+<script>
+(function(){
+  if(!/[?&]edit\b/.test(location.search)) return;
+  var list=document.getElementById("siglist"); if(!list) return;
+  var rows=[].slice.call(list.querySelectorAll("li[data-audio]")), out=document.createElement("textarea"); out.id="scout"; out.readOnly=true;
+  function f(t){ t=Math.round(t); return Math.floor(t/60)+":"+("0"+t%60).slice(-2); }
+  function dump(){ out.value=rows.map(function(r){ return r.getAttribute("data-show")+"  start "+r.getAttribute("data-a")+"  end "+r.getAttribute("data-b")+"   ("+f(r.getAttribute("data-a"))+" to "+f(r.getAttribute("data-b"))+")"; }).join("\n"); }
+  rows.forEach(function(r){
+    var bar=document.createElement("div"); bar.className="scedit"; var lab=document.createElement("b");
+    function show(){ lab.textContent=f(r.getAttribute("data-a"))+" to "+f(r.getAttribute("data-b")); dump(); }
+    function hear(from){ var a=r.getAttribute("data-a"); r.setAttribute("data-a",from); r.querySelector(".playbtn").click(); setTimeout(function(){ r.setAttribute("data-a",a); },400); }
+    [["start -5","a",-5],["start +5","a",5],["hear start",null,0],["end -5","b",-5],["end +5","b",5],["hear end",null,1]].forEach(function(d){
+      var b=document.createElement("button"); b.type="button"; b.textContent=d[0];
+      b.addEventListener("click",function(ev){ ev.stopPropagation();
+        if(d[1]){ r.setAttribute("data-"+d[1],Math.max(0,+r.getAttribute("data-"+d[1])+d[2])); show(); hear(d[1]==="a"?+r.getAttribute("data-a"):Math.max(0,+r.getAttribute("data-b")-6)); }
+        else hear(d[2]?Math.max(0,+r.getAttribute("data-b")-8):+r.getAttribute("data-a")); });
+      bar.appendChild(b); });
+    bar.appendChild(lab); (r.querySelector(".scbody")||r).appendChild(bar); show();
+  });
+  list.parentNode.insertBefore(out,list.nextSibling); dump();
+})();
+</script>
+
+  <section class="ssx ssweird">
+    <span class="num">odd news · this week</span>
+    <h2>Strange but filed.</h2>
+    <ol>
+      <li><h3>Season’s greetings from Minneapolis</h3><p>A Minnesota woman’s annual holiday display has earned her home a nickname: the Poo Poo Pee Pee House. I have no further questions.</p><a href="https://www.upi.com/Odd_News/2026/12/24/minneapolis-christmas-poo-poo-pee-pee-house/3521798129845/" target="_blank" rel="noopener" title="UPI">Full Story ›</a></li>
+      <li><h3>Kiss at your own risk</h3><p>An Idaho man has taken a Guinness record by hanging 6.96 pounds of mistletoe from his beard at a charity event. Whether anybody took him up on it goes unrecorded.</p><a href="https://www.upi.com/Odd_News/2026/12/24/guinness-world-records-mistletoe-beard/1331798113807/" target="_blank" rel="noopener" title="UPI">Full Story ›</a></li>
+      <li><h3>Lunch is served</h3><p>An Ontario man filmed a squirrel in a tree working its way through an entire slice of pizza. No word on who is missing one.</p><a href="https://www.upi.com/Odd_News/2026/12/24/canada-squirrel-pizza-hamilton-ontario/9091798117721/" target="_blank" rel="noopener" title="UPI">Full Story ›</a></li>
+      <li><h3>Eighty-one thousandths of a second</h3><p>A Mitsubishi robot in Japan has reclaimed the world record by solving a Rubik’s cube in .081 seconds. The rest of us may now put ours back in the drawer.</p><a href="https://www.upi.com/Odd_News/2026/12/24/japan-guinness-world-records-robot-puzzle-cube/9321798117045/" target="_blank" rel="noopener" title="UPI">Full Story ›</a></li>
+      <li><h3>The calf that found a cave</h3><p>Rescuers pulling a calf out of a Tennessee sinkhole came upon a cave system nobody knew was there. The calf has not been credited.</p><a href="https://www.upi.com/Odd_News/2026/12/23/calf-rescue-sinkhole-cave-system/3791798033938/" target="_blank" rel="noopener" title="UPI">Full Story ›</a></li>
+    </ol>
+  </section>
+
+
+
+  <section class="ssx ssback">
+    <span class="num">the archive</span>
+    <h2>Earlier editions.</h2>
+    <a href="sunday-signal/02/"><img src="sunday-signal/02/hero-900.jpg" alt="" width="132" height="74" loading="lazy"><div><b>The Sunday Signal, issue 02</b><span>Sunday 20 December 2026</span></div></a>
+    <a href="sunday-signal/01/"><img src="sunday-signal/01/hero-900.jpg" alt="" width="132" height="74" loading="lazy"><div><b>The Sunday Signal, issue 01</b><span>Sunday 13 December 2026</span></div></a>
+  </section>
+  <p class="ssfoot">These are the shows' own recordings. If one of them improved your Sunday, <a href="support/">send its host a few dollars</a>.</p>
+</div>
+</section>
+
+<section class="hero" aria-label="Introduction">
+  <img class="heroimg" alt="A man in a suit and a tinfoil hat, wearing headphones, tunes a vintage radio in a dark room" src="assets/hero.jpg" srcset="assets/hero-1000.jpg 1000w, assets/hero.jpg 2000w" sizes="116vw" width="2000" height="1131" fetchpriority="high" decoding="async">
+  <div class="wrap">
+    <div>
+      <h1>Cut the noise.<br>Hear the <em>signal.</em></h1>
+      <p class="sub">Mass media reads you the script. These independent podcasts pick it apart.</p>
+      <div class="lead">
+        <div class="acts two">
+          <button class="btn" type="button" id="herotrend">► trending topics</button>
+          <button class="btn" type="button" id="herospin">► spin the dial</button>
+        </div>
+      </div>
+    </div>
+    <aside class="next" aria-label="New episodes">
+      <h3 class="lab">new episodes</h3>
+      <ol id="nextlist"></ol>
+      <a class="streamlink" id="streamlink" href="https://voidzero.stream/">* voidzero stream: live shows + repeats ›</a>
+    </aside>
+  </div>
+</section>
+
+<section class="spec" aria-label="What you'll find here">
+  <div class="wrap">
+    <dl>
+      <div><dt>what's here</dt><dd>An antidote to mass media. Independent podcasts that are nobody's mouthpiece.</dd></div>
+      <div><dt>what they cover</dt><dd>Media, politics, tech, AI, money and culture, read between the lines.</dd></div>
+      <div><dt>advertisers</dt><dd>None. Nobody to keep happy.</dd></div>
+      <div><dt>paid for by</dt><dd>Listeners who choose to chip in. Free to hear, no paywall. That's value for value, or V4V.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="blk" id="dial">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">01 / the dial</span><h2>Find your next<br>V4V podcast.</h2></div>
+      <p>Don't know these shows yet? Spin the dial and land in the middle of one. Stay if it grabs you, spin again if it doesn't. V4V is value for value: every show is free to hear, with no ads. If one's worth something to you, give something back. Your call.</p>
+    </div>
+    <div class="rig" id="rig">
+      <div class="knobside">
+        <span class="screw a"></span><span class="screw b"></span><span class="screw c"></span><span class="screw d"></span>
+        <span class="lab">squelch · tune</span>
+        <button class="knob" id="knob" type="button" aria-label="Turn the dial to a random segment"></button>
+        <div class="scale" aria-hidden="true"><span class="needle" id="needle"></span></div>
+        <span class="lab">click the knob or press “turn the dial”</span>
+      </div>
+      <div class="read">
+        <div class="lcd" aria-live="polite">
+          <div class="lcdtop"><span class="lab" id="freq">ch -- / --</span><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+          <div class="show" id="dshow">Ready when you are</div>
+          <div class="ep" id="dep">Turn the dial to start.</div>
+          <div class="ch" id="dch"></div>
+        </div>
+        <div class="acts">
+          <button class="btn y" id="spin" type="button">↻ turn the dial</button>
+          <button class="btn" id="keep" type="button" aria-pressed="false">► keep listening</button>
+        </div>
+        <div class="links" id="dlinks"></div>
+        <button class="btn sm mine" type="button" aria-pressed="false" hidden>★ my shows only</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="crosstalk">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">02 / crosstalk</span><h2>Trending<br>topics.</h2></div>
+      <div>
+        <p>What the shows are talking about this week. Pick a topic and hear each host's take, back to back.</p>
+      </div>
+    </div>
+    <form class="search" id="searchform" role="search">
+      <label class="lab" for="q">or search everything that was said</label>
+      <div class="searchrow"><input id="q" type="search" placeholder="a name, a place, a word…" autocomplete="off" enterkeyhint="search"><button class="btn sm y" type="submit">search</button></div>
+    </form>
+    <div class="topics">
+      <div>
+        <div class="tlist" id="tlist"></div>
+      </div>
+      <div class="segs" id="segs" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<section class="cuts" id="deepcuts" hidden>
+  <div class="wrap">
+    <div class="cutshead">
+      <div><span class="num">03 / deep cuts</span><h2>Deep cuts.</h2></div>
+      <p>B-sides from this week. The odd, the funny and the overlooked.</p>
+      <div class="cutacts"><button class="btn" type="button" id="recut" hidden>↻ another set</button><span class="num" id="cutcount"></span></div>
+    </div>
+    <ul id="only"></ul>
+  </div>
+</section>
+
+<dialog class="brief" id="getapp" aria-labelledby="getappt">
+  <button class="briefx" type="button" id="getappx" aria-label="Close">✕</button>
+  <span class="num">the app</span>
+  <h3 id="getappt">Squelch on your home screen.</h3>
+  <p id="getappb"></p>
+</dialog>
+<dialog class="brief" id="brief" aria-labelledby="brieft">
+  <button class="briefx" type="button" id="briefx" aria-label="Close">✕</button>
+  <span class="num" id="briefs"></span>
+  <h3 id="brieft"></h3>
+  <p id="briefb"></p>
+  <div class="briefacts"><a class="btn y" id="briefgo" href="#" rel="noopener" target="_blank"></a><button class="btn" type="button" id="briefsave" aria-pressed="false"></button></div>
+  <div class="briefnav"><button class="btn" type="button" id="briefprev">‹ previous</button><span class="num" id="briefpos"></span><button class="btn" type="button" id="briefnext">next ›</button></div>
+</dialog>
+<section class="cuts hlband" id="headlines" hidden>
+  <div class="wrap">
+    <div class="hlhead">
+      <div><span class="num">04 / headlines</span><h2>Today's Headlines.</h2>
+        <p class="hllede">Fresh off the wire.</p></div>
+      <p class="hlfresh"><i aria-hidden="true"></i><span id="hlfresh"></span></p>
+    </div>
+    <div class="hlcols">
+      <div class="hlmain">
+        <div class="hl" id="hl"></div>
+        <p class="hlnone" id="hlnone" hidden></p>
+        <div class="hlpager" id="hlpager" hidden><button class="btn" type="button" id="hlnewer">‹ newer</button><span class="num" id="hlpage"></span><button class="btn" type="button" id="hlolder">older ›</button></div>
+      </div>
+      <aside class="hlpick">
+        <span class="num">sections</span>
+        <div class="hlcats" id="hlcats" role="group" aria-label="News sections"></div>
+      </aside>
+    </div>
+    <p class="hlnote">Saved stories stay on this device. What you make of it is your business.</p>
+  </div>
+</section>
+
+<section class="blk" id="shows">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">05 / shows</span><h2>Every show,<br>one page.</h2></div>
+      <p>Tap play for a show's latest episode. Its page has the rest: episodes, live times and how to support it.</p>
+    </div>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<section class="blk" id="schedule">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">06 / schedule</span><h2>Here's what's<br>coming up.</h2></div>
+      <p>Live shows this week. Times are shown in your time zone.</p>
+    </div>
+    <div class="zone">
+      <span class="lab" id="tz">times shown for your time zone</span>
+      <span class="acts"><button class="btn sm mine" type="button" aria-pressed="false" hidden>★ my shows only</button><a class="btn sm" id="cal" href="squelch.ics">+ add all to my calendar</a></span>
+    </div>
+    <div class="sched" id="sched"></div>
+    <div class="drift">
+      <h3 class="lab">no fixed slot</h3>
+      <ul id="drift"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="openmic" hidden>
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">open mic</span><h2>Break squelch.</h2></div>
+      <p>Got something to say? Leave a voice note, up to 90 seconds, about anything. The best ones go into a listeners' edition.</p>
+    </div>
+    <div class="mic" id="mic">
+      <div id="mic-idle">
+        <button class="btn y" type="button" id="mic-rec">● record a voice note</button>
+        <p class="lab">nothing is sent until you press send. you can listen back first.</p>
+      </div>
+      <div id="mic-live" hidden>
+        <div class="mictime" id="mic-time" aria-live="off">1:30</div>
+        <button class="btn y" type="button" id="mic-stop">■ stop</button>
+        <p class="lab">recording… it stops by itself at 90 seconds.</p>
+      </div>
+      <form id="mic-form" hidden>
+        <audio id="mic-play" controls preload="metadata"></audio>
+        <div class="micgrid">
+          <label>name or call sign<input id="mic-name" type="text" maxlength="40" required autocomplete="nickname"></label>
+          <label>X handle <span class="opt">(optional)</span><input id="mic-handle" type="text" maxlength="40" autocomplete="off" placeholder="@"></label>
+          <label class="wide">what's it about? <span class="opt">(optional)</span><input id="mic-about" type="text" maxlength="120" autocomplete="off"></label>
+        </div>
+        <label class="micok"><input id="mic-ok" type="checkbox" required> <span>I'm 18 or older, and I agree Squelch may edit and publish this recording, in whole or in part, on the site and in its podcast.</span></label>
+        <div class="acts2"><button class="btn y" type="submit" id="mic-send">send it</button><button class="btn" type="button" id="mic-redo">start over</button></div>
+      </form>
+      <p class="micmsg" id="mic-msg" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<section class="cuts" id="myclips">
+  <div class="wrap">
+    <div class="cutshead">
+      <div><span class="num">07 / my clips</span><h2>My clips.</h2></div>
+      <p>Your best bits, kept in one place. Every clip you share sends a new listener straight to the show it came from.</p>
+      <div class="cutacts"><span class="num" id="clipcount"></span></div>
+    </div>
+    <div class="clipempty" id="clipempty">
+      <h3>Nothing saved yet.</h3>
+      <ol class="clipsteps">
+        <li><span>1</span>Play any show.</li>
+        <li><span>2</span>Tap “clip this” in the player when you hear something good.</li>
+        <li><span>3</span>Drag the yellow handles to trim it, then save or share.</li>
+      </ol>
+      <button class="btn y" type="button" id="clipstart">► start listening</button>
+    </div>
+    <div class="clipfind" id="clipfind" hidden>
+      <input id="clipq" type="search" placeholder="search your clips…" autocomplete="off" aria-label="Search your clips">
+      <select id="clipshow" aria-label="Show only clips from one show"></select>
+    </div>
+    <div id="cliplist"></div>
+    <button class="btn" type="button" id="clipmore" hidden>show more</button>
+    <p class="clipnote" id="clipnote" hidden>Saved on this device only. They won't follow you to another phone or computer.</p>
+  </div>
+</section>
+
+<section class="blk" id="support">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">support</span><h2>Value for value.</h2></div>
+      <div>
+        <p>Every show here is free to hear. Value for value means that if one's worth something to you, you give back what you think it's worth, straight to the people who make it. Give a lot, a little or nothing. Every listing links to that show's own support page.</p>
+        <a class="btn y" id="supportbtn" href="support/" style="margin-top:18px">donate</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="blk" id="hosts">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="num">for show hosts</span><h2>Get the most<br>out of Squelch.</h2></div>
+      <p>Squelch reads your public feed twice an hour. Nothing is copied: audio always plays from your own file. The more your feed says, the more places your show turns up.</p>
+    </div>
+    <ol class="tips">
+      <li><span class="lab">01</span><h3>Add chapters</h3><p>Chapters let Trending topics, Deep cuts and the dial start at the right moment. A chapters file is best. Timestamps in your show notes work too, one per line, like <code>00:16:20 The Nvidia hearings</code>.</p></li>
+      <li><span class="lab">02</span><h3>Name the topic in the title</h3><p>Topics are matched by name: people, companies, places, events. “Nvidia hearings and Jensen Huang” gets found. “Segment 3” doesn't.</p></li>
+      <li><span class="lab">03</span><h3>Publish a transcript</h3><p>A transcript in your feed (VTT or SRT) lets Squelch find a topic even when no chapter names it. Without one, Squelch makes a machine transcript of your latest episodes for search only. It's never published.</p></li>
+      <li><span class="lab">04</span><h3>Keep your audio file steady</h3><p>Clips and topic links point to a time in your file. Re-uploading an edited episode, or ads that change its length, moves every one of them.</p></li>
+      <li><span class="lab">05</span><h3>Post your live slot</h3><p>A live item in your feed puts you on the schedule and marks you “live now”. Have a regular slot? Send it and it's listed every week.</p></li>
+      <li><span class="lab">06</span><h3>Add a support link</h3><p>A funding tag in your feed becomes the “support” link on your listing. Your website and artwork come from the feed too.</p></li>
+      <li><span class="lab">07</span><h3>Share your clips</h3><p>Every clip made here links back to your show and plays from your own file. Clip your best moments and post them. Each one is a door into the episode.</p></li>
+      <li><span class="lab">08</span><h3>Join in, fix or opt out</h3><p>Want your show considered, a detail corrected or your listing removed? Use the <a href="#feedback">feedback box</a> or message <a href="https://x.com/moonmatterai" rel="noopener">Scaramanga on X</a>.</p></li>
+    </ol>
+  </div>
+</section>
+<section class="cuts" id="feedback" hidden>
+  <div class="wrap">
+    <div class="cutshead">
+      <div><span class="num">feedback</span><h2>Tell me what's missing.</h2></div>
+      <p>Suggest a show, flag something broken or tell me what would make Squelch better. Every note comes straight to me.</p>
+    </div>
+    <form class="fb" id="fbform" novalidate>
+      <span class="lab" id="fbtl">topic</span>
+      <fieldset class="fbkinds" aria-labelledby="fbtl">
+        <label><input type="radio" name="fbkind" value="add-show" checked><span>show</span></label>
+        <label><input type="radio" name="fbkind" value="broken"><span>bug</span></label>
+        <label><input type="radio" name="fbkind" value="idea"><span>idea</span></label>
+        <label><input type="radio" name="fbkind" value="other"><span>other</span></label>
+      </fieldset>
+      <label class="lab" for="fbmsg">your note</label>
+      <textarea id="fbmsg" rows="5" maxlength="2000" required></textarea>
+      <label class="lab" for="fbwho">how to reach you, if you'd like a reply</label>
+      <input id="fbwho" type="text" maxlength="120" placeholder="X handle or email (optional)" autocomplete="off">
+      <input class="fbtrap" id="fbtrap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="fbgo"><button class="btn y" type="submit" id="fbsend">send it ›</button><span class="lab" id="fbsay" aria-live="polite"></span></div>
+      <p class="fbfine">No account needed. Squelch keeps your note and your contact if you give one. Nothing else.</p>
+    </form>
+    <div class="fbdone" id="fbdone" hidden><h3>Got it. Thank you.</h3><p>Your note is on its way to Scaramanga.</p><button class="btn" type="button" id="fbagain">send another</button></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="me">
+      <img src="assets/scaramanga.jpg" alt="Scaramanga" width="96" height="96" loading="lazy">
+      <div><span class="num">a note from scaramanga</span><h2>Why I built this.</h2></div>
+    </div>
+    <div class="fnote">
+      <p>The best shows I know have no network behind them, no ad budget and no algorithm doing them favors. They have a microphone, something to say and listeners who keep them on the air. That also makes them hard to find.</p>
+      <p>Squelch is my fix. One place to tune in, hear what they're all talking about and pass the good bits on. It's free, it sells nothing and it answers to nobody. Call it a gift to the shows and to everyone who listens.</p>
+      <p>If it sent you somewhere good, tell a friend. If something's missing or broken, <span id="tellme">tell me</span>.</p>
+      <p class="sig">Scaramanga</p>
+      <p class="siglinks"><a class="btn" href="https://x.com/moonmatterai" rel="noopener">find me on X</a><a class="btn" href="support/">donate</a><button class="btn" type="button" data-getapp hidden>get the app</button></p>
+    </div>
+    <p class="fine">Squelch is an independent guide. It is not affiliated with any show listed or with Voidzero Community Radio. Every show's name, artwork and audio belong to the people who make it, and audio plays from each show's own feed. Site design and artwork © 2026 Moon Matter Media. <span id="updated"></span></p>
+  </div>
+</footer>
+
+<div class="lb" id="lb" hidden></div>
+<div class="player" id="player" hidden>
+  <div class="clipper" id="clipper" hidden></div>
+  <div class="ptxt"><b id="ptitle"></b><span id="psub"></span></div>
+  <audio id="aud" preload="none"></audio>
+  <div class="pbar">
+    <div class="psegs" id="psegs"></div>
+    <div class="ptm"><span id="pnow">0:00</span><span id="pcount"></span></div>
+  </div>
+  <div class="pbtns">
+    <button class="pib" id="pprev" type="button" aria-label="Previous take" hidden>‹</button>
+    <button class="pib sm" id="prw" type="button" aria-label="Back 15 seconds">−15</button>
+    <button class="pplay" id="pplay" type="button" aria-label="Pause"></button>
+    <button class="pib" id="pnext" type="button" aria-label="Next take" hidden>›</button>
+    <button class="pib sm" id="pff" type="button" aria-label="Forward 15 seconds">+15</button>
+    <button class="btn sm" id="pclip" type="button" aria-pressed="false" hidden>clip this</button>
+    <button class="btn sm pkeep" id="pstay" type="button" hidden>keep listening to this show</button>
+    <button class="linkbtn pmore" id="pmore" type="button" hidden>next take ›</button>
+  </div>
+  <button class="pclose" id="pclose" type="button" aria-label="Close the player">✕</button>
+</div>
+
+<script src="data/feed-data.js" defer></script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>
