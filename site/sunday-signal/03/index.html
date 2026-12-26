@@ -374,7 +374,7 @@ body.signal{background:#0A0A0A}
     {k:"hatch",x:490,from:1},
     {k:"hatch",x:560,from:1},
     {k:"hatch",x:630,from:1},
-    {k:"door",from:2},{k:"kid",from:3},{k:"win",from:4},{k:"dog",from:2}];
+    {k:"door",from:2},{k:"left",from:3,who:"kid"},{k:"right",from:4,who:"santa"},{k:"dog",from:2},{k:"yeti",from:3}];
   Wt.forEach(function(w){ w.s="away"; w.t=0; w.tell=1; w.look=1; });
   function tr(w){ return w.s==="away"?-1: w.s==="tell"?-1+Math.sin(w.t*38)*.07: w.s==="look"?Math.min(1,-1+w.t/.11*2): Math.max(-1,1-w.t/.22*2); }
   function looking(w){ return w.s==="look"&&w.t>.1&&w.k!=="dog"; }
@@ -462,7 +462,7 @@ body.signal{background:#0A0A0A}
   function pop(x,y,s,big){ pops.push({x:x,y:y,s:s,t:0,big:big,rot:(Math.random()-.5)*.2}); }
 
   // ================= the artwork: ink drawings, cut out and layered =================
-  var ART="sunday-signal/03/eggnog/", IMG={}, ready=0, NAMES=["plate.jpg","g_idle","g_pour","g_hide","g_caught","g_swig","f1b","f1f","f2b","f2f","f3b","f3f","uncle","kid","hoa","dog"];
+  var ART="sunday-signal/03/eggnog/", IMG={}, ready=0, NAMES=["plate.jpg","g_idle","g_pour","g_hide","g_caught","g_swig","f1b","f1f","f2b","f2f","f3b","f3f","uncle","kid","dad","cousin","santa","yeti","winbars","dog"];
   NAMES.forEach(function(n){ var im=new Image(); im.onload=function(){ ready++; }; im.src=ART+(n.indexOf(".")>0?n:n+".webp"); IMG[n.replace(".jpg","")]=im; });
   var GR={x:78,y:257,w:447,h:352}, MOUTH=[416,522], HC=[445,250,227,188], HX=[490,560,630];
   function spr(n,x,y,w,h){ var im=IMG[n]; if(!im||!im.naturalWidth) return; if(!h) h=w*im.naturalHeight/im.naturalWidth; c.drawImage(im,x,y,w,h); }
@@ -479,10 +479,11 @@ body.signal{background:#0A0A0A}
     c.restore();
     for(var i=0;i<3;i++) qmark(HX[i]+30,262,Wt[i]);
   }
-  function doorway(now){ var w=Wt[3], k=rise(w,.3,.12,.22); if(k<=0) return; clip(71,190,167,414); spr("uncle",44-(1-k)*190,290,213); c.restore(); qmark(206,236,w); }
-  function windowR(now){ var w=Wt[5], k=rise(w,.3,.12,.22); if(k<=0) return; var e=1-Math.pow(1-k,2); spr("hoa",610+(1-e)*330,596+(1-e)*40,330); qmark(640,640,w); }
+  function doorway(now){ var w=Wt[3], k=rise(w,.3,.12,.22); if(k<=0) return; clip(71,190,167,414); spr("uncle",-2-(1-k)*150,292,213); c.restore(); qmark(150,240,w); }
+  function windowR(now){ var w=Wt[5], k=rise(w,.3,.12,.22); if(k<=0) return; var e=1-Math.pow(1-k,2); if(w.who==="santa") spr("santa",560+(1-e)*380,540+(1-e)*40,380); else spr("cousin",560+(1-e)*380,520+(1-e)*40,400); qmark(600,500,w); }
+  function yeti(now){ var w=Wt[7], k=rise(w,.3,.14,.25); if(k>0){ clip(683,158,167,278); spr("yeti",622,292+(1-k)*200,210); c.restore(); } c.drawImage(IMG.winbars,676,150,182,296); if(k>0) qmark(650,170,w); }
   function dog(now){ var w=Wt[6], k=rise(w,.35,.14,.25); if(k<=0) return; clip(480,300,260,307); spr("dog",505,480+(1-k)*200,190); c.restore(); }
-  function kid(now){ var w=Wt[4], k=rise(w,.28,.12,.22); if(k<=0) return; var e=1-Math.pow(1-k,2); spr("kid",-36-(1-e)*330,574+(1-e)*40,330); qmark(292,640,w); }
+  function kid(now){ var w=Wt[4], k=rise(w,.28,.12,.22); if(k<=0) return; var e=1-Math.pow(1-k,2); if(w.who==="dad") spr("dad",-70-(1-e)*400,500+(1-e)*40,430); else spr("kid",-36-(1-e)*330,574+(1-e)*40,330); qmark(w.who==="dad"?300:292,w.who==="dad"?520:640,w); }
   function granny(now){
     var pr=pouring(now), hide=!pr&&(mode==="play"||mode==="title")&&anyLook(), n=mode==="caught"?"g_caught":mode==="toast"?"g_swig":pr?"g_pour":hide?"g_hide":"g_idle";
     var sway=Math.sin(now*2.1)*tipsy*.012, hop=hic>0?-12*hic:0, j=pr?Math.sin(now*34)*1.2:0;
@@ -506,12 +507,18 @@ body.signal{background:#0A0A0A}
     var lv=mode==="title"?3:round, pool=Wt.filter(function(w){ return w.s==="away"&&w.from<=lv; }); if(!pool.length) return;
     var busy=Wt.filter(function(w){ return w.s!=="away"&&w.k!=="dog"; }).length; if(busy>=(lv>=5?3:lv>=3?2:1)) return;
     var w=pool[Math.floor(Math.random()*pool.length)]; if(w.k==="dog"&&Math.random()<.5) return;
-    w.s="tell"; w.t=0; w.tell=Math.max(.3,.92-lv*.08)+Math.random()*.2; w.look=.6+Math.random()*.6+Math.min(.6,lv*.08); if(w.k==="dog"){ w.look=2.2+Math.random()*1.5; dogSaid=false; } else sfx("tell");
+    if(w.k==="left") w.who=w.who==="kid"?"dad":"kid"; if(w.k==="right") w.who=w.who==="cousin"?"santa":"cousin"; w.s="tell"; w.t=0; w.tell=Math.max(.3,.92-lv*.08)+Math.random()*.2; w.look=.6+Math.random()*.6+Math.min(.6,lv*.08); if(w.k==="dog"){ w.look=2.2+Math.random()*1.5; dogSaid=false; } else sfx("tell");
   }
   function strike(now,w,why){
     strikes++; caughtBy=w; mode="caught"; phaseT=0; down=false; pid=null; cont=0; sfx("caught"); sfx("gasp");
-    var L={hatch:["Mother.","Is that bourbon?","Granny!","We can smell it from here."],door:["That’s my bottle.","Save some for me.","Every year."],kid:["What’s that, Granny?","Can I have some?","I’m telling."],win:["This is going in the newsletter.","The association will hear of this."]}[w.k];
-    line=L[Math.floor(Math.random()*L.length)]; var E=["It’s vanilla.","It’s for the cake.","Nobody’s helping me in here!","Medicinal.","It’s cooking sherry."]; excuse=E[Math.floor(Math.random()*E.length)];
+    var L={hatch:["Mother.","Is that bourbon?","We can smell it from the table.","That’s the third bottle, Mum.","She’s topping it up again.","The vicar had two cups of that."],
+      door:["That’s my bottle.","Save some for me.","I hid that behind the boiler.","Pour, woman. I’ll keep watch.","Your sister never measured either."],
+      kid:["What’s that, Granny?","I’m telling.","Is it meant to make my lips go numb?","Why does Christmas smell like the garage?","Mum says you’re not allowed near the good glasses."],
+      dad:["Smile, Mother. It’s all on tape.","This one’s going to the reunion.","Hold it, the light’s wrong. Pour again.","Forty minutes of footage and you’re in all of it."],
+      cousin:["Ooh, is that the diet one?","Is it gluten free?","Three cups and I can’t feel my jumper.","Does it go with antibiotics?","Last year it went straight to my chest."],
+      santa:["You’ve just made the naughty list. Welcome.","Leave the bottle. Skip the cookies.","I’ve eight reindeer to drive. Make it a double.","Mrs Claus must never know I was here."],
+      yeti:["*The yeti saw everything.","*He will tell the other yetis.","*Nobody will believe either of you."]}[w.who&&w.k!=="hatch"&&w.k!=="door"?w.who:w.k];
+    line=L[Math.floor(Math.random()*L.length)]; var E=["It’s vanilla.","It’s for the cake.","Nobody’s helping me in here!","Medicinal.","It’s cooking sherry.","I’m seventy-eight. Report me.","I gave birth to three of you. I’ll drink what I like.","The recipe says to taste.","Your father proposed on this stuff.","The doctor said one glass. He never said what size.","It kills whatever’s in the eggs."]; excuse=E[Math.floor(Math.random()*E.length)];
   }
   function over(now){
     mode="over"; down=false; var rec=score>best&&score>0; if(rec){ best=score; try{ localStorage.setItem("squelch.eggnog.best",Math.floor(best)); }catch(e){} } hud(); sfx("over");
@@ -538,7 +545,7 @@ body.signal{background:#0A0A0A}
         proof+=dt; score+=dt*4*mult; hud();
         if(AC&&AC.currentTime>glugAt){ sfx("glug"); glugAt=AC.currentTime+.13+Math.random()*.1; }
         var w=Wt.filter(looking)[0]; if(w&&grace<=0){ strike(now,w); return; }
-        var dg=Wt[6]; if(dg.s==="look"&&dg.t>.3&&!dogSaid){ dogSaid=true; note={s:"The dog knows.",t:0}; }
+        
         if(proof>=need){ mode="toast"; phaseT=0; score+=25*round; hud(); sfx("clear"); down=false; pid=null; if(pourGain) pourGain.gain.setTargetAtTime(0,AC.currentTime,.02); return; }
       } else { cont=0; lastMult=1; }
       if(roundT>=ROUND){ mode="bell"; phaseT=0; strikes++; sfx("bell"); down=false; pid=null; if(pourGain) pourGain.gain.setTargetAtTime(0,AC.currentTime,.02); }
@@ -557,20 +564,16 @@ body.signal{background:#0A0A0A}
     if(ready<NAMES.length){ c.fillStyle=PAPER; c.fillRect(0,0,S,S); st("Setting the table…",S/2,S/2,30,"italic"); return; }
     update(now,dt); music();
     c.drawImage(IMG.plate,0,0,S,S);
-    hatch(now); doorway(now); windowR(now);
-    if(mode==="play"&&now>nextChat){ chat={s:CHAT[Math.floor(Math.random()*CHAT.length)],t:0,i:Math.floor(Math.random()*3)}; nextChat=now+5+Math.random()*5; }
-    if(chat){ chat.t+=dt; if(chat.t>2.4||mode!=="play") chat=null; }
-    if(note){ note.t+=dt; if(note.t>2.2||mode!=="play") note=null; }
+    yeti(now); hatch(now); doorway(now);
     dog(now); granny(now);
-    kid(now);
+    kid(now); windowR(now);
     pops=pops.filter(function(p){ p.t+=dt; var k=p.t/1.2; if(k>=1) return false; c.globalAlpha=k>.7?(1-k)/.3:1; st(p.s,p.x,p.y-k*46,p.big?34:28,"italic",9); c.globalAlpha=1; return true; });
     if(mode==="caught"){
       c.fillStyle="rgba(10,10,10,"+Math.min(.4,phaseT*2)+")"; c.fillRect(0,0,S,S);
-      var two=phaseT>.8; if(phaseT>.15) caption(two?["“"+line+"”","“"+excuse+"”"]:["“"+line+"”"],32);
+      var l1=line.charAt(0)==="*"?line.slice(1):"“"+line+"”", two=phaseT>.8; if(phaseT>.15) caption(two?[l1,"“"+excuse+"”"]:[l1],30);
     }
-    if(mode==="play"){ var cl=note?note:chat; if(cl){ var a=cl.t<.2?cl.t/.2:cl.t>1.9?Math.max(0,(2.3-cl.t)/.4):1; caption([note?cl.s:"“"+cl.s+"”"],24,Math.min(1,a)); } }
     hudTop(now);
-    if(mode==="toast"){ card([["CHRISTMAS "+(1986+round),26,"bold"],["Nobody noticed.",58,"bold italic"]],170); if(phaseT>.5) caption(["“"+["To your health.","One for the cook.","Quality control."][round%3]+"”"],32); }
+    if(mode==="toast"){ card([["CHRISTMAS "+(1986+round),26,"bold"],["Nobody noticed.",58,"bold italic"]],170); if(phaseT>.5) caption(["“"+["To your health.","One for the cook.","Quality control.","To absent husbands.","Same again next year.","And they wonder why I’m cheerful."][round%6]+"”"],32); }
     if(mode==="bell") card([["DINNER IS SERVED",26,"bold"],["Under-proof.",58,"bold italic"],["Granny faces it sober.",26,"italic"]],190);
     if(mode==="title") logo(now);
     if(mode==="over"){
