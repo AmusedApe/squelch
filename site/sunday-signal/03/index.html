@@ -340,7 +340,7 @@ body.signal{background:#0A0A0A}
     <div class="enbar"><span id="ensc">poured 0 oz</span><button id="ensnd" type="button" aria-pressed="true">sound on</button><span id="enbs">best 0 oz</span></div>
     <div class="enbox">
       <canvas id="encv" width="900" height="900" aria-label="Granny's Special Eggnog, a game. Hold to pour, let go before anyone looks."></canvas>
-      <div class="enover" id="enov"><span id="ensub">hold to pour · let go before anyone looks</span><button class="enbtn" id="engo" type="button">START</button></div>
+      <div class="enover" id="enov"><span id="ensub">Hold to pour. Let go before anyone looks.</span><button class="enbtn" id="engo" type="button">Start</button></div>
     </div>
   </section>
 <style>
@@ -352,8 +352,9 @@ body.signal{background:#0A0A0A}
 #engame .enover[hidden]{display:none}
 #engame .enover span{font-family:var(--mono);font-size:13px;background:#0A0A0A;color:#D6D3C4;padding:5px 10px}
 #engame .enover span[hidden]{display:none}
-#engame .enbtn{pointer-events:auto;font:900 20px "Arial Black","Avenir Next",Helvetica,Arial,sans-serif;letter-spacing:.02em;background:#DFEF17;color:#0A0A0A;border:4px solid #0A0A0A;border-radius:0;padding:12px 30px;min-height:48px;cursor:pointer;box-shadow:5px 5px 0 #0A0A0A;transform:rotate(-2deg)}
-#engame .enbtn:active{transform:rotate(-2deg) translate(3px,3px);box-shadow:2px 2px 0 #0A0A0A}
+#engame .enbtn{pointer-events:auto;font:italic 700 24px Georgia,"Times New Roman",serif;background:#F3EFE4;color:#0A0A0A;border:3px solid #0A0A0A;border-radius:0;padding:10px 34px;min-height:48px;cursor:pointer;box-shadow:4px 4px 0 #0A0A0A}
+#engame .enbtn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #0A0A0A}
+#engame .enover span{font:italic 17px Georgia,"Times New Roman",serif;background:#F3EFE4;color:#0A0A0A;border:1.5px solid #0A0A0A;padding:5px 12px}
 </style>
 <script>
 (function(){
@@ -445,11 +446,18 @@ body.signal{background:#0A0A0A}
   function arc(x,y,r,a0,a1,w){ c.beginPath(); c.arc(x,y,r,a0,a1); O(w); c.stroke(); }
   function eye(x,y,r,dx,dy,small){ ell(x,y,r,r*1.08,W,3.5); var p=small?r*.22:r*.46; ell(x+dx*r*.42,y+dy*r*.42,p,p,K,0); if(!small) ell(x+dx*r*.42-p*.3,y+dy*r*.42-p*.35,p*.28,p*.28,W,0); }
   function text(s,x,y,size,fill,rot,stroke){ c.save(); c.translate(x,y); c.rotate(rot||0); c.font="900 "+size+"px "+FONT; c.textAlign="center"; c.textBaseline="middle"; if(stroke){ c.lineJoin="round"; c.lineWidth=stroke; c.strokeStyle=K; c.strokeText(s,0,0); } c.fillStyle=fill; c.fillText(s,0,0); c.restore(); }
-  function bubble(s,x,y,tx,ty,size){
-    c.font="900 "+(size||26)+"px "+FONT; var w=c.measureText(s).width+38, h=(size||26)+30; x=Math.max(w/2+12,Math.min(S-w/2-12,x));
-    c.beginPath(); c.moveTo(x-16,y+h/2-4); c.lineTo(tx,ty); c.lineTo(x+16,y+h/2-4); c.closePath(); c.fillStyle=W; c.fill(); O(5); c.stroke();
-    rr(x-w/2,y-h/2,w,h,16,W,5); c.beginPath(); c.moveTo(x-14,y+h/2-2.5); c.lineTo(x+14,y+h/2-2.5); c.strokeStyle=W; c.lineWidth=7; c.stroke();
-    text(s,x,y+2,size||26,K);
+  var SERIF='Georgia,"Iowan Old Style","Times New Roman",serif';
+  function st(s,x,y,size,style,halo,align){ c.font=(style||"")+" "+size+"px "+SERIF; c.textAlign=align||"center"; c.textBaseline="middle"; if(halo){ c.lineJoin="round"; c.lineWidth=halo; c.strokeStyle=PAPER; c.strokeText(s,x,y); } c.fillStyle=K; c.fillText(s,x,y); }
+  // a caption card, the way a magazine cartoon carries its line
+  function caption(lines,size,alpha){
+    size=size||30; c.font="italic "+size+"px "+SERIF; var w=0; lines.forEach(function(l){ w=Math.max(w,c.measureText(l).width); }); w+=64; var lh=size*1.38, h=lines.length*lh+26, x=(S-w)/2, y=S-34-h;
+    c.globalAlpha=alpha==null?1:alpha; c.fillStyle=PAPER; c.fillRect(x,y,w,h); c.strokeStyle=K; c.lineWidth=2.5; c.strokeRect(x,y,w,h);
+    lines.forEach(function(l,i){ st(l,S/2,y+13+lh*(i+.5),size,"italic"); }); c.globalAlpha=1;
+  }
+  function card(rows,cy){                                     // rows: [text,size,style]
+    var w=0, h=44; rows.forEach(function(r){ c.font=(r[2]||"")+" "+r[1]+"px "+SERIF; w=Math.max(w,c.measureText(r[0]).width); h+=r[1]*1.32; }); w+=96;
+    var x=(S-w)/2, y=cy-h/2; c.fillStyle=PAPER; c.fillRect(x,y,w,h); c.strokeStyle=K; c.lineWidth=4; c.strokeRect(x,y,w,h); c.lineWidth=1.5; c.strokeRect(x+8,y+8,w-16,h-16);
+    var ty=y+22; rows.forEach(function(r){ ty+=r[1]*.66; st(r[0],S/2,ty,r[1],r[2]||""); ty+=r[1]*.66; });
   }
   function pop(x,y,s,big){ pops.push({x:x,y:y,s:s,t:0,big:big,rot:(Math.random()-.5)*.2}); }
 
@@ -460,7 +468,7 @@ body.signal{background:#0A0A0A}
   function spr(n,x,y,w,h){ var im=IMG[n]; if(!im||!im.naturalWidth) return; if(!h) h=w*im.naturalHeight/im.naturalWidth; c.drawImage(im,x,y,w,h); }
   function sprH(n,cx,y,h,sx,rot){ var im=IMG[n]; if(!im||!im.naturalWidth) return; var w=h*im.naturalWidth/im.naturalHeight; c.save(); c.translate(cx,y+h); c.rotate(rot||0); c.scale(sx,1); c.drawImage(im,-w/2,-h,w,h); c.restore(); }
   function clip(x,y,w,h){ c.save(); c.beginPath(); c.rect(x,y,w,h); c.clip(); }
-  function qmark(x,y,w){ if(w.s==="tell"){ var b=Math.sin(w.t*18)*4; text("?",x,y+b,54,Y,.12,10); } }
+  function qmark(x,y,w){ if(w.s==="tell"){ var b=Math.sin(w.t*18)*4; st("?",x,y+b,58,"bold",9); } }
   function rise(w,a,b,c2){ return w.s==="away"?0: w.s==="tell"?Math.min(1,w.t/w.tell)*a: w.s==="look"?Math.min(1,a+w.t/b*(1-a)): Math.max(0,1-w.t/c2); }
   function pouring(now){ return mode==="play"&&(down||now-relAt<lag()); }
   function lag(){ return Math.min(.34,.05+tipsy*.045); }
@@ -472,32 +480,26 @@ body.signal{background:#0A0A0A}
     for(var i=0;i<3;i++) qmark(HX[i]+30,262,Wt[i]);
   }
   function doorway(now){ var w=Wt[3], k=rise(w,.3,.12,.22); if(k<=0) return; clip(71,190,167,414); spr("uncle",44-(1-k)*190,290,213); c.restore(); qmark(206,236,w); }
-  function windowR(now){ var w=Wt[5], k=rise(w,.3,.12,.22); if(k<=0) return; clip(736,160,122,196); spr("hoa",682,190+(1-k)*215,230); c.restore(); qmark(800,150,w); }
+  function windowR(now){ var w=Wt[5], k=rise(w,.3,.12,.22); if(k<=0) return; var e=1-Math.pow(1-k,2); spr("hoa",610+(1-e)*330,596+(1-e)*40,330); qmark(640,640,w); }
   function dog(now){ var w=Wt[6], k=rise(w,.35,.14,.25); if(k<=0) return; clip(480,300,260,307); spr("dog",505,480+(1-k)*200,190); c.restore(); }
-  function kid(now){ var w=Wt[4], k=rise(w,.28,.12,.22); if(k<=0) return; spr("kid",10,590+(1-k)*330,264); qmark(250,596,w); }
+  function kid(now){ var w=Wt[4], k=rise(w,.28,.12,.22); if(k<=0) return; var e=1-Math.pow(1-k,2); spr("kid",-36-(1-e)*330,574+(1-e)*40,330); qmark(292,640,w); }
   function granny(now){
     var pr=pouring(now), hide=!pr&&(mode==="play"||mode==="title")&&anyLook(), n=mode==="caught"?"g_caught":mode==="toast"?"g_swig":pr?"g_pour":hide?"g_hide":"g_idle";
     var sway=Math.sin(now*2.1)*tipsy*.012, hop=hic>0?-12*hic:0, j=pr?Math.sin(now*34)*1.2:0;
     clip(0,0,S,606); c.translate(GR.x+GR.w*.5,606); c.rotate(sway); c.translate(-(GR.x+GR.w*.5),-606);
     var q=n==="g_hide"?[5,31,.92]:[0,0,1]; spr(n,GR.x+q[0],GR.y+q[1]+hop+j,GR.w*q[2],GR.h*q[2]); c.restore();
-    if(hic>0) text("HIC!",388,300-(1-hic)*30,30,Y,.15,9);
-    if(pr){ var sx=MOUTH[0], sy=MOUTH[1];
-      c.beginPath(); c.moveTo(sx,sy); c.quadraticCurveTo(sx+4,sy+20,sx+14+Math.sin(now*22)*2,sy+44); c.strokeStyle=K; c.lineWidth=15; c.lineCap="round"; c.stroke(); c.strokeStyle=Y; c.lineWidth=8; c.stroke(); }
+    if(hic>0){ c.globalAlpha=Math.min(1,hic*2); st("hic!",392,304-(1-hic)*26,34,"italic",8); c.globalAlpha=1; }
   }
   function hudTop(now){
-    for(var i=0;i<3;i++){ var x=34+i*42, open=i<strikes; c.beginPath(); c.ellipse(x,26,15,open?11:3,0,0,7); c.fillStyle=open?Y:W; c.fill(); O(3.5); c.stroke(); if(open) ell(x,26,5,5,K,0); }
+    for(var i=0;i<3;i++){ var x=34+i*42, open=i<strikes; c.beginPath(); c.ellipse(x,26,15,open?11:3,0,0,7); c.fillStyle=W; c.fill(); O(3); c.stroke(); if(open) ell(x,26,6,6,K,0); }
     var bx=236, bw=330, f=Math.min(1,proof/need); rr(bx,13,bw,26,4,W,4); if(f>0){ c.fillStyle=Y; c.fillRect(bx+5,18,(bw-10)*f,16); }
-    c.font="900 15px "+FONT; c.textBaseline="middle"; c.fillStyle=K; c.textAlign="right"; c.fillText("PROOF",bx-10,27);
-    var cx=618, cy=26, r=17, tf=mode==="title"?.15:Math.min(1,roundT/ROUND); ell(cx,cy,r,r,W,4); c.beginPath(); c.moveTo(cx,cy); c.arc(cx,cy,r-4,-Math.PI/2,-Math.PI/2+tf*6.283); c.closePath(); c.fillStyle=tf>.8?Y:K; c.fill();
+    c.font="bold 16px "+SERIF; c.textBaseline="middle"; c.fillStyle=K; c.textAlign="right"; c.fillText("PROOF",bx-10,27);
+    var cx=618, cy=26, r=17, tf=mode==="title"?.15:Math.min(1,roundT/ROUND); ell(cx,cy,r,r,W,4); c.beginPath(); c.moveTo(cx,cy); c.arc(cx,cy,r-4,-Math.PI/2,-Math.PI/2+tf*6.283); c.closePath(); c.fillStyle=K; c.fill();
     c.textAlign="left"; c.fillStyle=K; c.fillText("DINNER",cx+r+8,27); c.textAlign="right"; c.fillText("CHRISTMAS "+(1986+round),S-22,27);
   }
-  function logo(now){
-    c.save(); c.translate(S/2,150); c.rotate(-.035);
-    rr(-330,-44,660,170,6,K,0); c.strokeStyle=Y; c.lineWidth=4; c.strokeRect(-320,-34,640,150);
-    text("GRANNY'S SPECIAL",0,6,50,P); text("EGGNOG",0,70,74,Y);
-    c.restore();
-  }
-  var chat=null, nextChat=0, CHAT=["PASS THE SPROUTS.","WHERE'S GRANNY?","IS SHE STILL IN THERE?","SMELLS FESTIVE.","WHO WANTS EGGNOG?","SHE WON'T SIT DOWN.","IS IT ALWAYS THIS STRONG?"];
+  function logo(now){ card([["GRANNY’S SPECIAL",34,"bold"],["Eggnog",104,"bold italic"]],190); }
+  var note=null;
+  var chat=null, nextChat=0, CHAT=["Pass the sprouts.","Where’s Granny?","Is she still in there?","Smells festive.","Who wants eggnog?","She won’t sit down.","Is it always this strong?"];
 
   // ================= the game =================
   function spawn(now){
@@ -508,13 +510,13 @@ body.signal{background:#0A0A0A}
   }
   function strike(now,w,why){
     strikes++; caughtBy=w; mode="caught"; phaseT=0; down=false; pid=null; cont=0; sfx("caught"); sfx("gasp");
-    var L={hatch:["MOTHER.","IS THAT BOURBON?","GRANNY!","WE CAN SMELL IT."],door:["THAT'S MY BOTTLE.","SAVE SOME FOR ME.","EVERY YEAR."],kid:["WHAT'S THAT, GRANNY?","CAN I HAVE SOME?","I'M TELLING."],win:["THIS IS GOING IN THE NEWSLETTER.","THE ASSOCIATION WILL HEAR OF THIS."]}[w.k];
-    line=L[Math.floor(Math.random()*L.length)]; var E=["IT'S VANILLA.","IT'S FOR THE CAKE.","NOBODY'S HELPING ME IN HERE!","MEDICINAL.","IT'S COOKING SHERRY."]; excuse=E[Math.floor(Math.random()*E.length)];
+    var L={hatch:["Mother.","Is that bourbon?","Granny!","We can smell it from here."],door:["That’s my bottle.","Save some for me.","Every year."],kid:["What’s that, Granny?","Can I have some?","I’m telling."],win:["This is going in the newsletter.","The association will hear of this."]}[w.k];
+    line=L[Math.floor(Math.random()*L.length)]; var E=["It’s vanilla.","It’s for the cake.","Nobody’s helping me in here!","Medicinal.","It’s cooking sherry."]; excuse=E[Math.floor(Math.random()*E.length)];
   }
   function over(now){
     mode="over"; down=false; var rec=score>best&&score>0; if(rec){ best=score; try{ localStorage.setItem("squelch.eggnog.best",Math.floor(best)); }catch(e){} } hud(); sfx("over");
-    verdict={rec:rec,line:score<30?"A DRY CHRISTMAS.":score<110?"A MERRY LITTLE CHRISTMAS.":score<240?"THE FAMILY SLEPT VERY WELL.":"THEY STILL TALK ABOUT THAT YEAR."};
-    $("ensub").hidden=true; $("engo").textContent="AGAIN"; setTimeout(function(){ if(mode==="over") $("enov").hidden=false; },800);
+    verdict={rec:rec,line:score<30?"A dry Christmas.":score<110?"A merry little Christmas.":score<240?"The family slept very well.":"They still talk about that year."};
+    $("ensub").hidden=true; $("engo").textContent="Again"; setTimeout(function(){ if(mode==="over") $("enov").hidden=false; },800);
   }
   function nextRound(now){ round++; tipsy++; proof=0; need=8+round*.8; roundT=0; ROUND=26; Wt.forEach(function(w){ w.s="away"; w.t=0; }); mode="play"; grace=.8; nextAt=now+1; cont=0; }
   function update(now,dt){
@@ -532,13 +534,12 @@ body.signal{background:#0A0A0A}
       if(pourGain) pourGain.gain.setTargetAtTime(pr?.16:0,AC.currentTime,.03);
       if(pr){
         cont+=dt; var mult=Math.min(4,1+Math.floor(cont/1.3));
-        if(mult>lastMult){ pop(610,486,["","","A GLUG ×2","HEAVY HAND ×3","LORD HAVE MERCY ×4"][mult],mult>3); sfx("mult"); } lastMult=mult;
+        if(mult>lastMult){ pop(600,500,["","","a glug ×2","heavy hand ×3","Lord have mercy ×4"][mult],mult>3); sfx("mult"); } lastMult=mult;
         proof+=dt; score+=dt*4*mult; hud();
         if(AC&&AC.currentTime>glugAt){ sfx("glug"); glugAt=AC.currentTime+.13+Math.random()*.1; }
-        if(Math.random()<dt*14) drips.push({x:426+Math.random()*10,y:562,vx:(Math.random()-.5)*120,vy:-120-Math.random()*120,t:0});
         var w=Wt.filter(looking)[0]; if(w&&grace<=0){ strike(now,w); return; }
-        var dg=Wt[6]; if(dg.s==="look"&&dg.t>.3&&!dogSaid){ dogSaid=true; pop(610,440,"THE DOG KNOWS",false); }
-        if(proof>=need){ mode="toast"; phaseT=0; score+=25*round; hud(); sfx("clear"); down=false; pid=null; if(pourGain) pourGain.gain.setTargetAtTime(0,AC.currentTime,.02); pop(600,540,"+"+(25*round)+" NOBODY NOTICED",true); return; }
+        var dg=Wt[6]; if(dg.s==="look"&&dg.t>.3&&!dogSaid){ dogSaid=true; note={s:"The dog knows.",t:0}; }
+        if(proof>=need){ mode="toast"; phaseT=0; score+=25*round; hud(); sfx("clear"); down=false; pid=null; if(pourGain) pourGain.gain.setTargetAtTime(0,AC.currentTime,.02); return; }
       } else { cont=0; lastMult=1; }
       if(roundT>=ROUND){ mode="bell"; phaseT=0; strikes++; sfx("bell"); down=false; pid=null; if(pourGain) pourGain.gain.setTargetAtTime(0,AC.currentTime,.02); }
       return;
@@ -549,37 +550,32 @@ body.signal{background:#0A0A0A}
     else if(mode==="toast"&&phaseT>2.3){ nextRound(now); }
     else if(mode==="bell"&&phaseT>2.1){ if(strikes>=3) over(now); else nextRound(now); }
   }
-  function banner(s,y,size,fill,rot){ c.save(); c.translate(S/2,y); c.rotate(rot||-.03); c.font="900 "+size+"px "+FONT; var w=c.measureText(s).width+60; rr(-w/2,-size*.75,w,size*1.5,4,K,0); c.restore(); text(s,S/2,y+2,size,fill||P,rot||-.03); }
   function frame(ts){
     if(!document.body.contains(cv)){ try{ if(AC) AC.close(); }catch(e){} AC=null; return; }
     raf=requestAnimationFrame(frame); var now=ts/1000, dt=Math.min(.05,now-last); last=now;
     c.clearRect(0,0,S,S);
-    if(ready<NAMES.length){ c.fillStyle=PAPER; c.fillRect(0,0,S,S); text("SETTING THE TABLE…",S/2,S/2,30,K); return; }
+    if(ready<NAMES.length){ c.fillStyle=PAPER; c.fillRect(0,0,S,S); st("Setting the table…",S/2,S/2,30,"italic"); return; }
     update(now,dt); music();
     c.drawImage(IMG.plate,0,0,S,S);
     hatch(now); doorway(now); windowR(now);
     if(mode==="play"&&now>nextChat){ chat={s:CHAT[Math.floor(Math.random()*CHAT.length)],t:0,i:Math.floor(Math.random()*3)}; nextChat=now+5+Math.random()*5; }
-    if(chat){ chat.t+=dt; if(chat.t>2.2||mode!=="play") chat=null; else { c.globalAlpha=chat.t>1.8?(2.2-chat.t)/.4:1; bubble(chat.s,HX[chat.i],196,HX[chat.i],286,17); c.globalAlpha=1; } }
+    if(chat){ chat.t+=dt; if(chat.t>2.4||mode!=="play") chat=null; }
+    if(note){ note.t+=dt; if(note.t>2.2||mode!=="play") note=null; }
     dog(now); granny(now);
-    drips=drips.filter(function(d){ d.t+=dt; d.vy+=900*dt; d.x+=d.vx*dt; d.y+=d.vy*dt; ell(d.x,d.y,4,5,Y,3); return d.t<.45; });
     kid(now);
-    pops=pops.filter(function(p){ p.t+=dt; var k=p.t/1.3; if(k>=1) return false; c.globalAlpha=k>.7?(1-k)/.3:1; text(p.s,p.x,p.y-k*70,p.big?38:26,Y,p.rot,p.big?10:8); c.globalAlpha=1; return true; });
+    pops=pops.filter(function(p){ p.t+=dt; var k=p.t/1.2; if(k>=1) return false; c.globalAlpha=k>.7?(1-k)/.3:1; st(p.s,p.x,p.y-k*46,p.big?34:28,"italic",9); c.globalAlpha=1; return true; });
     if(mode==="caught"){
       c.fillStyle="rgba(10,10,10,"+Math.min(.4,phaseT*2)+")"; c.fillRect(0,0,S,S);
-      var w=caughtBy, B={hatch:[w.x,196,w.x,292],door:[210,226,190,300],kid:[300,560,170,640],win:[690,110,790,196]}[w.k];
-      if(phaseT>.15) bubble(line,B[0],B[1],B[2],B[3],26);
-      if(phaseT>.75) bubble(excuse,470,300,340,352,24);
-      if(phaseT<.5) text("CAUGHT!",S/2,S/2+120,90*(1+(.5-phaseT)),Y,-.06,14);
+      var two=phaseT>.8; if(phaseT>.15) caption(two?["“"+line+"”","“"+excuse+"”"]:["“"+line+"”"],32);
     }
-    if(mode==="toast"&&phaseT>.5) bubble(["TO YOUR HEALTH.","ONE FOR THE COOK.","QUALITY CONTROL."][round%3],470,286,345,340,24);
+    if(mode==="play"){ var cl=note?note:chat; if(cl){ var a=cl.t<.2?cl.t/.2:cl.t>1.9?Math.max(0,(2.3-cl.t)/.4):1; caption([note?cl.s:"“"+cl.s+"”"],24,Math.min(1,a)); } }
     hudTop(now);
-    if(mode==="toast") banner("CHRISTMAS "+(1986+round)+" SURVIVED",130,44,Y);
-    if(mode==="bell"){ banner("DINNER IS SERVED",130,54,P); banner("UNDER-PROOF. GRANNY FACES IT SOBER.",206,24,Y,.02); }
+    if(mode==="toast"){ card([["CHRISTMAS "+(1986+round),26,"bold"],["Nobody noticed.",58,"bold italic"]],170); if(phaseT>.5) caption(["“"+["To your health.","One for the cook.","Quality control."][round%3]+"”"],32); }
+    if(mode==="bell") card([["DINNER IS SERVED",26,"bold"],["Under-proof.",58,"bold italic"],["Granny faces it sober.",26,"italic"]],190);
     if(mode==="title") logo(now);
     if(mode==="over"){
-      c.fillStyle="rgba(10,10,10,.74)"; c.fillRect(0,0,S,S);
-      text("CUT OFF.",S/2,250,104,Y,-.04,0); text(verdict.line,S/2,350,34,P,-.04,0);
-      text(Math.floor(score)+" OZ · "+(round-1)+" CHRISTMAS"+(round-1===1?"":"ES"),S/2,420,28,P,0,0); if(verdict.rec) text("NEW FAMILY RECORD",S/2,476,26,Y,.03,0);
+      c.fillStyle="rgba(10,10,10,.5)"; c.fillRect(0,0,S,S);
+      var rows=[["CHRISTMAS "+(1986+round),24,"bold"],["Cut off.",96,"bold italic"],[verdict.line,32,"italic"],[Math.floor(score)+" oz over "+(round-1)+" Christmas"+(round-1===1?"":"es"),24,""]]; if(verdict.rec) rows.push(["A new family record.",24,"bold"]); card(rows,330);
     }
   }
   function start(){ try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:"do/game-eggnog",title:"game-eggnog",event:true});}catch(e){}
