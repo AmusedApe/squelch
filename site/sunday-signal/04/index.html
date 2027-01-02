@@ -9,12 +9,12 @@
 <meta property="og:url" content="https://squelch.guide/sunday-signal/04/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The Sunday Signal, issue 04">
-<meta name="twitter:description" content="A few minutes from each of this week&#x27;s independent talk shows, the week&#x27;s odd news and a new crossword.">
+<meta name="twitter:description" content="A few minutes from each of this week&#x27;s independent talk shows, the week&#x27;s odd news, a new crossword, and a boxing match against a pigeon.">
 <meta name="twitter:image" content="https://squelch.guide/sunday-signal/04/hero.jpg">
 
-<meta name="description" content="A few minutes from each of this week&#x27;s independent talk shows, the week&#x27;s odd news and a new crossword.">
+<meta name="description" content="A few minutes from each of this week&#x27;s independent talk shows, the week&#x27;s odd news, a new crossword, and a boxing match against a pigeon.">
 <meta property="og:title" content="The Sunday Signal, issue 04">
-<meta property="og:description" content="A few minutes from each of this week&#x27;s independent talk shows, the week&#x27;s odd news and a new crossword.">
+<meta property="og:description" content="A few minutes from each of this week&#x27;s independent talk shows, the week&#x27;s odd news, a new crossword, and a boxing match against a pigeon.">
 <meta property="og:image" content="https://squelch.guide/sunday-signal/04/hero.jpg">
 <link rel="icon" type="image/svg+xml" href="assets/eye.svg">
 <link rel="manifest" href="manifest.webmanifest">
@@ -344,6 +344,190 @@ body.signal{background:#0A0A0A}
     </ol>
   </section>
 
+  <section class="ssgame" id="bxgame">
+    <span class="num">the back page · mini game</span>
+    <h2>Main Event.</h2>
+    <div class="bxbar"><span id="bxsc">0:00</span><button id="bxsnd" type="button" aria-pressed="true">sound on</button><span id="bxbs">best —</span></div>
+    <div class="bxbox">
+      <canvas id="bxcv" width="900" height="900" aria-label="Main Event, a boxing game. Dodge the punch, then hit back."></canvas>
+      <div class="bxover" id="bxov"><span id="bxsub">Dodge the punch. Then hit him.</span><button class="bxbtn" id="bxgo" type="button">Fight</button></div>
+    </div>
+    <div class="bxpad" id="bxpad">
+      <button type="button" id="bxl" aria-label="Dodge left">&#9664; dodge</button>
+      <button type="button" id="bxp" aria-label="Punch">punch</button>
+      <button type="button" id="bxr" aria-label="Dodge right">dodge &#9654;</button>
+    </div>
+  </section>
+<style>
+#bxgame .bxbar{display:flex;justify-content:space-between;align-items:center;gap:12px;font-family:var(--mono);font-size:13px;margin:10px 0 8px;max-width:640px}
+#bxgame .bxbar button{font:inherit;background:none;border:1.5px solid #0A0A0A;padding:8px 12px;cursor:pointer;color:#0A0A0A;border-radius:0}
+#bxgame .bxbox{position:relative;max-width:640px}
+#bxcv{display:block;width:100%;aspect-ratio:1;border:3px solid #0A0A0A;border-bottom:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;background:#F3EFE4}
+#bxgame .bxover{position:absolute;left:0;right:0;bottom:7%;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;pointer-events:none}
+#bxgame .bxover[hidden]{display:none}
+#bxgame .bxover span{font:italic 17px Georgia,"Times New Roman",serif;background:#F3EFE4;color:#0A0A0A;border:1.5px solid #0A0A0A;padding:5px 12px}
+#bxgame .bxover span[hidden]{display:none}
+#bxgame .bxbtn{pointer-events:auto;font:italic 700 24px Georgia,"Times New Roman",serif;background:#F3EFE4;color:#0A0A0A;border:3px solid #0A0A0A;border-radius:0;padding:10px 34px;min-height:48px;cursor:pointer;box-shadow:4px 4px 0 #0A0A0A}
+#bxgame .bxbtn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #0A0A0A}
+#bxgame .bxpad{display:grid;grid-template-columns:1fr 1.25fr 1fr;max-width:640px;border:3px solid #0A0A0A;background:#0A0A0A;gap:3px}
+#bxgame .bxpad button{font:italic 700 20px Georgia,"Times New Roman",serif;background:#F3EFE4;color:#0A0A0A;border:0;border-radius:0;min-height:84px;padding:0 4px;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#bxgame .bxpad button.on,#bxgame .bxpad button:active{background:#0A0A0A;color:#F3EFE4}
+#bxgame .bxpad #bxp{font-size:26px}
+</style>
+<script>
+(function(){
+  var cv=document.getElementById("bxcv"); if(!cv||!cv.getContext) return; var c=cv.getContext("2d"), S=900;
+  var PAPER="#F3EFE4", K="#0A0A0A", Y="#DFEF17";
+  var $=function(i){return document.getElementById(i)};
+  var ART="sunday-signal/04/boxing/", IMG={}, loaded=0;
+  var NAMES=["ring.jpg","gloves","jab","feather","p_guard","p_windup","p_punch","p_pecktell","p_peck","p_hit","p_dizzy","p_down","p_flap","p_win"];
+  NAMES.forEach(function(n){ IMG[n.split(".")[0]]=new Image(); });
+  var asked=false; function load(){ if(asked) return; asked=true; NAMES.forEach(function(n){ var im=IMG[n.split(".")[0]]; im.onload=function(){loaded++}; im.src=ART+(n.indexOf(".")>0?n:n+".webp")+"?v=1"; }); }
+  // each pose: [width on the canvas, how far its feet sit below the pigeon's floor line]
+  var POSE={p_guard:[560,0],p_windup:[632,0],p_punch:[886,0],p_pecktell:[651,0],p_peck:[935,0],p_hit:[908,0],p_dizzy:[596,0],p_down:[640,-150],p_flap:[967,0],p_win:[642,0]};
+  var FLOOR=912, CX=450;
+  var LV=[{tell:.66,gap:[1.0,1.8],open:1.2,hp:10},{tell:.52,gap:[.8,1.4],open:1.05,hp:12},{tell:.42,gap:[.6,1.1],open:.95,hp:14}];
+  var mode="title", t0=0, last=0, raf=0, clock=0, best=0, shake=0, flash=0, cardT=0;
+  var opp, me, feathers=[], count=0, countT=0, msg=null;
+  try{ best=+localStorage.getItem("squelch.boxing.best")||0; }catch(e){}
+  function fmt(s){ s=Math.floor(s); return Math.floor(s/60)+":"+("0"+s%60).slice(-2); }
+  function hud(){ $("bxsc").textContent=fmt(clock); $("bxbs").textContent="best "+(best?fmt(best):"—"); }
+  function reset(){ opp={st:"guard",t:0,next:1.6,kind:"L",hp:LV[0].hp,kds:0,combo:0,openLeft:0,dodged:false}; me={hp:5,dodge:0,dodgeT:0,cool:0,jabT:0,hand:1,stun:0}; feathers=[]; clock=0; count=0; msg=null; shake=0; flash=0; }
+  reset();
+
+  // ---------- sound ----------
+  var ac=null, sound=true, crowd=null;
+  function audio(){ if(ac||!sound) return; var A=window.AudioContext||window.webkitAudioContext; if(!A) return; try{ ac=new A(); }catch(e){ ac=null; } }
+  function noise(d){ var n=Math.floor(ac.sampleRate*d), b=ac.createBuffer(1,n,ac.sampleRate), a=b.getChannelData(0), v=0; for(var i=0;i<n;i++){ v=(v+ (Math.random()*2-1)*.12)*.96; a[i]=v*3; } return b; }
+  function tone(f,d,g,type,f2){ if(!ac||!sound) return; var o=ac.createOscillator(), a=ac.createGain(), t=ac.currentTime; o.type=type||"sine"; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d); a.gain.setValueAtTime(g,t); a.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(a); a.connect(ac.destination); o.start(t); o.stop(t+d+.02); }
+  function burst(d,g,freq,q){ if(!ac||!sound) return; var s=ac.createBufferSource(), f=ac.createBiquadFilter(), a=ac.createGain(), t=ac.currentTime; s.buffer=noise(d); f.type="bandpass"; f.frequency.value=freq; f.Q.value=q||1; a.gain.setValueAtTime(g,t); a.gain.exponentialRampToValueAtTime(.0001,t+d); s.connect(f); f.connect(a); a.connect(ac.destination); s.start(t); }
+  function sfx(k){ if(!ac||!sound) return;
+    if(k==="bell"){ tone(1180,.9,.16,"triangle"); tone(1770,.7,.07,"sine"); }
+    else if(k==="whoosh") burst(.22,.5,900,.8);
+    else if(k==="hit"){ tone(150,.16,.5,"sine",50); burst(.09,.6,1800,.7); }
+    else if(k==="block"){ tone(220,.06,.18,"square",140); }
+    else if(k==="ouch"){ tone(90,.3,.6,"sine",38); burst(.2,.7,500,.6); }
+    else if(k==="cheer"){ burst(1.6,.5,1200,.4); }
+    else if(k==="count"){ tone(520,.09,.12,"square"); }
+    else if(k==="flap"){ burst(.5,.35,2600,.6); }
+  }
+  function crowdOn(on){ if(!ac) return; if(on&&sound&&!crowd){ var s=ac.createBufferSource(), f=ac.createBiquadFilter(), a=ac.createGain(); s.buffer=noise(3); s.loop=true; f.type="lowpass"; f.frequency.value=700; a.gain.value=.16; s.connect(f); f.connect(a); a.connect(ac.destination); s.start(); crowd={s:s,a:a}; } else if((!on||!sound)&&crowd){ try{crowd.s.stop();}catch(e){} crowd=null; } }
+  $("bxsnd").addEventListener("click",function(){ sound=!sound; this.textContent=sound?"sound on":"sound off"; this.setAttribute("aria-pressed",sound); if(sound){ audio(); crowdOn(mode==="fight"||mode==="count"); } else crowdOn(false); });
+
+  // ---------- drawing ----------
+  function spr(n,x,y,w,flip,rot){ var im=IMG[n]; if(!im||!im.naturalWidth) return; var h=w*im.naturalHeight/im.naturalWidth; c.save(); c.translate(x,y); if(rot) c.rotate(rot); if(flip) c.scale(-1,1); c.drawImage(im,-w/2,-h,w,h); c.restore(); }
+  function pigeon(n,dx,dy,flip,rot,sc){ var p=POSE[n]; spr(n,CX+(dx||0),FLOOR+p[1]+(dy||0),p[0]*(sc||1),flip,rot); }
+  function bar(x,y,w,frac,col,rtl){ c.fillStyle=PAPER; c.fillRect(x,y,w,26); c.fillStyle=col; var fw=Math.max(0,w*frac); c.fillRect(rtl?x+w-fw:x,y,fw,26); c.strokeStyle=K; c.lineWidth=4; c.strokeRect(x,y,w,26); }
+  function label(s,x,y,al,size){ c.font="italic 700 "+(size||26)+"px Georgia,'Times New Roman',serif"; c.textAlign=al||"left"; c.textBaseline="alphabetic"; c.lineWidth=7; c.strokeStyle=PAPER; c.lineJoin="round"; c.strokeText(s,x,y); c.fillStyle=K; c.fillText(s,x,y); }
+  function card(rows,cy){ var h=0; rows.forEach(function(r){ h+=r[2]*1.25; }); var w=0; rows.forEach(function(r){ c.font=r[1]+" "+r[2]+"px Georgia,'Times New Roman',serif"; w=Math.max(w,c.measureText(r[0]).width); }); w+=90; h+=60; var x=CX-w/2, y=cy-h/2; c.fillStyle=K; c.fillRect(x+8,y+8,w,h); c.fillStyle=PAPER; c.fillRect(x,y,w,h); c.strokeStyle=K; c.lineWidth=5; c.strokeRect(x,y,w,h); c.lineWidth=1.5; c.strokeRect(x+9,y+9,w-18,h-18); var yy=y+30; c.textAlign="center"; c.textBaseline="top"; c.fillStyle=K; rows.forEach(function(r){ c.font=r[1]+" "+r[2]+"px Georgia,'Times New Roman',serif"; c.fillText(r[0],CX,yy+r[2]*.1); yy+=r[2]*1.25; }); }
+
+  function draw(now){
+    var lean=me.dodge*Math.sin(Math.min(1,me.dodgeT/.12)*Math.PI/2)*(me.dodgeT>.34?Math.max(0,1-(me.dodgeT-.34)/.12):1);
+    var sx=(Math.random()-.5)*shake*26, sy=(Math.random()-.5)*shake*26, cam=-lean*95;
+    c.setTransform(1,0,0,1,0,0); c.fillStyle=PAPER; c.fillRect(0,0,S,S);
+    c.save(); c.translate(sx+cam*.35,sy);
+    if(IMG.ring.naturalWidth) c.drawImage(IMG.ring,-60,-40,S+120,S+80);
+    c.restore();
+    // the pigeon
+    c.save(); c.translate(sx+cam,sy);
+    var bob=Math.sin(now/260)*7, o=opp, L=LV[Math.min(2,o.kds)];
+    if(mode==="title"||mode==="intro") pigeon("p_guard",0,bob);
+    else if(mode==="lost") pigeon("p_win",0,Math.abs(Math.sin(now/300))*-16);
+    else if(o.st==="guard") pigeon("p_guard",Math.sin(now/700)*34,bob);
+    else if(o.st==="blocked") pigeon("p_guard",0,-6,false,0,1.03);
+    else if(o.st==="tell"){ var k=Math.min(1,o.t/L.tell), j=Math.sin(now/38)*3*k;
+      if(o.kind==="peck") pigeon("p_pecktell",j,-14*k); else if(o.kind==="flap") pigeon("p_flap",j,0); else pigeon("p_windup",(o.kind==="L"?-1:1)*18*k+j,0,o.kind==="R"); }
+    else if(o.st==="strike"){ var z=1+Math.min(1,o.t/.12)*.32; if(o.kind==="peck") pigeon("p_peck",0,60,false,0,z); else pigeon("p_punch",(o.kind==="L"?-1:1)*20,60,o.kind==="R",0,z); }
+    else if(o.st==="open"){ if(o.kind==="peck") pigeon("p_peck",0,40,false,.06,1.06); else pigeon("p_punch",(o.kind==="L"?-1:1)*30,40,o.kind==="R",(o.kind==="L"?-1:1)*.07,1.06); }
+    else if(o.st==="hit") pigeon("p_hit",(o.side||1)*Math.min(1,o.t/.08)*26,-8,o.side<0);
+    else if(o.st==="dizzy") pigeon("p_dizzy",Math.sin(now/120)*16,0,false,Math.sin(now/170)*.06);
+    else if(o.st==="down"||o.st==="out") pigeon("p_down",0,0);
+    else if(o.st==="rise") pigeon("p_dizzy",0,(1-Math.min(1,o.t/.5))*60,false,0,.96);
+    c.restore();
+    // feathers in the air
+    for(var i=0;i<feathers.length;i++){ var f=feathers[i]; c.globalAlpha=Math.min(1,f.life/.4); spr("feather",f.x+sx,f.y+sy,f.w,false,f.r); c.globalAlpha=1; }
+    // my gloves
+    var gx=CX+lean*150+sx*.5, gy=S+150+sy*.5+(me.stun>0?60:0)+Math.sin(now/300)*5;
+    if(mode==="fight"||mode==="intro"){
+      if(me.jabT>0){ var p=1-me.jabT/.24, ext=Math.sin(Math.min(1,p*1.25)*Math.PI); spr("gloves",gx+me.hand*40,gy+70,720); spr("jab",CX+me.hand*(90-70*ext)+lean*60,S+300-ext*480,320-ext*90); }
+      else spr("gloves",gx,gy,720);
+    }
+    if(flash>0){ c.fillStyle="rgba(243,239,228,"+Math.min(.85,flash*2.2)+")"; c.fillRect(0,0,S,S); }
+    // bars
+    if(mode!=="title"){
+      label("You",34,50); bar(34,62,300,me.hp/5,Y);
+      label("The Pigeon",S-34,50,"right"); bar(S-334,62,300,Math.max(0,opp.hp)/LV[Math.min(2,opp.kds)].hp,K,true);
+      for(var q=0;q<3;q++){ c.beginPath(); c.arc(S-46-q*30,112,9,0,7); c.fillStyle=q<opp.kds?K:PAPER; c.fill(); c.lineWidth=3; c.strokeStyle=K; c.stroke(); }
+    }
+    if(mode==="count"&&count>0){ c.font="italic 700 210px Georgia,'Times New Roman',serif"; c.textAlign="center"; c.textBaseline="middle"; c.lineWidth=18; c.strokeStyle=PAPER; c.lineJoin="round"; c.strokeText(count,CX,330); c.fillStyle=K; c.fillText(count,CX,330); }
+    if(msg&&msg.t>0){ c.globalAlpha=Math.min(1,msg.t/.25); label(msg.s,CX,msg.y||250,"center",msg.size||58); c.globalAlpha=1; }
+    if(mode==="title") card([["Main Event","italic 700",78],["You  vs.  The Pigeon","italic",36]],330);
+    if(mode==="intro") card([["Round 1","italic 700",64]],330);
+    if(mode==="won") card([["Knockout","italic 700",78],["The Pigeon stays down. "+fmt(clock),"italic",34]],300);
+    if(mode==="lost") card([["Out cold","italic 700",78],["The Pigeon, by knockout.","italic",34]],250);
+  }
+
+  // ---------- the fight ----------
+  function say(s,y,size,d){ msg={s:s,t:d||.7,y:y,size:size}; }
+  function rnd(a){ return a[0]+Math.random()*(a[1]-a[0]); }
+  function attack(){ var L=opp.kds, r=Math.random(); opp.kind = (L>=1&&r<.2&&!feathers.length)?"flap":(r<.5?"L":r<.82?"R":"peck"); if(L===0&&opp.kind==="peck"&&Math.random()<.5) opp.kind="L"; opp.st="tell"; opp.t=0; opp.dodged=false; if(opp.kind==="flap") sfx("flap"); }
+  function land(){ var L=LV[Math.min(2,opp.kds)]; opp.hp--; opp.side=me.hand; sfx("hit"); shake=.25;
+    if(opp.hp<=0){ opp.st="dizzy"; opp.t=0; sfx("cheer"); }
+    else { opp.ret=opp.st==="open"?"open":"guard"; opp.st="hit"; opp.t=0; } }
+  function punch(){ if(mode!=="fight"||me.stun>0||me.jabT>0||me.dodgeT>0&&me.dodgeT<.3) return; me.jabT=.24; me.hand=-me.hand; me.pend=true; sfx("whoosh"); }
+  function dodge(d){ if(mode!=="fight"||me.stun>0||me.cool>0||me.jabT>.08) return; me.dodge=d; me.dodgeT=.0001; me.cool=.62; sfx("whoosh"); }
+  function resolvePunch(){ var o=opp;
+    if(o.st==="open"){ if(o.combo<4){ o.combo++; land(); } else sfx("block"); }
+    else if(o.st==="tell"&&(o.kind==="peck"||o.kind==="flap")){ land(); if(o.st==="hit") o.ret="guard"; o.next=.5; say("Counter!",240,54,.6); }
+    else if(o.st==="hit"&&o.ret==="open"){ if(o.combo<4){ o.combo++; land(); } }
+    else if(o.st==="guard"||o.st==="tell"||o.st==="blocked"){ sfx("block"); if(o.st==="guard"){ o.st="blocked"; o.t=0; } }
+  }
+  function hurt(){ me.hp--; me.stun=.45; shake=.8; flash=.35; sfx("ouch"); if(me.hp<=0){ mode="lost"; cardT=0; crowdOn(false); sfx("cheer"); over(); } }
+  function over(){ $("bxov").hidden=false; $("bxsub").hidden=true; $("bxgo").textContent="Rematch"; $("bxpad").style.visibility="hidden"; }
+  function step(dt,now){
+    if(shake>0) shake=Math.max(0,shake-dt*2.4); if(flash>0) flash=Math.max(0,flash-dt); if(msg) msg.t-=dt;
+    for(var i=feathers.length-1;i>=0;i--){ var f=feathers[i]; f.x+=f.vx*dt; f.y+=f.vy*dt; f.r+=f.vr*dt; f.life-=dt; if(f.life<=0) feathers.splice(i,1); }
+    if(mode==="intro"){ cardT+=dt; if(cardT>1.1){ mode="fight"; sfx("bell"); crowdOn(true); } return; }
+    if(mode==="count"){ countT+=dt; opp.t+=dt; if(countT>.62){ countT=0; count++; sfx("count");
+        var upAt=opp.kds>=3?99:(opp.kds===1?5:7);
+        if(count>=10){ mode="won"; crowdOn(false); sfx("bell"); sfx("cheer"); if(!best||clock<best){ best=clock; try{ localStorage.setItem("squelch.boxing.best",Math.floor(best)); }catch(e){} } hud(); over(); }
+        else if(count>=upAt){ opp.st="rise"; opp.t=0; mode="fight"; count=0; opp.hp=LV[Math.min(2,opp.kds)].hp; opp.next=1.1; me.hp=Math.min(5,me.hp+1); sfx("bell"); say("Round "+(opp.kds+1),250,64,1); } }
+      return; }
+    if(mode!=="fight") return;
+    clock+=dt; hud();
+    if(me.stun>0) me.stun-=dt; if(me.cool>0) me.cool-=dt;
+    if(me.dodgeT>0){ me.dodgeT+=dt; if(me.dodgeT>.46){ me.dodgeT=0; me.dodge=0; } }
+    if(me.jabT>0){ me.jabT-=dt; if(me.pend&&me.jabT<.13){ me.pend=false; resolvePunch(); } if(me.jabT<0) me.jabT=0; }
+    var o=opp, L=LV[Math.min(2,o.kds)]; o.t+=dt;
+    if(o.st==="rise"){ if(o.t>.6){ o.st="guard"; o.t=0; } }
+    else if(o.st==="guard"){ o.next-=dt; if(o.next<=0) attack(); }
+    else if(o.st==="blocked"){ if(o.t>.12){ o.st="guard"; } }
+    else if(o.st==="tell"){ if(o.t>=L.tell*(o.kind==="flap"?1.3:1)){
+        if(o.kind==="flap"){ for(var n=0;n<16;n++) feathers.push({x:CX+(Math.random()-.5)*300,y:420+(Math.random()-.5)*200,vx:(Math.random()-.5)*520,vy:-80+Math.random()*330,r:Math.random()*6,vr:(Math.random()-.5)*5,w:150+Math.random()*190,life:2.1+Math.random()*.9}); o.st="guard"; o.next=.35+Math.random()*.4; }
+        else { o.st="strike"; o.t=0; sfx("whoosh"); } } }
+    else if(o.st==="strike"){ var ok = me.dodge!==0 && me.dodgeT>0 && (o.kind==="peck" || (o.kind==="L"&&me.dodge>0) || (o.kind==="R"&&me.dodge<0)); if(ok) o.dodged=true;
+      if(o.t>=.15){ if(o.dodged){ o.st="open"; o.t=0; o.combo=0; o.openLeft=L.open; say(o.kind==="peck"?"Missed!":"Slipped it!",240,50,.5); } else { hurt(); o.st="guard"; o.t=0; o.next=rnd(L.gap)*.8; } } }
+    else if(o.st==="open"){ o.openLeft-=dt; if(o.openLeft<=0){ o.st="guard"; o.t=0; o.next=rnd(L.gap); } }
+    else if(o.st==="hit"){ if(o.ret==="open") o.openLeft-=dt; if(o.t>.2){ if(o.ret==="open"&&o.openLeft>0){ o.st="open"; } else { o.st="guard"; o.next=o.next>0&&o.next<.6?o.next:rnd(L.gap)*.7; } o.t=0; } }
+    else if(o.st==="dizzy"){ if(o.t>.95){ o.st="down"; o.t=0; o.kds++; mode="count"; count=0; countT=-.3; shake=.6; sfx("ouch"); feathers=[]; } }
+  }
+  function frame(ts){ var now=ts||0, dt=Math.min(.05,(now-last)/1000||0); last=now; step(dt,now); draw(now); raf=requestAnimationFrame(frame); }
+
+  function start(){ try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:"do/game-boxing",title:"game-boxing",event:true});}catch(e){}
+    var a=document.getElementById("aud"); if(a&&!a.paused&&sound){ sound=false; $("bxsnd").textContent="sound off"; $("bxsnd").setAttribute("aria-pressed","false"); }
+    load(); audio(); reset(); mode="intro"; cardT=0; hud(); $("bxov").hidden=true; $("bxpad").style.visibility="visible"; }
+  $("bxgo").addEventListener("click",start);
+  function bind(id,fn){ var b=$(id); b.addEventListener("pointerdown",function(e){ e.preventDefault(); b.classList.add("on"); fn(); }); ["pointerup","pointercancel","pointerleave"].forEach(function(n){ b.addEventListener(n,function(){ b.classList.remove("on"); }); }); b.addEventListener("contextmenu",function(e){ e.preventDefault(); }); }
+  bind("bxl",function(){ dodge(-1); }); bind("bxr",function(){ dodge(1); }); bind("bxp",punch);
+  document.addEventListener("keydown",function(e){ if(mode!=="fight") return; var r=cv.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return;
+    if(e.key==="ArrowLeft"){ dodge(-1); e.preventDefault(); } else if(e.key==="ArrowRight"){ dodge(1); e.preventDefault(); } else if(e.key===" "||e.key==="ArrowUp"){ punch(); e.preventDefault(); } });
+  if(window.IntersectionObserver) new IntersectionObserver(function(es){ if(es[0].isIntersecting) load(); },{rootMargin:"900px"}).observe(cv); else load();
+  if(window.IntersectionObserver) new IntersectionObserver(function(es){ var on=es[0].isIntersecting; if(on) load(); if(on&&!raf){ last=0; raf=requestAnimationFrame(frame); } else if(!on&&raf){ cancelAnimationFrame(raf); raf=0; crowdOn(false); } },{threshold:.05}).observe(cv); else raf=requestAnimationFrame(frame);
+  $("bxpad").style.visibility="hidden"; hud();
+  if(window.BXTEST) window.BXTEST={jab:function(v){ me.jabT=v; me.pend=false; },opp:function(){return opp},me:function(){return me},mode:function(m){ if(m) mode=m; return mode},dodge:dodge,punch:punch,set:function(o){ for(var k in o) opp[k]=o[k]; },start:start,step:step,state:function(){ return {mode:mode,st:opp.st,kind:opp.kind,hp:opp.hp,kds:opp.kds,me:me.hp,clock:clock,count:count}; }};
+})();
+</script>
+
   <section class="ssgame" id="xword">
     <span class="num">the back page</span>
     <h2>An Exercise in Paying Attention</h2>
@@ -390,7 +574,6 @@ body.signal{background:#0A0A0A}
   document.getElementById("xwclear").addEventListener("click",function(){ for(var k in cell){ cell[k].querySelector("input").value=""; cell[k].classList.remove("bad"); } save(); document.getElementById("xwsay").textContent=""; });
 })();
 </script>
-
   <section class="ssx ssback">
     <span class="num">the archive</span>
     <h2>Earlier editions.</h2>
