@@ -332,11 +332,11 @@ body.signal{background:#0A0A0A}
 
   <section class="ssgame" id="bxgame">
     <span class="num">the back page · mini game</span>
-    <h2>The Undercard.</h2><p class="ysintro">This week’s opponent is a pigeon of no fixed address with a respectable left hook. Slip the punch, then return the favor. Three knockdowns and he stays down.</p>
+    <h2>The Undercard.</h2><p class="ysintro">The athletic commission has sanctioned a pigeon. He weighs under a pound and throws a left hook regardless. Duck what he sends, answer it, and see that he visits the canvas three times.</p>
     <div class="bxbar"><span id="bxsc">0:00</span><button id="bxsnd" type="button" aria-pressed="true">sound on</button><span id="bxbs">best —</span></div>
     <div class="bxbox">
       <canvas id="bxcv" width="900" height="900" aria-label="The Undercard, a boxing game. Dodge the punch, then hit back."></canvas>
-      <div class="bxover" id="bxov"><span id="bxsub">Slip the punch. Then return it.</span><button class="bxbtn" id="bxgo" type="button">Ring the bell</button></div>
+      <div class="bxover" id="bxov"><span id="bxsub">Duck first. Hit second.</span><button class="bxbtn" id="bxgo" type="button">Ring the bell</button></div>
     </div>
     <div class="bxpad" id="bxpad">
       <button type="button" id="bxl" aria-label="Dodge left"><svg viewBox="0 0 20 24" width="16" height="19" aria-hidden="true"><path d="M19 1 1 12l18 11z" fill="currentColor"/></svg><span>dodge</span></button>
@@ -456,8 +456,8 @@ body.signal{background:#0A0A0A}
     if(msg&&msg.t>0){ c.globalAlpha=Math.min(1,msg.t/.25); label(msg.s,CX,msg.y||250,"center",msg.size||58); c.globalAlpha=1; }
     if(mode==="title") card([["The Undercard","italic 700",74],["You  vs.  The Pigeon","italic",36]],330);
     if(mode==="intro") card([["Round 1","italic 700",64]],330);
-    if(mode==="won") card([["Knockout","italic 700",78],["The Pigeon is reconsidering his career.  "+fmt(clock),"italic",30]],300);
-    if(mode==="lost") card([["Out cold","italic 700",78],["Beaten by a pigeon. It goes in the record.","italic",30]],250);
+    if(mode==="won") card([["Knockout","italic 700",78],["The Pigeon has left the rankings.  "+fmt(clock),"italic",30]],300);
+    if(mode==="lost") card([["Out cold","italic 700",78],["Lost to a pigeon. The commission knows.","italic",30]],250);
   }
 
   // ---------- the fight ----------
