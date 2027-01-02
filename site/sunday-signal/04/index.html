@@ -330,32 +330,18 @@ body.signal{background:#0A0A0A}
 })();
 </script>
 
-  <section class="ssx ssweird">
-    <span class="num">odd news · this week</span>
-    <h2>Further Evidence of Human Civilization</h2>
-    <p class="ssweirdsub">A few noteworthy developments in the ongoing experiment.</p>
-    <ol>
-      <li><h3>Not what the number is for</h3><p>British Columbia’s 911 service has published its least urgent calls of 2026. A lost earbud, an airline unwilling to upgrade a seat and a raccoon being pursued by crows. Of the parties involved, the raccoon appears to have exercised the best judgment. It didn’t call.</p><a href="https://www.upi.com/Odd_News/2026/12/30/canada-e-comm-british-columbia-most-usual-911-calls/1851798643503/" target="_blank" rel="noopener" title="UPI">Full Story ›</a></li>
-      <li class="ssspot"><img src="sunday-signal/04/spot-raccoon.png" alt="A raccoon running flat out with two crows in pursuit." loading="lazy"></li>
-      <li><h3>Open wide, and bring your Charizard</h3><p>A dentist in Puebla, Mexico, accepts Pokémon cards as payment at eighty percent of market value. Finally, a monetary policy with which I feel intellectually equipped to engage.</p><a href="https://www.upi.com/Odd_News/2026/12/29/latam-mexico-dentist-pokemon-cards/5191798556971" target="_blank" rel="noopener" title="UPI">Full Story ›</a></li>
-      <li><h3>A one-card collection</h3><p>A Magic: The Gathering player has set a world record by amassing 159,156 copies of the same card. The trouble began when he met a man who owned 130 of another. An extraordinary escalation of hostilities.</p><a href="https://www.upi.com/Odd_News/2026/12/31/guinness-world-records-magic-the-gathering-single-card/8781798732633" target="_blank" rel="noopener" title="UPI">Full Story ›</a></li>
-      <li><h3>Elephant, starboard</h3><p>The Sri Lanka Navy has towed an elephant back to shore after it wandered out to sea and got into difficulty. The operation took about an hour. I remain intensely curious about the elephant’s original itinerary.</p><a href="https://www.upi.com/Odd_News/2026/12/28/srilanka-elephant-rescue-sri-lanka-navy/4301798465616/" target="_blank" rel="noopener" title="UPI">Full Story ›</a></li>
-      <li><h3>The long way down</h3><p>A smartphone dropped from 97,836 feet over England, without a case, was subsequently retrieved from a field in working order. Mine met its technological Waterloo on the kitchen floor.</p><a href="https://www.upi.com/Odd_News/2026/12/29/guinness-world-records-oppo-phone-dropped-near-space/2701798552856/" target="_blank" rel="noopener" title="UPI">Full Story ›</a></li>
-    </ol>
-  </section>
-
   <section class="ssgame" id="bxgame">
     <span class="num">the back page · mini game</span>
-    <h2>Main Event.</h2>
+    <h2>The Undercard.</h2><p class="ysintro">This week’s opponent is a pigeon of no fixed address with a respectable left hook. Slip the punch, then return the favor. Three knockdowns and he stays down.</p>
     <div class="bxbar"><span id="bxsc">0:00</span><button id="bxsnd" type="button" aria-pressed="true">sound on</button><span id="bxbs">best —</span></div>
     <div class="bxbox">
-      <canvas id="bxcv" width="900" height="900" aria-label="Main Event, a boxing game. Dodge the punch, then hit back."></canvas>
-      <div class="bxover" id="bxov"><span id="bxsub">Dodge the punch. Then hit him.</span><button class="bxbtn" id="bxgo" type="button">Fight</button></div>
+      <canvas id="bxcv" width="900" height="900" aria-label="The Undercard, a boxing game. Dodge the punch, then hit back."></canvas>
+      <div class="bxover" id="bxov"><span id="bxsub">Slip the punch. Then return it.</span><button class="bxbtn" id="bxgo" type="button">Ring the bell</button></div>
     </div>
     <div class="bxpad" id="bxpad">
-      <button type="button" id="bxl" aria-label="Dodge left">&#9664; dodge</button>
+      <button type="button" id="bxl" aria-label="Dodge left"><svg viewBox="0 0 20 24" width="16" height="19" aria-hidden="true"><path d="M19 1 1 12l18 11z" fill="currentColor"/></svg><span>dodge</span></button>
       <button type="button" id="bxp" aria-label="Punch">punch</button>
-      <button type="button" id="bxr" aria-label="Dodge right">dodge &#9654;</button>
+      <button type="button" id="bxr" aria-label="Dodge right"><span>dodge</span><svg style="transform:scaleX(-1)" viewBox="0 0 20 24" width="16" height="19" aria-hidden="true"><path d="M19 1 1 12l18 11z" fill="currentColor"/></svg></button>
     </div>
   </section>
 <style>
@@ -373,6 +359,9 @@ body.signal{background:#0A0A0A}
 #bxgame .bxpad button{font:italic 700 20px Georgia,"Times New Roman",serif;background:#F3EFE4;color:#0A0A0A;border:0;border-radius:0;min-height:84px;padding:0 4px;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #bxgame .bxpad button.on,#bxgame .bxpad button:active{background:#0A0A0A;color:#F3EFE4}
 #bxgame .bxpad #bxp{font-size:26px}
+#bxgame .bxpad button{display:flex;align-items:center;justify-content:center;gap:9px}
+#bxgame .bxpad svg{flex:none;pointer-events:none}
+#bxgame .bxpad span{pointer-events:none}
 </style>
 <script>
 (function(){
@@ -401,7 +390,10 @@ body.signal{background:#0A0A0A}
   function noise(d){ var n=Math.floor(ac.sampleRate*d), b=ac.createBuffer(1,n,ac.sampleRate), a=b.getChannelData(0), v=0; for(var i=0;i<n;i++){ v=(v+ (Math.random()*2-1)*.12)*.96; a[i]=v*3; } return b; }
   function tone(f,d,g,type,f2){ if(!ac||!sound) return; var o=ac.createOscillator(), a=ac.createGain(), t=ac.currentTime; o.type=type||"sine"; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d); a.gain.setValueAtTime(g,t); a.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(a); a.connect(ac.destination); o.start(t); o.stop(t+d+.02); }
   function burst(d,g,freq,q){ if(!ac||!sound) return; var s=ac.createBufferSource(), f=ac.createBiquadFilter(), a=ac.createGain(), t=ac.currentTime; s.buffer=noise(d); f.type="bandpass"; f.frequency.value=freq; f.Q.value=q||1; a.gain.setValueAtTime(g,t); a.gain.exponentialRampToValueAtTime(.0001,t+d); s.connect(f); f.connect(a); a.connect(ac.destination); s.start(t); }
-  function sfx(k){ if(!ac||!sound) return;
+  var BUF={}, SND={bell:"bell",bell3:"bell3",hit:"hit1",hit2:"hit2",block:"block",whoosh:"whoosh",ouch:"ouch",cheer:"cheer",count:"slap",flap:"flap",squawk:"squawk",crowd:"crowd"}, VOL={bell:.9,bell3:.9,hit:1,hit2:.9,block:.7,whoosh:.5,ouch:1,cheer:.8,count:.8,flap:.8,squawk:.8};
+  function fetchSnd(){ if(!ac||fetchSnd.done) return; fetchSnd.done=true; Object.keys(SND).forEach(function(k){ fetch(ART+SND[k]+".mp3?v=1").then(function(r){ if(!r.ok) throw 0; return r.arrayBuffer(); }).then(function(b){ return new Promise(function(ok,no){ ac.decodeAudioData(b,ok,no); }); }).then(function(b){ BUF[k]=b; if(k==="crowd"&&(mode==="fight"||mode==="count")) crowdOn(true); if(k==="music"&&mode!=="title") musicOn(true); }).catch(function(){}); }); }
+  function play(k,vol,loop){ var s=ac.createBufferSource(), a=ac.createGain(); s.buffer=BUF[k]; s.loop=!!loop; if(loop&&k==="crowd"){ s.loopStart=.1; s.loopEnd=Math.max(.2,BUF[k].duration-.13); } a.gain.value=vol; s.connect(a); a.connect(ac.destination); s.start(); return {s:s,a:a}; }
+  function sfx(k){ if(!ac||!sound) return; if(k==="hit"&&BUF.hit2&&Math.random()<.5) k="hit2"; if(BUF[k]){ play(k,VOL[k]||.8); return; }
     if(k==="bell"){ tone(1180,.9,.16,"triangle"); tone(1770,.7,.07,"sine"); }
     else if(k==="whoosh") burst(.22,.5,900,.8);
     else if(k==="hit"){ tone(150,.16,.5,"sine",50); burst(.09,.6,1800,.7); }
@@ -411,8 +403,9 @@ body.signal{background:#0A0A0A}
     else if(k==="count"){ tone(520,.09,.12,"square"); }
     else if(k==="flap"){ burst(.5,.35,2600,.6); }
   }
-  function crowdOn(on){ if(!ac) return; if(on&&sound&&!crowd){ var s=ac.createBufferSource(), f=ac.createBiquadFilter(), a=ac.createGain(); s.buffer=noise(3); s.loop=true; f.type="lowpass"; f.frequency.value=700; a.gain.value=.16; s.connect(f); f.connect(a); a.connect(ac.destination); s.start(); crowd={s:s,a:a}; } else if((!on||!sound)&&crowd){ try{crowd.s.stop();}catch(e){} crowd=null; } }
-  $("bxsnd").addEventListener("click",function(){ sound=!sound; this.textContent=sound?"sound on":"sound off"; this.setAttribute("aria-pressed",sound); if(sound){ audio(); crowdOn(mode==="fight"||mode==="count"); } else crowdOn(false); });
+  var music=null; function musicOn(on){ if(!ac) return; if(on&&sound&&!music&&BUF.music){ music=play("music",.34,true); } else if((!on||!sound)&&music){ try{music.s.stop();}catch(e){} music=null; } }
+  function crowdOn(on){ if(!ac) return; if(on&&sound&&!crowd&&BUF.crowd){ crowd=play("crowd",.4,true); return; } if(on&&sound&&!crowd){ var s=ac.createBufferSource(), f=ac.createBiquadFilter(), a=ac.createGain(); s.buffer=noise(3); s.loop=true; f.type="lowpass"; f.frequency.value=700; a.gain.value=.16; s.connect(f); f.connect(a); a.connect(ac.destination); s.start(); crowd={s:s,a:a}; } else if((!on||!sound)&&crowd){ try{crowd.s.stop();}catch(e){} crowd=null; } }
+  $("bxsnd").addEventListener("click",function(){ sound=!sound; this.textContent=sound?"sound on":"sound off"; this.setAttribute("aria-pressed",sound); if(sound){ audio(); fetchSnd(); crowdOn(mode==="fight"||mode==="count"); musicOn(mode!=="title"); } else { crowdOn(false); musicOn(false); } });
 
   // ---------- drawing ----------
   function spr(n,x,y,w,flip,rot){ var im=IMG[n]; if(!im||!im.naturalWidth) return; var h=w*im.naturalHeight/im.naturalWidth; c.save(); c.translate(x,y); if(rot) c.rotate(rot); if(flip) c.scale(-1,1); c.drawImage(im,-w/2,-h,w,h); c.restore(); }
@@ -461,24 +454,24 @@ body.signal{background:#0A0A0A}
     }
     if(mode==="count"&&count>0){ c.font="italic 700 210px Georgia,'Times New Roman',serif"; c.textAlign="center"; c.textBaseline="middle"; c.lineWidth=18; c.strokeStyle=PAPER; c.lineJoin="round"; c.strokeText(count,CX,330); c.fillStyle=K; c.fillText(count,CX,330); }
     if(msg&&msg.t>0){ c.globalAlpha=Math.min(1,msg.t/.25); label(msg.s,CX,msg.y||250,"center",msg.size||58); c.globalAlpha=1; }
-    if(mode==="title") card([["Main Event","italic 700",78],["You  vs.  The Pigeon","italic",36]],330);
+    if(mode==="title") card([["The Undercard","italic 700",74],["You  vs.  The Pigeon","italic",36]],330);
     if(mode==="intro") card([["Round 1","italic 700",64]],330);
-    if(mode==="won") card([["Knockout","italic 700",78],["The Pigeon stays down. "+fmt(clock),"italic",34]],300);
-    if(mode==="lost") card([["Out cold","italic 700",78],["The Pigeon, by knockout.","italic",34]],250);
+    if(mode==="won") card([["Knockout","italic 700",78],["The Pigeon is reconsidering his career.  "+fmt(clock),"italic",30]],300);
+    if(mode==="lost") card([["Out cold","italic 700",78],["Beaten by a pigeon. It goes in the record.","italic",30]],250);
   }
 
   // ---------- the fight ----------
   function say(s,y,size,d){ msg={s:s,t:d||.7,y:y,size:size}; }
   function rnd(a){ return a[0]+Math.random()*(a[1]-a[0]); }
   function attack(){ var L=opp.kds, r=Math.random(); opp.kind = (L>=1&&r<.2&&!feathers.length)?"flap":(r<.5?"L":r<.82?"R":"peck"); if(L===0&&opp.kind==="peck"&&Math.random()<.5) opp.kind="L"; opp.st="tell"; opp.t=0; opp.dodged=false; if(opp.kind==="flap") sfx("flap"); }
-  function land(){ var L=LV[Math.min(2,opp.kds)]; opp.hp--; opp.side=me.hand; sfx("hit"); shake=.25;
+  function land(){ var L=LV[Math.min(2,opp.kds)]; opp.hp--; opp.side=me.hand; sfx("hit"); if(Math.random()<.35) sfx("squawk"); shake=.25;
     if(opp.hp<=0){ opp.st="dizzy"; opp.t=0; sfx("cheer"); }
     else { opp.ret=opp.st==="open"?"open":"guard"; opp.st="hit"; opp.t=0; } }
   function punch(){ if(mode!=="fight"||me.stun>0||me.jabT>0||me.dodgeT>0&&me.dodgeT<.3) return; me.jabT=.24; me.hand=-me.hand; me.pend=true; sfx("whoosh"); }
   function dodge(d){ if(mode!=="fight"||me.stun>0||me.cool>0||me.jabT>.08) return; me.dodge=d; me.dodgeT=.0001; me.cool=.62; sfx("whoosh"); }
   function resolvePunch(){ var o=opp;
     if(o.st==="open"){ if(o.combo<4){ o.combo++; land(); } else sfx("block"); }
-    else if(o.st==="tell"&&(o.kind==="peck"||o.kind==="flap")){ land(); if(o.st==="hit") o.ret="guard"; o.next=.5; say("Counter!",240,54,.6); }
+    else if(o.st==="tell"&&(o.kind==="peck"||o.kind==="flap")){ land(); if(o.st==="hit") o.ret="guard"; o.next=.5; }
     else if(o.st==="hit"&&o.ret==="open"){ if(o.combo<4){ o.combo++; land(); } }
     else if(o.st==="guard"||o.st==="tell"||o.st==="blocked"){ sfx("block"); if(o.st==="guard"){ o.st="blocked"; o.t=0; } }
   }
@@ -490,7 +483,7 @@ body.signal{background:#0A0A0A}
     if(mode==="intro"){ cardT+=dt; if(cardT>1.1){ mode="fight"; sfx("bell"); crowdOn(true); } return; }
     if(mode==="count"){ countT+=dt; opp.t+=dt; if(countT>.62){ countT=0; count++; sfx("count");
         var upAt=opp.kds>=3?99:(opp.kds===1?5:7);
-        if(count>=10){ mode="won"; crowdOn(false); sfx("bell"); sfx("cheer"); if(!best||clock<best){ best=clock; try{ localStorage.setItem("squelch.boxing.best",Math.floor(best)); }catch(e){} } hud(); over(); }
+        if(count>=10){ mode="won"; crowdOn(false); sfx(BUF.bell3?"bell3":"bell"); sfx("cheer"); if(!best||clock<best){ best=clock; try{ localStorage.setItem("squelch.boxing.best",Math.floor(best)); }catch(e){} } hud(); over(); }
         else if(count>=upAt){ opp.st="rise"; opp.t=0; mode="fight"; count=0; opp.hp=LV[Math.min(2,opp.kds)].hp; opp.next=1.1; me.hp=Math.min(5,me.hp+1); sfx("bell"); say("Round "+(opp.kds+1),250,64,1); } }
       return; }
     if(mode!=="fight") return;
@@ -506,7 +499,7 @@ body.signal{background:#0A0A0A}
         if(o.kind==="flap"){ for(var n=0;n<16;n++) feathers.push({x:CX+(Math.random()-.5)*300,y:420+(Math.random()-.5)*200,vx:(Math.random()-.5)*520,vy:-80+Math.random()*330,r:Math.random()*6,vr:(Math.random()-.5)*5,w:150+Math.random()*190,life:2.1+Math.random()*.9}); o.st="guard"; o.next=.35+Math.random()*.4; }
         else { o.st="strike"; o.t=0; sfx("whoosh"); } } }
     else if(o.st==="strike"){ var ok = me.dodge!==0 && me.dodgeT>0 && (o.kind==="peck" || (o.kind==="L"&&me.dodge>0) || (o.kind==="R"&&me.dodge<0)); if(ok) o.dodged=true;
-      if(o.t>=.15){ if(o.dodged){ o.st="open"; o.t=0; o.combo=0; o.openLeft=L.open; say(o.kind==="peck"?"Missed!":"Slipped it!",240,50,.5); } else { hurt(); o.st="guard"; o.t=0; o.next=rnd(L.gap)*.8; } } }
+      if(o.t>=.15){ if(o.dodged){ o.st="open"; o.t=0; o.combo=0; o.openLeft=L.open; } else { hurt(); o.st="guard"; o.t=0; o.next=rnd(L.gap)*.8; } } }
     else if(o.st==="open"){ o.openLeft-=dt; if(o.openLeft<=0){ o.st="guard"; o.t=0; o.next=rnd(L.gap); } }
     else if(o.st==="hit"){ if(o.ret==="open") o.openLeft-=dt; if(o.t>.2){ if(o.ret==="open"&&o.openLeft>0){ o.st="open"; } else { o.st="guard"; o.next=o.next>0&&o.next<.6?o.next:rnd(L.gap)*.7; } o.t=0; } }
     else if(o.st==="dizzy"){ if(o.t>.95){ o.st="down"; o.t=0; o.kds++; mode="count"; count=0; countT=-.3; shake=.6; sfx("ouch"); feathers=[]; } }
@@ -515,18 +508,32 @@ body.signal{background:#0A0A0A}
 
   function start(){ try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:"do/game-boxing",title:"game-boxing",event:true});}catch(e){}
     var a=document.getElementById("aud"); if(a&&!a.paused&&sound){ sound=false; $("bxsnd").textContent="sound off"; $("bxsnd").setAttribute("aria-pressed","false"); }
-    load(); audio(); reset(); mode="intro"; cardT=0; hud(); $("bxov").hidden=true; $("bxpad").style.visibility="visible"; }
+    load(); audio(); fetchSnd(); musicOn(true); reset(); mode="intro"; cardT=0; hud(); $("bxov").hidden=true; $("bxpad").style.visibility="visible"; }
   $("bxgo").addEventListener("click",start);
   function bind(id,fn){ var b=$(id); b.addEventListener("pointerdown",function(e){ e.preventDefault(); b.classList.add("on"); fn(); }); ["pointerup","pointercancel","pointerleave"].forEach(function(n){ b.addEventListener(n,function(){ b.classList.remove("on"); }); }); b.addEventListener("contextmenu",function(e){ e.preventDefault(); }); }
   bind("bxl",function(){ dodge(-1); }); bind("bxr",function(){ dodge(1); }); bind("bxp",punch);
   document.addEventListener("keydown",function(e){ if(mode!=="fight") return; var r=cv.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return;
     if(e.key==="ArrowLeft"){ dodge(-1); e.preventDefault(); } else if(e.key==="ArrowRight"){ dodge(1); e.preventDefault(); } else if(e.key===" "||e.key==="ArrowUp"){ punch(); e.preventDefault(); } });
   if(window.IntersectionObserver) new IntersectionObserver(function(es){ if(es[0].isIntersecting) load(); },{rootMargin:"900px"}).observe(cv); else load();
-  if(window.IntersectionObserver) new IntersectionObserver(function(es){ var on=es[0].isIntersecting; if(on) load(); if(on&&!raf){ last=0; raf=requestAnimationFrame(frame); } else if(!on&&raf){ cancelAnimationFrame(raf); raf=0; crowdOn(false); } },{threshold:.05}).observe(cv); else raf=requestAnimationFrame(frame);
+  if(window.IntersectionObserver) new IntersectionObserver(function(es){ var on=es[0].isIntersecting; if(on) load(); if(on&&!raf){ last=0; raf=requestAnimationFrame(frame); } else if(!on&&raf){ cancelAnimationFrame(raf); raf=0; crowdOn(false); musicOn(false); } },{threshold:.05}).observe(cv); else raf=requestAnimationFrame(frame);
   $("bxpad").style.visibility="hidden"; hud();
   if(window.BXTEST) window.BXTEST={jab:function(v){ me.jabT=v; me.pend=false; },opp:function(){return opp},me:function(){return me},mode:function(m){ if(m) mode=m; return mode},dodge:dodge,punch:punch,set:function(o){ for(var k in o) opp[k]=o[k]; },start:start,step:step,state:function(){ return {mode:mode,st:opp.st,kind:opp.kind,hp:opp.hp,kds:opp.kds,me:me.hp,clock:clock,count:count}; }};
 })();
 </script>
+
+  <section class="ssx ssweird">
+    <span class="num">odd news · this week</span>
+    <h2>Further Evidence of Human Civilization</h2>
+    <p class="ssweirdsub">A few noteworthy developments in the ongoing experiment.</p>
+    <ol>
+      <li><h3>Not what the number is for</h3><p>British Columbia’s 911 service has published its least urgent calls of 2026. A lost earbud, an airline unwilling to upgrade a seat and a raccoon being pursued by crows. Of the parties involved, the raccoon appears to have exercised the best judgment. It didn’t call.</p><a href="https://www.upi.com/Odd_News/2026/12/30/canada-e-comm-british-columbia-most-usual-911-calls/1851798643503/" target="_blank" rel="noopener" title="UPI">Full Story ›</a></li>
+      <li class="ssspot"><img src="sunday-signal/04/spot-raccoon.png" alt="A raccoon running flat out with two crows in pursuit." loading="lazy"></li>
+      <li><h3>Open wide, and bring your Charizard</h3><p>A dentist in Puebla, Mexico, accepts Pokémon cards as payment at eighty percent of market value. Finally, a monetary policy with which I feel intellectually equipped to engage.</p><a href="https://www.upi.com/Odd_News/2026/12/29/latam-mexico-dentist-pokemon-cards/5191798556971" target="_blank" rel="noopener" title="UPI">Full Story ›</a></li>
+      <li><h3>A one-card collection</h3><p>A Magic: The Gathering player has set a world record by amassing 159,156 copies of the same card. The trouble began when he met a man who owned 130 of another. An extraordinary escalation of hostilities.</p><a href="https://www.upi.com/Odd_News/2026/12/31/guinness-world-records-magic-the-gathering-single-card/8781798732633" target="_blank" rel="noopener" title="UPI">Full Story ›</a></li>
+      <li><h3>Elephant, starboard</h3><p>The Sri Lanka Navy has towed an elephant back to shore after it wandered out to sea and got into difficulty. The operation took about an hour. I remain intensely curious about the elephant’s original itinerary.</p><a href="https://www.upi.com/Odd_News/2026/12/28/srilanka-elephant-rescue-sri-lanka-navy/4301798465616/" target="_blank" rel="noopener" title="UPI">Full Story ›</a></li>
+      <li><h3>The long way down</h3><p>A smartphone dropped from 97,836 feet over England, without a case, was subsequently retrieved from a field in working order. Mine met its technological Waterloo on the kitchen floor.</p><a href="https://www.upi.com/Odd_News/2026/12/29/guinness-world-records-oppo-phone-dropped-near-space/2701798552856/" target="_blank" rel="noopener" title="UPI">Full Story ›</a></li>
+    </ol>
+  </section>
 
   <section class="ssgame" id="xword">
     <span class="num">the back page</span>
